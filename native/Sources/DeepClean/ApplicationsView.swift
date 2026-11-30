@@ -1,0 +1,506 @@
+import SwiftUI
+import AppKit
+import DeepCleanCore
+
+@MainActor
+final class ApplicationsModel: ObservableObject {
+    @Published var applications: [InstalledApplication] = []
+    @Published var skipped: [SkippedPath] = []
+    @Published var selected: Set<String> = []
+    @Published var loading = false
+    @Published var preparing = false
+    @Published var uninstalling = false
+    @Published var error: String?
+    @Published var plan: UninstallPlan?
+    @Published var selectedArtifacts: Set<String> = []
+    @Published var report: [String] = []
+    @Published var finished = false
+    @Published private(set) var bundleSizes: [String: Int64] = [:]
+    @Published private(set) var unmeasured: Set<String> = []
+    /// Lần mở gần nhất theo Spotlight (kMDItemLastUsedDate); thiếu khi Spotlight không ghi nhận.
+    @Published private(set) var lastUsed: [String: Date] = [:]
+    /// Đường dẫn bundle của các ứng dụng đang chạy.
+    @Published private(set) var running: Set<String> = []
+    private var sizingTask: Task<Void, Never>?
+    private let iconCache = NSCache<NSString, NSImage>()
+    private var loaded = false
+    var chosen: [InstalledApplication] { applications.filter { selected.contains($0.id) && $0.removable } }
+    private var ownPath: String { Bundle.main.bundleURL.path }
+    private var ownID: String { Bundle.main.bundleIdentifier ?? "dev.deepclean.macos" }
+    init(previewApplications: [InstalledApplication]? = nil, previewSizes: [String: Int64] = [:]) {
+        if let previewApplications {
+            applications = previewApplications; bundleSizes = previewSizes; loaded = true
+            lastUsed = Dictionary(previewApplications.compactMap { app in Self.lastUsedDate(app.path).map { (app.id, $0) } },
+                                  uniquingKeysWith: { a, _ in a })
+        }
+        updateRunning()
+    }
+    func updateRunning() {
+        running = Set(NSWorkspace.shared.runningApplications.compactMap { $0.bundleURL?.standardizedFileURL.path })
+    }
+    func icon(for app: InstalledApplication) -> NSImage {
+        if let image = iconCache.object(forKey: app.path as NSString) { return image }
+        let image = NSWorkspace.shared.icon(forFile: app.path)
+        iconCache.setObject(image, forKey: app.path as NSString)
+        return image
+    }
+
+    func loadIfNeeded() { if !loaded { refresh() } }
+    func refresh() {
+        guard !loading, !uninstalling else { return }
+        sizingTask?.cancel()
+        bundleSizes = [:]; unmeasured = []; lastUsed = [:]
+        updateRunning()
+        loading = true; error = nil
+        let ownPath = ownPath, ownID = ownID
+        Task {
+            defer { loading = false }
+            do {
+                let inventory = try await Task.detached(priority: .userInitiated) {
+                    try ApplicationInventory.scan(ownBundleID: ownID, ownPath: ownPath)
+                }.value
+                applications = inventory.applications; skipped = inventory.skipped
+                selected.formIntersection(Set(applications.map(\.id)))
+                loaded = true
+                measureBundles(inventory.applications)
+            } catch { self.error = error.localizedDescription }
+        }
+    }
+    private func measureBundles(_ apps: [InstalledApplication]) {
+        // Đo ứng dụng gỡ được trước: đó là cột người dùng cần để quyết định.
+        let ordered = apps.filter(\.removable) + apps.filter { !$0.removable }
+        sizingTask = Task { [weak self] in
+            // Ngày dùng gần nhất đọc từ Spotlight rất nhanh: lấy hết trước, rồi mới đo dung lượng.
+            let paths = ordered.map(\.path)
+            let dates = await Task.detached(priority: .utility) {
+                Dictionary(paths.compactMap { path in Self.lastUsedDate(path).map { (path, $0) } }, uniquingKeysWith: { a, _ in a })
+            }.value
+            guard !Task.isCancelled else { return }
+            self?.lastUsed = dates
+            for app in ordered {
+                guard !Task.isCancelled else { return }
+                let size = await Task.detached(priority: .utility) {
+                    ApplicationInventory.bundleBytes(at: app.path)
+                }.value
+                guard !Task.isCancelled else { return }
+                if let size { self?.bundleSizes[app.id] = size }
+                else { self?.unmeasured.insert(app.id) }
+            }
+        }
+    }
+    nonisolated static func lastUsedDate(_ path: String) -> Date? {
+        guard let item = MDItemCreateWithURL(nil, URL(fileURLWithPath: path) as CFURL) else { return nil }
+        return MDItemCopyAttribute(item, kMDItemLastUsedDate) as? Date
+    }
+    func sizeLabel(for app: InstalledApplication) -> String {
+        if let size = bundleSizes[app.id] { return bytes(size) }
+        return unmeasured.contains(app.id) ? "Không đo được" : "Đang đo…"
+    }
+    func prepare(coordinator: AppModel) {
+        guard !coordinator.busy, !preparing, !loading, !chosen.isEmpty else { return }
+        preparing = true; coordinator.managingApplications = true; error = nil
+        let apps = chosen, inventory = applications
+        Task {
+            defer { preparing = false; coordinator.managingApplications = false }
+            do {
+                let next = try await Task.detached(priority: .userInitiated) {
+                    try UninstallPlan.prepare(applications: apps, allApplications: inventory)
+                }.value
+                selectedArtifacts = Set(next.artifacts.filter(\.selectedByDefault).map(\.id))
+                report = []; finished = false; plan = next
+            } catch { self.error = error.localizedDescription }
+        }
+    }
+    func runningNames(for plan: UninstallPlan) -> [String] {
+        runningApplications(for: plan).map { $0.localizedName ?? $0.bundleIdentifier ?? "Ứng dụng" }
+    }
+    private func runningApplications(for plan: UninstallPlan) -> [NSRunningApplication] {
+        NSWorkspace.shared.runningApplications.filter { running in
+            plan.applications.contains { app in
+                (app.bundleID != nil && running.bundleIdentifier == app.bundleID) || running.bundleURL.map { $0.path == app.path || $0.path.hasPrefix(app.path + "/") } == true
+            }
+        }
+    }
+    func requestQuit() {
+        guard let plan, !uninstalling else { return }
+        for app in runningApplications(for: plan) { _ = app.terminate() }
+        error = "Đã yêu cầu đóng ứng dụng. Nếu có tài liệu chưa lưu, hãy xử lý trong ứng dụng đó rồi thử gỡ lại."
+    }
+    private func recycle(_ paths: [String]) async -> ([String: String], String?) {
+        guard !paths.isEmpty else { return ([:], nil) }
+        return await withCheckedContinuation { continuation in
+            NSWorkspace.shared.recycle(paths.map { URL(fileURLWithPath: $0) }) { map, error in
+                let result = Dictionary(map.map { ($0.key.path, $0.value.path) }, uniquingKeysWith: { a, _ in a })
+                continuation.resume(returning: (result, error?.localizedDescription))
+            }
+        }
+    }
+    func execute(coordinator: AppModel) {
+        guard let plan, !coordinator.busy, !uninstalling else { return }
+        let running = runningNames(for: plan)
+        guard running.isEmpty else { error = "Hãy đóng trước khi gỡ: " + running.joined(separator: ", "); return }
+        uninstalling = true; coordinator.managingApplications = true; error = nil; report = []
+        let selected = selectedArtifacts, ownID = ownID, ownPath = ownPath
+        Task {
+            defer { uninstalling = false; coordinator.managingApplications = false }
+            var moved: [String: String] = [:]
+            var targets: [UninstallArtifact] = []
+            do {
+                targets = try await Task.detached(priority: .userInitiated) {
+                    let fresh = try ApplicationInventory.scan(ownBundleID: ownID, ownPath: ownPath)
+                    return try plan.validatedTargets(selected: selected, currentApplications: fresh.applications)
+                }.value
+                // Recheck just before the first filesystem mutation, after the asynchronous preflight.
+                guard runningNames(for: plan).isEmpty else { throw ApplicationError.invalidSelection }
+                let appTargets = targets.filter { $0.kind == .application }
+                let appResult = await recycle(appTargets.map(\.path))
+                moved.merge(appResult.0, uniquingKeysWith: { a, _ in a })
+                if let error = appResult.1 { report.append("Không chuyển được một số ứng dụng: " + error) }
+                let fresh = try await Task.detached(priority: .userInitiated) {
+                    try ApplicationInventory.scan(ownBundleID: ownID, ownPath: ownPath)
+                }.value
+                let remainingIDs = Set(fresh.applications.compactMap(\.bundleID))
+                let owners = Set(plan.applications.filter { app in
+                    guard moved[app.path] != nil else { return false }
+                    return !plan.applications.contains { $0.bundleID == app.bundleID && moved[$0.path] == nil }
+                }.map { $0.bundleID ?? $0.path })
+                let dataTargets = targets.filter { $0.kind != .application && $0.owners.isSubset(of: owners) && $0.owners.isDisjoint(with: remainingIDs) }
+                // Validate again after macOS has moved the app, before touching related data.
+                try plan.validateArtifacts(dataTargets)
+                var roots: [String] = []
+                for target in dataTargets.sorted(by: { $0.path.count < $1.path.count }) {
+                    if !roots.contains(where: { target.path.hasPrefix($0 + "/") }) { roots.append(target.path) }
+                }
+                let dataResult = await recycle(roots)
+                moved.merge(dataResult.0, uniquingKeysWith: { a, _ in a })
+                if let error = dataResult.1 { report.append("Không chuyển được một số dữ liệu: " + error) }
+            } catch { self.error = error.localizedDescription; report.append(error.localizedDescription) }
+            for target in targets {
+                let success = moved[target.path] != nil || moved.keys.contains { target.path.hasPrefix($0 + "/") }
+                report.append((success ? "✓ Đã chuyển vào Thùng rác: " : "– Giữ lại / không gỡ được: ") + target.path)
+            }
+            do {
+                let directory = coordinator.storage.directory.appendingPathComponent("uninstalls")
+                try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+                let record: [String: Any] = ["date": ISO8601DateFormatter().string(from: Date()), "applications": plan.applications.map(\.path), "movedToTrash": moved, "log": report]
+                try JSONSerialization.data(withJSONObject: record, options: [.prettyPrinted, .sortedKeys]).write(to: directory.appendingPathComponent("uninstall-\(plan.id.uuidString).json"), options: .atomic)
+            } catch { self.error = "Không lưu được nhật ký: " + error.localizedDescription }
+            finished = true
+            applications.removeAll { moved[$0.path] != nil }
+            self.selected.subtract(Set(moved.keys))
+        }
+    }
+}
+
+/// Một dòng trong bảng; dung lượng chưa đo = -1 để sort xếp cuối.
+private struct ApplicationRow: Identifiable {
+    let app: InstalledApplication
+    let size: Int64
+    /// distantPast khi không rõ, để sort "cũ nhất trước" đưa app không rõ lên đầu.
+    let lastUsed: Date
+    let isRunning: Bool
+    var id: String { app.id }
+    var name: String { app.name }
+    var version: String { app.version }
+    var bundle: String { app.bundleID ?? app.path }
+}
+
+private enum ApplicationFilter: String, CaseIterable, Identifiable {
+    case all, removable, protected
+    var id: String { rawValue }
+    var title: String {
+        switch self { case .all: return "Tất cả"; case .removable: return "Có thể gỡ"; case .protected: return "Được bảo vệ" }
+    }
+}
+
+struct ApplicationsView: View {
+    @ObservedObject var catalog: ApplicationsModel
+    @EnvironmentObject private var coordinator: AppModel
+    @State private var query = ""
+    @State private var filter: ApplicationFilter = .removable
+    @State private var sortOrder = [KeyPathComparator(\ApplicationRow.name, comparator: .localizedStandard)]
+
+    private var rows: [ApplicationRow] {
+        catalog.applications.filter { app in
+            (filter != .removable || app.removable) && (filter != .protected || !app.removable)
+            && (query.isEmpty || (app.name + app.path + (app.bundleID ?? "")).localizedCaseInsensitiveContains(query))
+        }
+        .map { app in
+            ApplicationRow(app: app, size: catalog.bundleSizes[app.id] ?? -1,
+                           lastUsed: catalog.lastUsed[app.id] ?? .distantPast,
+                           isRunning: catalog.running.contains(URL(fileURLWithPath: app.path).standardizedFileURL.path))
+        }
+        .sorted(using: sortOrder)
+    }
+    private var locked: Bool { coordinator.busy || catalog.preparing }
+    /// Chọn dòng như Finder; ứng dụng được bảo vệ vẫn chọn được để xem nhưng không bị gỡ.
+    private var selection: Binding<Set<String>> {
+        Binding(get: { catalog.selected }, set: { next in if !locked { catalog.selected = next } })
+    }
+
+    var body: some View {
+        Group {
+            if catalog.loading {
+                ProgressView("Đang đọc ứng dụng đã cài…").frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if rows.isEmpty {
+                if query.isEmpty {
+                    ContentUnavailableView("Không có ứng dụng", systemImage: "app.dashed",
+                                           description: Text("Không có ứng dụng nào thuộc nhóm “\(filter.title)”."))
+                } else { ContentUnavailableView.search(text: query) }
+            } else { table }
+        }
+        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didLaunchApplicationNotification)) { _ in catalog.updateRunning() }
+        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didTerminateApplicationNotification)) { _ in catalog.updateRunning() }
+        .navigationTitle("Ứng dụng")
+        .searchable(text: $query, placement: .toolbar, prompt: "Tìm")
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Picker("Hiển thị", selection: $filter) {
+                    ForEach(ApplicationFilter.allCases) { option in Text(title(option)).tag(option) }
+                }
+                .pickerStyle(.segmented).fixedSize()
+                .help("Lọc danh sách ứng dụng")
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Button { catalog.refresh() } label: { Label("Làm mới", systemImage: "arrow.clockwise") }
+                    .help("Đọc lại danh sách ứng dụng")
+                    .disabled(catalog.loading || catalog.preparing || catalog.uninstalling)
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Button { revealSelected() } label: { Label("Hiện trong Finder", systemImage: "folder") }
+                    .help("Hiện ứng dụng đang chọn trong Finder")
+                    .disabled(catalog.selected.isEmpty)
+            }
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            ActionBar(title: actionTitle,
+                      detail: status) {
+                Button { catalog.prepare(coordinator: coordinator) } label: {
+                    Label("Chuyển vào Thùng rác…", systemImage: "trash")
+                }
+                .buttonStyle(.borderedProminent)
+                .help("Rà dữ liệu liên quan rồi gỡ ứng dụng đang chọn (⌘⌫)")
+                .keyboardShortcut(.delete, modifiers: .command)
+                .disabled(catalog.chosen.isEmpty || coordinator.busy || catalog.loading || catalog.preparing)
+            }
+        }
+        .alert("Không thực hiện được", isPresented: Binding(get: { catalog.error != nil && catalog.plan == nil },
+                                                           set: { if !$0 { catalog.error = nil } })) {
+            Button("OK", role: .cancel) { catalog.error = nil }
+        } message: { Text(catalog.error ?? "") }
+        .task { catalog.loadIfNeeded() }
+        .sheet(item: $catalog.plan) { plan in
+            UninstallReviewView(catalog: catalog, plan: plan).environmentObject(coordinator)
+                .interactiveDismissDisabled(catalog.uninstalling)
+        }
+    }
+
+    private func title(_ option: ApplicationFilter) -> String {
+        let count: Int
+        switch option {
+        case .all: count = catalog.applications.count
+        case .removable: count = catalog.applications.filter(\.removable).count
+        case .protected: count = catalog.applications.filter { !$0.removable }.count
+        }
+        return catalog.loading ? option.title : "\(option.title) (\(count))"
+    }
+    private var actionTitle: String {
+        if !catalog.chosen.isEmpty { return "\(catalog.chosen.count) ứng dụng sẽ được gỡ" + chosenSize }
+        if !catalog.selected.isEmpty { return "Ứng dụng đã chọn được macOS bảo vệ, không gỡ được" }
+        return "Chọn ứng dụng trong danh sách để gỡ"
+    }
+    private var chosenSize: String {
+        let sizes = catalog.chosen.compactMap { catalog.bundleSizes[$0.id] }
+        return sizes.isEmpty ? "" : " · " + bytes(sizes.reduce(0, +))
+    }
+    private var status: String {
+        if catalog.loading { return "Đang đọc ứng dụng…" }
+        if catalog.preparing { return "Đang rà dữ liệu liên quan…" }
+        var parts = ["\(rows.count) ứng dụng"]
+        if !catalog.selected.isEmpty {
+            let protected = catalog.selected.count - catalog.chosen.count
+            parts.append("\(catalog.selected.count) đã chọn" + (protected > 0 ? " (\(protected) được bảo vệ)" : ""))
+        }
+        let measured = catalog.bundleSizes.values.reduce(0, +)
+        if measured > 0 { parts.append(bytes(measured) + " bundle đã đo") }
+        let done = catalog.bundleSizes.count + catalog.unmeasured.count
+        if done < catalog.applications.count { parts.append("đang đo \(done)/\(catalog.applications.count)") }
+        return parts.joined(separator: " · ")
+    }
+
+    private var table: some View {
+        Table(rows, selection: selection, sortOrder: $sortOrder) {
+            TableColumn("Tên", value: \.name, comparator: .localizedStandard) { row in
+                HStack(spacing: 8) {
+                    Image(nsImage: catalog.icon(for: row.app)).resizable().interpolation(.high)
+                        .frame(width: 20, height: 20).accessibilityHidden(true)
+                    Text(row.name)
+                    if row.isRunning {
+                        Text("Đang mở").font(.caption2.weight(.medium)).foregroundStyle(.green)
+                            .padding(.horizontal, 5).padding(.vertical, 1)
+                            .background(Color.green.opacity(0.15), in: Capsule())
+                            .help("Ứng dụng đang chạy — cần đóng trước khi gỡ")
+                    }
+                    if !row.app.removable {
+                        Image(systemName: "lock.fill").font(.caption).foregroundStyle(.secondary)
+                            .help(row.app.protectedReason ?? "Được bảo vệ")
+                    }
+                }
+                .help(displayPath(row.app.path))
+            }
+            .width(min: 180, ideal: 240)
+            TableColumn("Phiên bản", value: \.version, comparator: .localizedStandard) { row in
+                Text(row.version).foregroundStyle(.secondary).monospacedDigit()
+            }
+            .width(min: 60, ideal: 90)
+            TableColumn("Dùng lần cuối", value: \.lastUsed) { row in
+                Text(row.lastUsed == .distantPast ? "—" : row.lastUsed.formatted(.relative(presentation: .named).locale(Locale(identifier: "vi_VN"))))
+                    .foregroundStyle(.secondary)
+                    .help(row.lastUsed == .distantPast ? "Spotlight không ghi nhận lần mở"
+                                                       : row.lastUsed.formatted(date: .long, time: .shortened))
+            }
+            .width(min: 90, ideal: 120)
+            TableColumn("Bundle ID", value: \.bundle, comparator: .localizedStandard) { row in
+                Text(row.app.bundleID ?? displayPath(row.app.path))
+                    .foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+            }
+            .width(min: 160, ideal: 260)
+            TableColumn("Dung lượng", value: \.size) { row in
+                Text(catalog.sizeLabel(for: row.app))
+                    .monospacedDigit()
+                    .foregroundStyle(row.size < 0 ? .secondary : .primary)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .width(min: 80, ideal: 100)
+        }
+        .contextMenu(forSelectionType: String.self) { ids in
+            let apps = catalog.applications.filter { ids.contains($0.id) }
+            if !apps.isEmpty {
+                Button("Mở") { apps.forEach { NSWorkspace.shared.open(URL(fileURLWithPath: $0.path)) } }
+                Button("Hiện trong Finder") { NSWorkspace.shared.activateFileViewerSelecting(apps.map { URL(fileURLWithPath: $0.path) }) }
+                if apps.count == 1, let id = apps.first?.bundleID { Button("Sao chép bundle ID") { copy(id) } }
+                Divider()
+                Button("Chuyển vào Thùng rác…") {
+                    catalog.selected = Set(apps.map(\.id))
+                    catalog.prepare(coordinator: coordinator)
+                }
+                .disabled(!apps.contains(where: \.removable) || coordinator.busy || catalog.loading)
+            }
+        } primaryAction: { ids in
+            for app in catalog.applications where ids.contains(app.id) { NSWorkspace.shared.open(URL(fileURLWithPath: app.path)) }
+        }
+    }
+
+    private func revealSelected() {
+        let urls = catalog.applications.filter { catalog.selected.contains($0.id) }.map { URL(fileURLWithPath: $0.path) }
+        NSWorkspace.shared.activateFileViewerSelecting(urls)
+    }
+}
+
+struct UninstallReviewView: View {
+    @ObservedObject var catalog: ApplicationsModel
+    let plan: UninstallPlan
+    @EnvironmentObject private var coordinator: AppModel
+    @State private var confirming = false
+    private var selected: Set<String> { catalog.selectedArtifacts }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 12) {
+                HStack(spacing: -10) {
+                    ForEach(plan.applications.prefix(4)) { app in
+                        Image(nsImage: catalog.icon(for: app)).resizable().frame(width: 40, height: 40)
+                    }
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(catalog.finished ? "Kết quả gỡ" : "Xem trước thao tác gỡ").font(.title2.weight(.semibold))
+                    Text(plan.applications.map(\.name).joined(separator: ", ")).foregroundStyle(.secondary).lineLimit(2)
+                }
+                Spacer()
+                if catalog.uninstalling { ProgressView().controlSize(.small) }
+            }
+            if let error = catalog.error {
+                Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+            }
+            if catalog.finished {
+                GroupBox {
+                    ScrollView {
+                        Text(catalog.report.joined(separator: "\n"))
+                            .font(.system(.callout, design: .monospaced)).textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading).padding(6)
+                    }
+                } label: { Text("uninstall.log").font(.caption.monospaced()).foregroundStyle(.secondary) }
+            } else {
+                Text("Dữ liệu khớp bundle ID được chọn sẵn. Mục chỉ khớp tên cần xem lại vì có thể chứa hồ sơ cá nhân.")
+                    .font(.callout).foregroundStyle(.secondary)
+                List {
+                    Section("Sẽ chuyển vào Thùng rác") {
+                        ForEach(plan.artifacts) { artifact in artifactRow(artifact) }
+                    }
+                    if !plan.skipped.isEmpty {
+                        Section("Đã giữ lại") {
+                            ForEach(plan.skipped) { item in
+                                Label {
+                                    Text(displayPath(item.path)).font(.callout.monospaced())
+                                    Text(item.reason)
+                                } icon: { Image(systemName: "lock").foregroundStyle(.secondary) }
+                            }
+                        }
+                    }
+                }
+                .listStyle(.inset(alternatesRowBackgrounds: true))
+                .disabled(catalog.uninstalling)
+                Text("Dữ liệu dùng chung, helper đặc quyền và system extension cần trình gỡ của nhà phát triển.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            HStack {
+                if !catalog.finished {
+                    Text("Chuyển vào Thùng rác: ").foregroundStyle(.secondary)
+                    + Text(bytes(plan.estimatedBytes(selected: selected))).monospacedDigit()
+                    Spacer()
+                    Button("Đóng app đang chạy") { catalog.requestQuit() }.disabled(catalog.uninstalling)
+                } else { Spacer() }
+                Button(catalog.finished ? "Xong" : "Hủy") { catalog.plan = nil }
+                    .keyboardShortcut(.cancelAction).disabled(catalog.uninstalling)
+                if !catalog.finished {
+                    Button("Chuyển vào Thùng rác…") { confirming = true }
+                        .keyboardShortcut(.defaultAction).disabled(coordinator.busy)
+                }
+            }
+        }
+        .padding(20)
+        .frame(width: 820, height: 640)
+        .confirmationDialog("Gỡ \(plan.applications.count) ứng dụng?", isPresented: $confirming, titleVisibility: .visible) {
+            Button("Chuyển vào Thùng rác", role: .destructive) { catalog.execute(coordinator: coordinator) }
+            Button("Hủy", role: .cancel) { }
+        } message: {
+            Text("Ứng dụng và dữ liệu liên quan đã chọn sẽ được chuyển vào Thùng rác và có thể khôi phục thủ công. Dung lượng chỉ được giải phóng sau khi bạn dọn Thùng rác.")
+        }
+    }
+
+    @ViewBuilder private func artifactRow(_ artifact: UninstallArtifact) -> some View {
+        let label = VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Text(artifact.title)
+                Spacer()
+                Text(artifact.size.map(bytes) ?? "Chưa đo đầy đủ").monospacedDigit().foregroundStyle(.secondary)
+            }
+            Text(displayPath(artifact.path)).font(.callout.monospaced()).foregroundStyle(.secondary)
+                .lineLimit(1).truncationMode(.middle).help(artifact.path)
+            if !artifact.note.isEmpty { Text(artifact.note).font(.caption).foregroundStyle(.secondary) }
+        }
+        if artifact.kind == .application {
+            HStack(alignment: .top) {
+                Image(systemName: "app.badge.checkmark").foregroundStyle(.tint).frame(width: 16)
+                label
+            }
+        } else {
+            Toggle(isOn: Binding(get: { selected.contains(artifact.id) }, set: { on in
+                guard !catalog.uninstalling, artifact.selectable else { return }
+                if on { catalog.selectedArtifacts.insert(artifact.id) } else { catalog.selectedArtifacts.remove(artifact.id) }
+            })) { label }
+            .toggleStyle(.checkbox)
+            .disabled(!artifact.selectable)
+        }
+    }
+}

@@ -1,0 +1,1616 @@
+{
+  "global": [
+    {
+      "id": "npm-cache",
+      "title": "npm cache",
+      "tool": "npm",
+      "paths": [
+        "__DC_HOME__/.npm/_cacache"
+      ],
+      "category": "safe",
+      "impact": "Xóa bộ nhớ đệm các gói npm đã tải. Lần `npm install` kế tiếp sẽ tải lại từ mạng nên chậm hơn một chút. Không ảnh hưởng dự án hay gói đã cài.",
+      "official": {
+        "requires": "npm",
+        "cmd": "npm cache clean --force"
+      }
+    },
+    {
+      "id": "npm-npx",
+      "title": "npx cache",
+      "tool": "npm",
+      "paths": [
+        "__DC_HOME__/.npm/_npx"
+      ],
+      "category": "safe",
+      "impact": "Các gói tạm mà `npx <lệnh>` đã tải về. Lần chạy npx sau sẽ tải lại."
+    },
+    {
+      "id": "pnpm-store",
+      "title": "pnpm store",
+      "tool": "pnpm",
+      "paths": [
+        "__DC_HOME__/Library/pnpm/store",
+        "__DC_HOME__/.local/share/pnpm/store",
+        "__DC_HOME__/.pnpm-store"
+      ],
+      "manualAllowed": false,
+      "category": "safe",
+      "impact": "`pnpm store prune` chỉ xóa các gói KHÔNG còn được dự án nào tham chiếu. Gói đang dùng được giữ nguyên. Lưu ý: node_modules của pnpm là hard link tới store nên dung lượng thực giải phóng có thể nhỏ hơn con số hiển thị.",
+      "official": {
+        "requires": "pnpm",
+        "cmd": "pnpm store prune --store-dir '__DC_PATH__'"
+      }
+    },
+    {
+      "id": "yarn-cache",
+      "title": "Yarn cache",
+      "tool": "yarn",
+      "paths": [
+        "__DC_HOME__/Library/Caches/Yarn",
+        "__DC_HOME__/.yarn/berry/cache"
+      ],
+      "category": "safe",
+      "impact": "Bộ nhớ đệm gói của Yarn. Lần `yarn install` sau sẽ tải lại. Không ảnh hưởng node_modules hiện có.",
+      "official": {
+        "requires": "yarn",
+        "cmd": "yarn cache clean"
+      }
+    },
+    {
+      "id": "bun-cache",
+      "title": "Bun install cache",
+      "tool": "bun",
+      "paths": [
+        "__DC_HOME__/.bun/install/cache"
+      ],
+      "category": "safe",
+      "impact": "Bộ nhớ đệm gói của Bun. `bun install` sẽ tải lại khi cần.",
+      "official": {
+        "requires": "bun",
+        "cmd": "bun pm cache rm"
+      }
+    },
+    {
+      "id": "corepack-cache",
+      "title": "Corepack cache",
+      "tool": "corepack",
+      "paths": [
+        "__DC_HOME__/.cache/node/corepack"
+      ],
+      "category": "safe",
+      "impact": "Các bản pnpm/yarn mà Corepack đã tải. Sẽ được tải lại khi dự án yêu cầu.",
+      "official": {
+        "requires": "corepack",
+        "cmd": "corepack cache clean"
+      }
+    },
+    {
+      "id": "node-gyp",
+      "title": "node-gyp headers",
+      "tool": "node-gyp",
+      "paths": [
+        "__DC_HOME__/Library/Caches/node-gyp",
+        "__DC_HOME__/.node-gyp"
+      ],
+      "category": "safe",
+      "impact": "Header của Node dùng để build native addon. Sẽ tải lại khi cài gói có native module."
+    },
+    {
+      "id": "playwright",
+      "title": "Playwright browsers",
+      "tool": "playwright",
+      "paths": [
+        "__DC_HOME__/Library/Caches/ms-playwright"
+      ],
+      "category": "review",
+      "impact": "Chromium/Firefox/WebKit mà Playwright tải về để chạy test (thường vài GB). Xóa xong phải chạy `npx playwright install` trước khi chạy test E2E.",
+      "official": {
+        "requires": "playwright",
+        "cmd": "playwright uninstall --all"
+      }
+    },
+    {
+      "id": "puppeteer",
+      "title": "Puppeteer browsers",
+      "tool": "puppeteer",
+      "paths": [
+        "__DC_HOME__/.cache/puppeteer"
+      ],
+      "category": "safe",
+      "impact": "Chrome cho Puppeteer. Lần `npm install` puppeteer sau sẽ tự tải lại."
+    },
+    {
+      "id": "cypress",
+      "title": "Cypress binary cache",
+      "tool": "cypress",
+      "paths": [
+        "__DC_HOME__/Library/Caches/Cypress"
+      ],
+      "category": "safe",
+      "impact": "Các phiên bản Cypress app đã tải. `npx cypress install` sẽ tải lại khi cần.",
+      "official": {
+        "requires": "cypress",
+        "cmd": "cypress cache clear"
+      }
+    },
+    {
+      "id": "electron-cache",
+      "title": "Electron / electron-builder cache",
+      "tool": "electron",
+      "paths": [
+        "__DC_HOME__/Library/Caches/electron",
+        "__DC_HOME__/Library/Caches/electron-builder"
+      ],
+      "category": "safe",
+      "impact": "Bản Electron đã tải để build app. Sẽ tải lại ở lần build sau."
+    },
+    {
+      "id": "typescript-cache",
+      "title": "TypeScript typings cache",
+      "tool": "typescript",
+      "paths": [
+        "__DC_HOME__/Library/Caches/typescript"
+      ],
+      "category": "safe",
+      "impact": "Kiểu dữ liệu tự động tải cho editor. VS Code sẽ tải lại khi cần."
+    },
+    {
+      "id": "deno-cache",
+      "title": "Deno cache",
+      "tool": "deno",
+      "paths": [
+        "__DC_HOME__/Library/Caches/deno"
+      ],
+      "category": "safe",
+      "impact": "Module Deno đã tải về. Sẽ tải lại khi chạy script.",
+      "official": {
+        "requires": "deno",
+        "cmd": "deno clean"
+      }
+    },
+    {
+      "id": "brew-cache",
+      "title": "Homebrew downloads & bản cũ",
+      "tool": "brew",
+      "paths": [
+        "__DC_HOME__/Library/Caches/Homebrew"
+      ],
+      "manualAllowed": false,
+      "category": "safe",
+      "impact": "`brew cleanup --prune=all` xóa file cài đặt đã tải và các phiên bản cũ của formula. Gói đang dùng không bị ảnh hưởng.",
+      "official": {
+        "requires": "brew",
+        "cmd": "brew cleanup --prune=all"
+      }
+    },
+    {
+      "id": "pip-cache",
+      "title": "pip cache",
+      "tool": "pip",
+      "paths": [
+        "__DC_HOME__/Library/Caches/pip",
+        "__DC_HOME__/.cache/pip"
+      ],
+      "category": "safe",
+      "impact": "Wheel đã tải của pip. Lần `pip install` sau sẽ tải lại.",
+      "official": {
+        "requires": "pip3",
+        "cmd": "pip3 cache purge"
+      }
+    },
+    {
+      "id": "uv-cache",
+      "title": "uv cache",
+      "tool": "uv",
+      "paths": [
+        "__DC_HOME__/.cache/uv",
+        "__DC_HOME__/Library/Caches/uv"
+      ],
+      "category": "safe",
+      "impact": "Bộ nhớ đệm gói của uv. Môi trường ảo hiện có vẫn chạy bình thường.",
+      "official": {
+        "requires": "uv",
+        "cmd": "uv cache clean"
+      }
+    },
+    {
+      "id": "poetry-cache",
+      "title": "Poetry cache",
+      "tool": "poetry",
+      "paths": [
+        "__DC_HOME__/Library/Caches/pypoetry"
+      ],
+      "category": "safe",
+      "impact": "Gói Poetry đã tải. `poetry install` sẽ tải lại.",
+      "official": {
+        "requires": "poetry",
+        "cmd": "poetry cache clear --all --no-interaction PyPI"
+      }
+    },
+    {
+      "id": "pipenv-cache",
+      "title": "Pipenv cache",
+      "tool": "pipenv",
+      "paths": [
+        "__DC_HOME__/Library/Caches/pipenv"
+      ],
+      "category": "safe",
+      "impact": "Bộ nhớ đệm của Pipenv."
+    },
+    {
+      "id": "conda-pkgs",
+      "title": "Conda package cache",
+      "tool": "conda",
+      "paths": [
+        "__DC_HOME__/miniconda3/pkgs",
+        "__DC_HOME__/anaconda3/pkgs",
+        "__DC_HOME__/miniforge3/pkgs",
+        "__DC_HOME__/.conda/pkgs"
+      ],
+      "manualAllowed": false,
+      "category": "safe",
+      "impact": "`conda clean --all` xóa tarball và gói không còn môi trường nào dùng. Môi trường hiện có giữ nguyên.",
+      "official": {
+        "requires": "conda",
+        "cmd": "conda clean --all --yes"
+      }
+    },
+    {
+      "id": "pre-commit",
+      "title": "pre-commit hook envs",
+      "tool": "pre-commit",
+      "paths": [
+        "__DC_HOME__/.cache/pre-commit"
+      ],
+      "category": "safe",
+      "impact": "Môi trường của các hook pre-commit. Sẽ cài lại ở lần commit đầu tiên tiếp theo.",
+      "official": {
+        "requires": "pre-commit",
+        "cmd": "pre-commit clean"
+      }
+    },
+    {
+      "id": "huggingface",
+      "title": "Hugging Face models",
+      "tool": "huggingface",
+      "paths": [
+        "__DC_HOME__/.cache/huggingface"
+      ],
+      "category": "review",
+      "impact": "Model/dataset AI đã tải (có thể hàng chục GB). Xóa xong phải tải lại khi chạy code dùng model đó — tốn thời gian và băng thông."
+    },
+    {
+      "id": "torch-cache",
+      "title": "PyTorch hub / Whisper models",
+      "tool": "python",
+      "paths": [
+        "__DC_HOME__/.cache/torch",
+        "__DC_HOME__/.cache/whisper"
+      ],
+      "category": "review",
+      "impact": "Trọng số model đã tải. Sẽ tải lại khi dùng."
+    },
+    {
+      "id": "xcode-deriveddata",
+      "title": "Xcode DerivedData",
+      "tool": "xcode",
+      "paths": [
+        "__DC_HOME__/Library/Developer/Xcode/DerivedData"
+      ],
+      "category": "safe",
+      "impact": "Kết quả build trung gian + index của mọi dự án Xcode. Lần build sau sẽ build lại từ đầu (lâu hơn). Nên đóng Xcode trước khi dọn. Xcode không có lệnh CLI xóa toàn bộ nên script sẽ xóa thư mục."
+    },
+    {
+      "id": "xcode-archives",
+      "title": "Xcode Archives",
+      "tool": "xcode",
+      "paths": [
+        "__DC_HOME__/Library/Developer/Xcode/Archives"
+      ],
+      "category": "review",
+      "impact": "Các bản archive đã build để phát hành. Chứa file dSYM cần để đọc crash log của bản đã phát hành — mất là không symbolicate được crash nữa."
+    },
+    {
+      "id": "xcode-device-logs",
+      "title": "iOS Device Logs",
+      "tool": "xcode",
+      "paths": [
+        "__DC_HOME__/Library/Developer/Xcode/iOS Device Logs"
+      ],
+      "category": "safe",
+      "impact": "Log cũ lấy từ thiết bị. Không ảnh hưởng gì."
+    },
+    {
+      "id": "xcode-sim-caches",
+      "title": "CoreSimulator caches",
+      "tool": "xcode",
+      "paths": [
+        "__DC_HOME__/Library/Developer/CoreSimulator/Caches"
+      ],
+      "category": "safe",
+      "impact": "Cache dyld của Simulator. Sẽ tạo lại khi mở Simulator (lần đầu khởi động chậm hơn)."
+    },
+    {
+      "id": "xcode-sim-devices",
+      "title": "iOS Simulator devices",
+      "tool": "xcode",
+      "paths": [
+        "__DC_HOME__/Library/Developer/CoreSimulator/Devices"
+      ],
+      "manualAllowed": false,
+      "category": "review",
+      "impact": "`xcrun simctl delete unavailable` chỉ xóa simulator của các runtime iOS không còn cài. Simulator đang dùng (và app/dữ liệu test trong đó) được giữ nguyên.",
+      "official": {
+        "requires": "xcrun",
+        "cmd": "xcrun simctl delete unavailable"
+      }
+    },
+    {
+      "id": "xcode-cache",
+      "title": "Xcode app cache",
+      "tool": "xcode",
+      "paths": [
+        "__DC_HOME__/Library/Caches/com.apple.dt.Xcode",
+        "__DC_HOME__/Library/Caches/com.apple.dt.xcodebuild"
+      ],
+      "category": "safe",
+      "impact": "Cache tài liệu/tải về của Xcode. Nên đóng Xcode trước khi dọn."
+    },
+    {
+      "id": "xcode-previews",
+      "title": "Xcode SwiftUI Previews",
+      "tool": "xcode",
+      "paths": [
+        "__DC_HOME__/Library/Developer/Xcode/UserData/Previews"
+      ],
+      "category": "safe",
+      "impact": "Simulator cache riêng cho SwiftUI Canvas Previews. Xcode sẽ tự tạo lại khi mở Preview."
+    },
+    {
+      "id": "swiftpm-cache",
+      "title": "Swift Package Manager cache",
+      "tool": "swift",
+      "paths": [
+        "__DC_HOME__/Library/Caches/org.swift.swiftpm",
+        "__DC_HOME__/Library/org.swift.swiftpm"
+      ],
+      "category": "safe",
+      "impact": "Bản sao repo của các Swift package. Sẽ fetch lại ở lần resolve sau.",
+      "official": {
+        "requires": "swift",
+        "cmd": "swift package purge-cache"
+      }
+    },
+    {
+      "id": "cocoapods-cache",
+      "title": "CocoaPods cache",
+      "tool": "cocoapods",
+      "paths": [
+        "__DC_HOME__/Library/Caches/CocoaPods"
+      ],
+      "category": "safe",
+      "impact": "Pod đã tải. `pod install` sẽ tải lại.",
+      "official": {
+        "requires": "pod",
+        "cmd": "pod cache clean --all"
+      }
+    },
+    {
+      "id": "carthage-cache",
+      "title": "Carthage cache",
+      "tool": "carthage",
+      "paths": [
+        "__DC_HOME__/Library/Caches/org.carthage.CarthageKit"
+      ],
+      "category": "safe",
+      "impact": "Dependency Carthage đã tải."
+    },
+    {
+      "id": "go-build",
+      "title": "Go build cache",
+      "tool": "go",
+      "paths": [
+        "__DC_HOME__/Library/Caches/go-build"
+      ],
+      "category": "safe",
+      "impact": "Kết quả biên dịch Go. Lần build sau chậm hơn một chút.",
+      "official": {
+        "requires": "go",
+        "cmd": "go clean -cache"
+      }
+    },
+    {
+      "id": "go-mod",
+      "title": "Go module cache",
+      "tool": "go",
+      "paths": [
+        "__DC_HOME__/go/pkg/mod"
+      ],
+      "manualAllowed": false,
+      "category": "safe",
+      "impact": "Module Go đã tải. `go build` sẽ tải lại. (File trong đây là read-only nên phải dùng `go clean -modcache`.)",
+      "official": {
+        "requires": "go",
+        "cmd": "go clean -modcache"
+      }
+    },
+    {
+      "id": "cargo-registry",
+      "title": "Cargo registry & git cache",
+      "tool": "cargo",
+      "paths": [
+        "__DC_HOME__/.cargo/registry",
+        "__DC_HOME__/.cargo/git"
+      ],
+      "category": "safe",
+      "impact": "Crate Rust đã tải. `cargo build` sẽ tải lại khi cần."
+    },
+    {
+      "id": "rustup-toolchains",
+      "title": "Rust toolchains",
+      "tool": "rustup",
+      "paths": [
+        "__DC_HOME__/.rustup/toolchains"
+      ],
+      "manualAllowed": false,
+      "guide": "rustup toolchain list   # rồi: rustup toolchain uninstall <tên-toolchain>",
+      "category": "review",
+      "impact": "Các toolchain Rust đã cài. Xóa toàn bộ thì không build được Rust cho tới khi `rustup toolchain install`. Nên chạy `rustup toolchain list` và gỡ từng bản không dùng."
+    },
+    {
+      "id": "gradle-caches",
+      "title": "Gradle caches",
+      "tool": "gradle",
+      "paths": [
+        "__DC_HOME__/.gradle/caches",
+        "__DC_HOME__/.gradle/wrapper/dists"
+      ],
+      "prelude": "command -v gradle >/dev/null 2>&1 && gradle --stop",
+      "category": "safe",
+      "impact": "Dependency và bản Gradle wrapper đã tải. Lần build Android/JVM sau sẽ tải lại (lâu). Script sẽ dừng Gradle daemon trước khi xóa."
+    },
+    {
+      "id": "maven-repo",
+      "title": "Maven local repository",
+      "tool": "maven",
+      "paths": [
+        "__DC_HOME__/.m2/repository"
+      ],
+      "category": "review",
+      "impact": "Toàn bộ thư viện Maven đã tải. Nếu bạn có `mvn install` các artifact nội bộ tự build thì chúng sẽ mất và phải build lại."
+    },
+    {
+      "id": "android-avd",
+      "title": "Android emulators (AVD)",
+      "tool": "android",
+      "paths": [
+        "__DC_HOME__/.android/avd"
+      ],
+      "manualAllowed": false,
+      "guide": "avdmanager list avd   # rồi: avdmanager delete avd -n <tên> (hoặc Android Studio › Device Manager)",
+      "category": "review",
+      "impact": "Máy ảo Android cùng dữ liệu bên trong. Nên xóa từng máy trong Android Studio › Device Manager thay vì xóa cả thư mục."
+    },
+    {
+      "id": "android-build-cache",
+      "title": "Android build cache",
+      "tool": "android",
+      "paths": [
+        "__DC_HOME__/.android/build-cache",
+        "__DC_HOME__/.android/cache"
+      ],
+      "category": "safe",
+      "impact": "Cache build Android cũ. Sẽ tạo lại khi build."
+    },
+    {
+      "id": "android-sdk",
+      "title": "Android SDK",
+      "tool": "android",
+      "paths": [
+        "__DC_HOME__/Library/Android/sdk"
+      ],
+      "manualAllowed": false,
+      "guide": "Mở Android Studio › Settings › Languages & Frameworks › Android SDK để bỏ chọn các bản cũ",
+      "category": "review",
+      "impact": "Chứa các bản Android platform, system images, NDK và build-tools (thường 10–30 GB). Nên gỡ từng bản cũ trong Android Studio › SDK Manager."
+    },
+    {
+      "id": "ruby-gem-cache",
+      "title": "RubyGems / Bundler cache",
+      "tool": "ruby",
+      "paths": [
+        "__DC_HOME__/.bundle/cache",
+        "__DC_HOME__/.gem/specs"
+      ],
+      "category": "safe",
+      "impact": "Cache gem và danh mục spec đã tải của Bundler/RubyGems. Lần `bundle install` sau sẽ tải lại."
+    },
+    {
+      "id": "flutter-pub-cache",
+      "title": "Dart/Flutter pub cache",
+      "tool": "dart",
+      "paths": [
+        "__DC_HOME__/.pub-cache"
+      ],
+      "category": "safe",
+      "impact": "Package Dart đã tải. `flutter pub get` sẽ tải lại. Các tool cài bằng `dart pub global activate` cũng sẽ mất.",
+      "official": {
+        "requires": "dart",
+        "cmd": "dart pub cache clean --force"
+      }
+    },
+    {
+      "id": "composer-cache",
+      "title": "Composer cache",
+      "tool": "composer",
+      "paths": [
+        "__DC_HOME__/Library/Caches/composer",
+        "__DC_HOME__/.composer/cache"
+      ],
+      "category": "safe",
+      "impact": "Gói PHP đã tải.",
+      "official": {
+        "requires": "composer",
+        "cmd": "composer clear-cache"
+      }
+    },
+    {
+      "id": "jetbrains-cache",
+      "title": "JetBrains IDE caches",
+      "tool": "jetbrains",
+      "paths": [
+        "__DC_HOME__/Library/Caches/JetBrains"
+      ],
+      "category": "safe",
+      "impact": "Index và cache của IntelliJ/WebStorm/Android Studio… IDE sẽ index lại khi mở dự án. Nên đóng IDE trước."
+    },
+    {
+      "id": "google-android-studio",
+      "title": "Android Studio cache",
+      "tool": "jetbrains",
+      "paths": [],
+      "subdirsOf": "__DC_HOME__/Library/Caches/Google",
+      "subdirPrefix": "AndroidStudio",
+      "category": "safe",
+      "impact": "Index và cache của một phiên bản Android Studio. IDE sẽ index lại khi mở dự án. Nên đóng IDE trước."
+    },
+    {
+      "id": "vscode-cache",
+      "title": "VS Code / Cursor cache",
+      "tool": "vscode",
+      "paths": [
+        "__DC_HOME__/Library/Application Support/Code/Cache",
+        "__DC_HOME__/Library/Application Support/Code/CachedData",
+        "__DC_HOME__/Library/Application Support/Code/CachedExtensionVSIXs",
+        "__DC_HOME__/Library/Application Support/Code/Code Cache",
+        "__DC_HOME__/Library/Application Support/Cursor/Cache",
+        "__DC_HOME__/Library/Application Support/Cursor/CachedData",
+        "__DC_HOME__/Library/Application Support/Cursor/CachedExtensionVSIXs",
+        "__DC_HOME__/Library/Application Support/Cursor/Code Cache"
+      ],
+      "category": "safe",
+      "impact": "Cache giao diện và bản VSIX đã tải. Không mất cài đặt hay extension. Nên đóng editor trước khi dọn."
+    },
+    {
+      "id": "vscode-workspace-storage",
+      "title": "VS Code workspaceStorage",
+      "tool": "vscode",
+      "paths": [
+        "__DC_HOME__/Library/Application Support/Code/User/workspaceStorage",
+        "__DC_HOME__/Library/Application Support/Cursor/User/workspaceStorage"
+      ],
+      "category": "review",
+      "impact": "Trạng thái theo từng workspace (tab đang mở, lịch sử, dữ liệu extension như chat AI cục bộ). Xóa sẽ mất các trạng thái đó."
+    },
+    {
+      "id": "chrome-cache",
+      "title": "Chrome cache",
+      "tool": "browser",
+      "paths": [
+        "__DC_HOME__/Library/Caches/Google/Chrome"
+      ],
+      "category": "safe",
+      "impact": "Cache trang web, ảnh và script của Chrome (mọi hồ sơ). Không mất cookie, lịch sử, mật khẩu hay tab. Trang sẽ tải chậm hơn lần đầu. Nên thoát Chrome trước."
+    },
+    {
+      "id": "edge-cache",
+      "title": "Microsoft Edge cache",
+      "tool": "browser",
+      "paths": [
+        "__DC_HOME__/Library/Caches/Microsoft Edge"
+      ],
+      "category": "safe",
+      "impact": "Cache trang web của Edge. Không mất cookie, lịch sử hay mật khẩu. Nên thoát Edge trước."
+    },
+    {
+      "id": "brave-cache",
+      "title": "Brave cache",
+      "tool": "browser",
+      "paths": [
+        "__DC_HOME__/Library/Caches/BraveSoftware/Brave-Browser"
+      ],
+      "category": "safe",
+      "impact": "Cache trang web của Brave. Không mất cookie, lịch sử, ví hay mật khẩu. Nên thoát Brave trước."
+    },
+    {
+      "id": "arc-cache",
+      "title": "Arc cache",
+      "tool": "browser",
+      "paths": [
+        "__DC_HOME__/Library/Caches/Arc",
+        "__DC_HOME__/Library/Caches/company.thebrowser.Browser"
+      ],
+      "category": "safe",
+      "impact": "Cache trang web của Arc. Không mất Space, tab, cookie hay lịch sử. Nên thoát Arc trước."
+    },
+    {
+      "id": "firefox-cache",
+      "title": "Firefox cache",
+      "tool": "browser",
+      "paths": [
+        "__DC_HOME__/Library/Caches/Firefox"
+      ],
+      "category": "safe",
+      "impact": "Cache trang web (cache2) của các hồ sơ Firefox. Hồ sơ, cookie, lịch sử và mật khẩu nằm ở Application Support nên không bị ảnh hưởng. Nên thoát Firefox trước."
+    },
+    {
+      "id": "safari-cache",
+      "title": "Safari cache",
+      "tool": "browser",
+      "paths": [
+        "__DC_HOME__/Library/Caches/com.apple.Safari"
+      ],
+      "category": "safe",
+      "impact": "Cache trang web của Safari. Không mất lịch sử, bookmark hay cookie. macOS chỉ cho đọc thư mục này khi Deep Clean có quyền Full Disk Access; nếu không sẽ bị bỏ qua. Nên thoát Safari trước."
+    },
+    {
+      "id": "claude-desktop-cache",
+      "title": "Claude desktop cache",
+      "tool": "ai-agent",
+      "paths": [
+        "__DC_HOME__/Library/Caches/com.anthropic.claudefordesktop",
+        "__DC_HOME__/Library/Application Support/Claude/Cache",
+        "__DC_HOME__/Library/Application Support/Claude/Code Cache",
+        "__DC_HOME__/Library/Application Support/Claude/GPUCache"
+      ],
+      "category": "safe",
+      "impact": "Cache giao diện của app Claude. Hội thoại lưu trên máy chủ nên không bị mất; không đụng cấu hình MCP. Nên thoát Claude trước."
+    },
+    {
+      "id": "chatgpt-cache",
+      "title": "ChatGPT cache",
+      "tool": "ai-agent",
+      "paths": [
+        "__DC_HOME__/Library/Caches/com.openai.chat"
+      ],
+      "category": "safe",
+      "impact": "Cache mạng của app ChatGPT. Hội thoại lưu trên máy chủ nên không bị mất. Nên thoát ChatGPT trước."
+    },
+    {
+      "id": "codex-app-cache",
+      "title": "Codex app cache",
+      "tool": "ai-agent",
+      "paths": [
+        "__DC_HOME__/Library/Caches/Codex",
+        "__DC_HOME__/Library/Caches/com.openai.codex",
+        "__DC_HOME__/Library/Application Support/Codex/Cache",
+        "__DC_HOME__/Library/Application Support/Codex/Code Cache",
+        "__DC_HOME__/Library/Application Support/Codex/GPUCache"
+      ],
+      "category": "safe",
+      "impact": "Cache giao diện và mạng của app Codex. Không đụng phiên làm việc trong ~/.codex. Nên thoát Codex trước."
+    },
+    {
+      "id": "codex-cli-cache",
+      "title": "Codex CLI cache",
+      "tool": "ai-agent",
+      "paths": [
+        "__DC_HOME__/.codex/cache"
+      ],
+      "category": "review",
+      "impact": "Danh mục plugin/ứng dụng mà Codex tải về và tự tạo lại. Không đụng sessions, memory hay cấu hình trong ~/.codex. Nên tắt Codex trước."
+    },
+    {
+      "id": "claude-code-logs",
+      "title": "Claude Code logs",
+      "tool": "ai-agent",
+      "paths": [
+        "__DC_HOME__/Library/Caches/claude-cli-nodejs"
+      ],
+      "category": "safe",
+      "impact": "Log MCP và debug của Claude Code theo từng dự án. Không đụng lịch sử hội thoại trong ~/.claude."
+    },
+    {
+      "id": "ai-editor-cache",
+      "title": "Windsurf / Antigravity / Kiro cache",
+      "tool": "ai-agent",
+      "paths": [
+        "__DC_HOME__/Library/Application Support/Windsurf/Cache",
+        "__DC_HOME__/Library/Application Support/Windsurf/CachedData",
+        "__DC_HOME__/Library/Application Support/Windsurf/CachedExtensionVSIXs",
+        "__DC_HOME__/Library/Application Support/Windsurf/Code Cache",
+        "__DC_HOME__/Library/Application Support/Windsurf/GPUCache",
+        "__DC_HOME__/Library/Application Support/Antigravity/Cache",
+        "__DC_HOME__/Library/Application Support/Antigravity/CachedData",
+        "__DC_HOME__/Library/Application Support/Antigravity/CachedExtensionVSIXs",
+        "__DC_HOME__/Library/Application Support/Antigravity/Code Cache",
+        "__DC_HOME__/Library/Application Support/Antigravity/GPUCache",
+        "__DC_HOME__/Library/Application Support/Antigravity IDE/Cache",
+        "__DC_HOME__/Library/Application Support/Antigravity IDE/CachedData",
+        "__DC_HOME__/Library/Application Support/Antigravity IDE/CachedExtensionVSIXs",
+        "__DC_HOME__/Library/Application Support/Antigravity IDE/Code Cache",
+        "__DC_HOME__/Library/Application Support/Antigravity IDE/GPUCache",
+        "__DC_HOME__/Library/Application Support/Kiro/Cache",
+        "__DC_HOME__/Library/Application Support/Kiro/CachedData",
+        "__DC_HOME__/Library/Application Support/Kiro/CachedExtensionVSIXs",
+        "__DC_HOME__/Library/Application Support/Kiro/Code Cache",
+        "__DC_HOME__/Library/Application Support/Kiro/GPUCache"
+      ],
+      "category": "safe",
+      "impact": "Cache giao diện và bản VSIX đã tải của editor AI. Không mất cài đặt, extension hay lịch sử chat. Nên đóng editor trước khi dọn."
+    },
+    {
+      "id": "figma-cache",
+      "title": "Figma cache",
+      "tool": "design",
+      "paths": [
+        "__DC_HOME__/Library/Caches/com.figma.agent"
+      ],
+      "subdirsOf": "__DC_HOME__/Library/Application Support/Figma/DesktopProfile",
+      "subdirPrefix": "v",
+      "subdirVersion": "latest",
+      "subdirInner": [
+        "Cache",
+        "Code Cache",
+        "GPUCache",
+        "DawnCache",
+        "DawnGraphiteCache",
+        "DawnWebGPUCache"
+      ],
+      "category": "safe",
+      "impact": "Cache giao diện và mạng của Figma desktop. File thiết kế lưu trên máy chủ nên không bị mất; không đụng đăng nhập hay bản nháp offline. Nên thoát Figma trước."
+    },
+    {
+      "id": "figma-old-profiles",
+      "title": "Figma — hồ sơ bản cũ",
+      "tool": "design",
+      "paths": [],
+      "subdirsOf": "__DC_HOME__/Library/Application Support/Figma/DesktopProfile",
+      "subdirPrefix": "v",
+      "subdirVersion": "older",
+      "category": "review",
+      "impact": "Hồ sơ của phiên bản Figma cũ, đã được chuyển sang hồ sơ mới nhất. Figma hiện tại không dùng nữa. Chỉ xóa khi Figma đang chạy bình thường và không còn bản nháp offline chưa đồng bộ."
+    },
+    {
+      "id": "adobe-media-cache",
+      "title": "Adobe Media Cache",
+      "tool": "design",
+      "paths": [
+        "__DC_HOME__/Library/Application Support/Adobe/Common/Media Cache Files",
+        "__DC_HOME__/Library/Application Support/Adobe/Common/Media Cache",
+        "__DC_HOME__/Library/Application Support/Adobe/Common/Peak Files"
+      ],
+      "category": "safe",
+      "impact": "File conform audio/video và dạng sóng của Premiere Pro, After Effects, Audition, Media Encoder. Sẽ được tạo lại khi mở dự án (lần đầu chậm hơn). Không đụng dự án hay media gốc. Nên đóng app Adobe trước."
+    },
+    {
+      "id": "adobe-camera-raw-cache",
+      "title": "Adobe Camera Raw cache",
+      "tool": "design",
+      "paths": [
+        "__DC_HOME__/Library/Caches/Adobe Camera Raw",
+        "__DC_HOME__/Library/Caches/Adobe Camera Raw 2"
+      ],
+      "category": "safe",
+      "impact": "Bản xem trước ảnh RAW của Photoshop/Bridge/Lightroom Classic. Sẽ được tạo lại khi mở ảnh. Không đụng ảnh gốc hay chỉnh sửa. Nên đóng app Adobe trước."
+    },
+    {
+      "id": "sketch-cache",
+      "title": "Sketch cache",
+      "tool": "design",
+      "paths": [
+        "__DC_HOME__/Library/Caches/com.bohemiancoding.sketch3"
+      ],
+      "category": "safe",
+      "impact": "Cache của Sketch. Không đụng file .sketch hay thư viện. Nên thoát Sketch trước."
+    },
+    {
+      "id": "canva-cache",
+      "title": "Canva cache",
+      "tool": "design",
+      "paths": [
+        "__DC_HOME__/Library/Caches/com.canva.CanvaDesktop",
+        "__DC_HOME__/Library/Application Support/Canva/Cache",
+        "__DC_HOME__/Library/Application Support/Canva/Code Cache",
+        "__DC_HOME__/Library/Application Support/Canva/GPUCache"
+      ],
+      "category": "safe",
+      "impact": "Cache giao diện của Canva desktop. Thiết kế lưu trên máy chủ nên không bị mất. Nên thoát Canva trước."
+    },
+    {
+      "id": "unity-cache",
+      "title": "Unity Hub / package cache",
+      "tool": "design",
+      "paths": [
+        "__DC_HOME__/Library/Application Support/UnityHub/Cache",
+        "__DC_HOME__/Library/Application Support/UnityHub/Code Cache",
+        "__DC_HOME__/Library/Application Support/UnityHub/GPUCache",
+        "__DC_HOME__/Library/Unity/cache"
+      ],
+      "category": "safe",
+      "impact": "Cache giao diện Unity Hub và cache gói (UPM) dùng chung. Gói sẽ được tải lại khi mở dự án. Không đụng Editor đã cài hay dự án. Nên đóng Unity trước."
+    },
+    {
+      "id": "docker-desktop-vms",
+      "title": "Docker Desktop VM & images",
+      "tool": "docker",
+      "paths": [
+        "__DC_HOME__/Library/Containers/com.docker.docker/Data/vms"
+      ],
+      "manualAllowed": false,
+      "guide": "docker system df   # rồi: docker builder prune (hoặc docker system prune)",
+      "category": "review",
+      "impact": "Ổ đĩa ảo chứa toàn bộ Docker images, containers và volumes. Không xóa thẳng thư mục vì sẽ mất cả container và volume dữ liệu; hãy dùng lệnh Docker để dọn phần không dùng."
+    },
+    {
+      "id": "orbstack-data",
+      "title": "OrbStack VM & containers",
+      "tool": "docker",
+      "paths": [
+        "__DC_HOME__/Library/Group Containers/HUAQ24HBR6.dev.orbstack/data",
+        "__DC_HOME__/.orbstack"
+      ],
+      "manualAllowed": false,
+      "guide": "docker system prune   # hoặc: orb delete <tên-máy>",
+      "category": "review",
+      "impact": "Dữ liệu container, image và máy ảo Linux của OrbStack. Không xóa thẳng thư mục để tránh mất dữ liệu volume; hãy dọn bằng lệnh orb hoặc docker."
+    },
+    {
+      "id": "electron-collab-cache",
+      "title": "Slack / Discord / Notion / Teams cache",
+      "tool": "app",
+      "paths": [
+        "__DC_HOME__/Library/Application Support/Slack/Cache",
+        "__DC_HOME__/Library/Application Support/Slack/Code Cache",
+        "__DC_HOME__/Library/Application Support/Slack/GPUCache",
+        "__DC_HOME__/Library/Application Support/discord/Cache",
+        "__DC_HOME__/Library/Application Support/discord/Code Cache",
+        "__DC_HOME__/Library/Application Support/discord/GPUCache",
+        "__DC_HOME__/Library/Application Support/Notion/Cache",
+        "__DC_HOME__/Library/Application Support/Notion/Code Cache",
+        "__DC_HOME__/Library/Application Support/Notion/GPUCache",
+        "__DC_HOME__/Library/Application Support/Microsoft Teams/Cache",
+        "__DC_HOME__/Library/Application Support/Microsoft Teams/Code Cache",
+        "__DC_HOME__/Library/Application Support/Microsoft Teams/GPUCache",
+        "__DC_HOME__/Library/Application Support/zoom.us/Cache",
+        "__DC_HOME__/Library/Application Support/zoom.us/Code Cache",
+        "__DC_HOME__/Library/Application Support/zoom.us/GPUCache",
+        "__DC_HOME__/Library/Caches/us.zoom.xos"
+      ],
+      "category": "safe",
+      "impact": "Cache giao diện và file tạm của các ứng dụng làm việc. Dữ liệu và đăng nhập nằm trên máy chủ nên không bị mất. Nên thoát ứng dụng trước khi dọn."
+    },
+    {
+      "id": "user-logs",
+      "title": "Logs ứng dụng (~/Library/Logs)",
+      "tool": "system",
+      "paths": [
+        "__DC_HOME__/Library/Logs"
+      ],
+      "category": "safe",
+      "impact": "File log và báo cáo crash của các ứng dụng/công cụ dev. Xóa không ảnh hưởng hoạt động của app."
+    },
+    {
+      "id": "updater-shipit",
+      "title": "Bản cập nhật đã tải (ShipIt)",
+      "tool": "installer",
+      "paths": [],
+      "subdirsOf": "__DC_HOME__/Library/Caches",
+      "subdirPattern": "\\.ShipIt$",
+      "category": "safe",
+      "impact": "Gói cập nhật mà các app Electron (Claude, Slack, Antigravity…) đã tải về để tự cập nhật. App sẽ tải lại khi có bản mới. Nên thoát app trước."
+    },
+    {
+      "id": "updater-sparkle",
+      "title": "Bản cập nhật đã tải (Sparkle)",
+      "tool": "installer",
+      "paths": [],
+      "subdirsOf": "__DC_HOME__/Library/Caches",
+      "subdirInner": [
+        "org.sparkle-project.Sparkle"
+      ],
+      "category": "safe",
+      "impact": "Gói cập nhật mà các app dùng Sparkle đã tải về. App sẽ tải lại khi cập nhật lần sau. Nên thoát app trước."
+    },
+    {
+      "id": "google-updater-cache",
+      "title": "Google Updater — bộ cài đã tải",
+      "tool": "installer",
+      "paths": [
+        "__DC_HOME__/Library/Application Support/Google/GoogleUpdater/crx_cache"
+      ],
+      "category": "safe",
+      "impact": "Bộ cài Chrome và các app Google mà trình cập nhật giữ lại. Lần cập nhật sau sẽ tải lại bản đầy đủ. Không ảnh hưởng app đã cài."
+    },
+    {
+      "id": "microsoft-autoupdate-cache",
+      "title": "Microsoft AutoUpdate cache",
+      "tool": "installer",
+      "paths": [
+        "__DC_HOME__/Library/Caches/com.microsoft.autoupdate2",
+        "__DC_HOME__/Library/Caches/com.microsoft.autoupdate.fba"
+      ],
+      "category": "safe",
+      "impact": "Gói cập nhật Office/Teams/Edge đã tải. Microsoft AutoUpdate sẽ tải lại khi cần."
+    },
+    {
+      "id": "ios-firmware",
+      "title": "Firmware iPhone/iPad (.ipsw)",
+      "tool": "installer",
+      "paths": [
+        "__DC_HOME__/Library/iTunes/iPhone Software Updates",
+        "__DC_HOME__/Library/iTunes/iPad Software Updates",
+        "__DC_HOME__/Library/iTunes/iPod Software Updates"
+      ],
+      "category": "safe",
+      "impact": "File firmware Finder tải về khi cập nhật hoặc khôi phục iPhone/iPad. Sẽ được tải lại nếu cần khôi phục thiết bị."
+    },
+    {
+      "id": "tmp-shipit",
+      "title": "Bản cập nhật dở dang trong $TMPDIR",
+      "tool": "installer",
+      "deep": true,
+      "paths": [],
+      "subdirsOf": "__DC_TMP__",
+      "subdirPattern": "\\.ShipIt\\.",
+      "category": "review",
+      "impact": "Bản cập nhật app Electron đã giải nén nhưng không được dọn sau khi cài. Nên thoát app tương ứng trước; nếu app đang tự cập nhật, lần cập nhật đó sẽ tải lại."
+    },
+    {
+      "id": "macos-installer",
+      "title": "Bộ cài macOS",
+      "tool": "installer",
+      "deep": true,
+      "paths": [],
+      "subdirsOf": "/Applications",
+      "subdirPattern": "^Install macOS .+\\.app$",
+      "manualAllowed": false,
+      "guide": "Kéo \"Install macOS ….app\" trong /Applications vào Thùng rác (cần mật khẩu admin)",
+      "category": "review",
+      "impact": "Bộ cài macOS đầy đủ (12–15 GB). Chỉ cần nếu bạn định cài lại hoặc tạo USB cài đặt. Cần quyền admin để xóa nên Deep Clean chỉ hướng dẫn."
+    }
+  ],
+  "project": [
+    {
+      "id": "node_modules",
+      "names": [
+        "node_modules"
+      ],
+      "title": "node_modules",
+      "tool": "node",
+      "markers": [
+        "package.json"
+      ],
+      "category": "review",
+      "impact": "Gói đã cài của dự án nhưng KHÔNG có lockfile — cài lại có thể ra phiên bản khác và gây lỗi. Hãy xem lại.",
+      "lockedCategory": "safe",
+      "lockedImpact": "Gói đã cài của dự án. Có lockfile nên chạy lại `npm install` / `pnpm install` / `yarn` sẽ khôi phục đúng phiên bản. Dự án không chạy được cho tới khi cài lại. npm/pnpm/yarn không có lệnh \"clean\" cho node_modules nên script xóa thư mục. Dự án dùng pnpm: file trong node_modules là hard link tới pnpm store nên dung lượng thực giải phóng có thể nhỏ hơn con số hiển thị — chạy thêm `pnpm store prune` sau đó."
+    },
+    {
+      "id": "next",
+      "names": [
+        ".next"
+      ],
+      "title": "Next.js build cache",
+      "tool": "next",
+      "markers": [
+        "package.json"
+      ],
+      "category": "safe",
+      "impact": "Kết quả build và cache của Next.js. `next dev` / `next build` sẽ tạo lại."
+    },
+    {
+      "id": "nuxt",
+      "names": [
+        ".nuxt",
+        ".output"
+      ],
+      "title": "Nuxt build output",
+      "tool": "nuxt",
+      "markers": [
+        "nuxt.config.ts",
+        "nuxt.config.js"
+      ],
+      "category": "safe",
+      "impact": "Thư mục build của Nuxt, được tạo lại khi chạy dev/build.",
+      "official": {
+        "local": "nuxi",
+        "cmd": "npx --no-install nuxi cleanup"
+      }
+    },
+    {
+      "id": "turbo",
+      "names": [
+        ".turbo"
+      ],
+      "title": "Turborepo cache",
+      "tool": "turbo",
+      "markers": [
+        "package.json"
+      ],
+      "category": "safe",
+      "impact": "Cache kết quả task của Turborepo. Lần chạy sau sẽ không còn \"cache hit\" nên chạy lâu hơn."
+    },
+    {
+      "id": "parcel",
+      "names": [
+        ".parcel-cache"
+      ],
+      "title": "Parcel cache",
+      "tool": "parcel",
+      "markers": [
+        "package.json"
+      ],
+      "category": "safe",
+      "impact": "Cache build Parcel, tạo lại khi build."
+    },
+    {
+      "id": "sveltekit",
+      "names": [
+        ".svelte-kit"
+      ],
+      "title": "SvelteKit build",
+      "tool": "svelte",
+      "markers": [
+        "package.json"
+      ],
+      "category": "safe",
+      "impact": "File sinh ra của SvelteKit, tạo lại khi chạy dev/build."
+    },
+    {
+      "id": "angular",
+      "names": [
+        ".angular"
+      ],
+      "title": "Angular CLI cache",
+      "tool": "angular",
+      "markers": [
+        "angular.json"
+      ],
+      "category": "safe",
+      "impact": "Cache build của Angular CLI.",
+      "official": {
+        "local": "ng",
+        "cmd": "npx --no-install ng cache clean"
+      }
+    },
+    {
+      "id": "docusaurus",
+      "names": [
+        ".docusaurus"
+      ],
+      "title": "Docusaurus cache",
+      "tool": "docusaurus",
+      "markers": [
+        "docusaurus.config.js",
+        "docusaurus.config.ts"
+      ],
+      "category": "safe",
+      "impact": "File sinh ra của Docusaurus.",
+      "official": {
+        "local": "docusaurus",
+        "cmd": "npx --no-install docusaurus clear"
+      }
+    },
+    {
+      "id": "expo",
+      "names": [
+        ".expo"
+      ],
+      "title": "Expo cache",
+      "tool": "expo",
+      "markers": [
+        "package.json"
+      ],
+      "category": "safe",
+      "impact": "Cache dev server Expo."
+    },
+    {
+      "id": "astro",
+      "names": [
+        ".astro"
+      ],
+      "title": "Astro cache",
+      "tool": "astro",
+      "markers": [
+        "astro.config.mjs",
+        "astro.config.ts",
+        "astro.config.js"
+      ],
+      "category": "safe",
+      "impact": "Cache sinh ra của Astro (content collections, typegen). Sẽ tạo lại khi chạy dev/build."
+    },
+    {
+      "id": "nx",
+      "names": [
+        ".nx"
+      ],
+      "title": "Nx workspace cache",
+      "tool": "nx",
+      "markers": [
+        "nx.json"
+      ],
+      "category": "safe",
+      "impact": "Cache tính toán cục bộ của Nx monorepo. Chạy lại task sẽ tạo lại.",
+      "official": {
+        "local": "nx",
+        "cmd": "npx --no-install nx reset"
+      }
+    },
+    {
+      "id": "wrangler",
+      "names": [
+        ".wrangler"
+      ],
+      "title": "Wrangler local state",
+      "tool": "cloudflare",
+      "markers": [
+        "package.json"
+      ],
+      "category": "review",
+      "impact": "Dữ liệu giả lập cục bộ của Cloudflare Workers (KV, D1, R2 local). Xóa sẽ mất dữ liệu test cục bộ."
+    },
+    {
+      "id": "storybook-static",
+      "names": [
+        "storybook-static"
+      ],
+      "title": "Storybook static build",
+      "tool": "storybook",
+      "markers": [
+        "package.json"
+      ],
+      "category": "safe",
+      "impact": "Bản build tĩnh của Storybook. `build-storybook` sẽ tạo lại."
+    },
+    {
+      "id": "coverage",
+      "names": [
+        "coverage",
+        "htmlcov"
+      ],
+      "title": "Báo cáo test coverage",
+      "tool": "test",
+      "markers": [
+        "package.json",
+        "pyproject.toml",
+        "setup.py"
+      ],
+      "category": "safe",
+      "impact": "Báo cáo coverage sinh ra khi chạy test. Chạy lại test sẽ tạo lại."
+    },
+    {
+      "id": "js-build",
+      "names": [
+        "dist",
+        "build",
+        "out"
+      ],
+      "title": "Thư mục build output",
+      "tool": "build",
+      "markers": [
+        "package.json"
+      ],
+      "excludeIfMarkers": [
+        "build.gradle",
+        "build.gradle.kts",
+        "pubspec.yaml",
+        "Cargo.toml"
+      ],
+      "category": "review",
+      "impact": "Kết quả build (dist/build/out). Thường tạo lại được bằng `npm run build`, nhưng có dự án commit thư mục này vào git hoặc dùng để deploy — hãy kiểm tra trước."
+    },
+    {
+      "id": "project-pnpm-store",
+      "names": [
+        ".pnpm-store"
+      ],
+      "title": "pnpm store trong dự án",
+      "tool": "pnpm",
+      "markers": [
+        "package.json"
+      ],
+      "manualAllowed": false,
+      "category": "safe",
+      "impact": "`pnpm store prune` chỉ xóa gói không còn được tham chiếu trong store đặt tại dự án này.",
+      "official": {
+        "requires": "pnpm",
+        "cmd": "pnpm store prune --store-dir '__DC_PATH__'"
+      }
+    },
+    {
+      "id": "yarn-berry-cache",
+      "names": [
+        ".yarn"
+      ],
+      "title": "Yarn Berry cache trong dự án",
+      "tool": "yarn",
+      "markers": [
+        ".yarnrc.yml"
+      ],
+      "manualAllowed": false,
+      "category": "review",
+      "impact": "Nếu dự án dùng \"zero-installs\" thì .yarn/cache được commit vào git — xóa sẽ làm dự án thiếu gói. `yarn cache clean` chỉ dọn cache.",
+      "official": {
+        "requires": "yarn",
+        "cmd": "yarn cache clean"
+      }
+    },
+    {
+      "id": "cargo-target",
+      "names": [
+        "target"
+      ],
+      "title": "Rust target/",
+      "tool": "cargo",
+      "markers": [
+        "Cargo.toml"
+      ],
+      "category": "safe",
+      "impact": "Kết quả biên dịch Rust (thường rất lớn). `cargo build` sẽ biên dịch lại từ đầu.",
+      "official": {
+        "requires": "cargo",
+        "cmd": "cargo clean"
+      }
+    },
+    {
+      "id": "maven-target",
+      "names": [
+        "target"
+      ],
+      "title": "Maven target/",
+      "tool": "maven",
+      "markers": [
+        "pom.xml"
+      ],
+      "category": "safe",
+      "impact": "Kết quả build Maven. `mvn package` sẽ tạo lại.",
+      "official": {
+        "requires": "mvn",
+        "cmd": "mvn -q clean"
+      }
+    },
+    {
+      "id": "gradle-build",
+      "names": [
+        "build"
+      ],
+      "title": "Gradle build/",
+      "tool": "gradle",
+      "markers": [
+        "build.gradle",
+        "build.gradle.kts"
+      ],
+      "category": "safe",
+      "impact": "Kết quả build Gradle/Android. Build lại sẽ tạo lại.",
+      "official": {
+        "projectFile": "gradlew",
+        "cmd": "./gradlew clean"
+      }
+    },
+    {
+      "id": "gradle-project-cache",
+      "names": [
+        ".gradle"
+      ],
+      "title": "Gradle project cache",
+      "tool": "gradle",
+      "markers": [
+        "build.gradle",
+        "build.gradle.kts",
+        "settings.gradle",
+        "settings.gradle.kts",
+        "gradlew"
+      ],
+      "category": "safe",
+      "impact": "Cache Gradle cấp dự án. Tạo lại ở lần build sau."
+    },
+    {
+      "id": "android-cxx",
+      "names": [
+        ".cxx",
+        ".externalNativeBuild"
+      ],
+      "title": "Android native build",
+      "tool": "android",
+      "markers": [
+        "build.gradle",
+        "build.gradle.kts",
+        "CMakeLists.txt"
+      ],
+      "category": "safe",
+      "impact": "Kết quả build C/C++ của Android NDK."
+    },
+    {
+      "id": "flutter-build",
+      "names": [
+        ".dart_tool",
+        "build"
+      ],
+      "title": "Flutter build",
+      "tool": "flutter",
+      "markers": [
+        "pubspec.yaml"
+      ],
+      "category": "safe",
+      "impact": "`flutter clean` xóa build/ và .dart_tool/. Lần chạy sau sẽ build lại.",
+      "official": {
+        "requires": "flutter",
+        "cmd": "flutter clean"
+      }
+    },
+    {
+      "id": "pods",
+      "names": [
+        "Pods"
+      ],
+      "title": "CocoaPods Pods/",
+      "tool": "cocoapods",
+      "markers": [
+        "Podfile"
+      ],
+      "category": "review",
+      "impact": "Pod đã cài của dự án iOS. `pod install` sẽ khôi phục. Một số dự án commit Pods/ vào git — hãy kiểm tra."
+    },
+    {
+      "id": "xcode-project-build",
+      "names": [
+        "DerivedData"
+      ],
+      "title": "DerivedData trong dự án",
+      "tool": "xcode",
+      "markers": [],
+      "category": "safe",
+      "impact": "Kết quả build Xcode đặt trong thư mục dự án. Build lại sẽ tạo lại."
+    },
+    {
+      "id": "swift-build",
+      "names": [
+        ".build"
+      ],
+      "title": "Swift Package Manager .build/",
+      "tool": "swift",
+      "markers": [
+        "Package.swift"
+      ],
+      "category": "safe",
+      "impact": "Kết quả biên dịch và dependency của Swift Package Manager. `swift build` sẽ tạo lại.",
+      "official": {
+        "requires": "swift",
+        "cmd": "swift package clean"
+      }
+    },
+    {
+      "id": "cmake-build",
+      "names": [
+        "CMakeFiles",
+        "cmake-build-debug",
+        "cmake-build-release",
+        "cmake-build-relwithdebinfo"
+      ],
+      "title": "CMake build output",
+      "tool": "cmake",
+      "markers": [
+        "CMakeLists.txt"
+      ],
+      "category": "safe",
+      "impact": "Thư mục build C/C++ của CMake / CLion. Build lại sẽ tạo lại."
+    },
+    {
+      "id": "python-venv",
+      "names": [
+        ".venv",
+        "venv",
+        "env",
+        ".env"
+      ],
+      "title": "Python virtualenv",
+      "tool": "python",
+      "inside": [
+        "pyvenv.cfg"
+      ],
+      "category": "review",
+      "impact": "Môi trường ảo Python của dự án. Cần tạo lại và `pip install -r requirements.txt` (hoặc `uv sync` / `poetry install`). Nếu bạn cài gói thủ công không ghi vào requirements thì sẽ mất."
+    },
+    {
+      "id": "python-tool-cache",
+      "names": [
+        ".pytest_cache",
+        ".mypy_cache",
+        ".ruff_cache",
+        ".hypothesis"
+      ],
+      "title": "Python tool cache",
+      "tool": "python",
+      "markers": [],
+      "category": "safe",
+      "impact": "Cache của pytest/mypy/ruff. Lần chạy sau tạo lại."
+    },
+    {
+      "id": "tox",
+      "names": [
+        ".tox",
+        ".nox"
+      ],
+      "title": "tox / nox environments",
+      "tool": "python",
+      "markers": [
+        "tox.ini",
+        "noxfile.py",
+        "pyproject.toml",
+        "setup.cfg"
+      ],
+      "category": "safe",
+      "impact": "Môi trường test của tox/nox. Lần chạy sau sẽ tạo lại."
+    },
+    {
+      "id": "terraform",
+      "names": [
+        ".terraform"
+      ],
+      "title": "Terraform providers",
+      "tool": "terraform",
+      "markers": [],
+      "category": "review",
+      "impact": "Provider plugin đã tải. Cần chạy lại `terraform init`. Nếu dùng backend local, state KHÔNG nằm ở đây nhưng hãy kiểm tra."
+    },
+    {
+      "id": "zig-cache",
+      "names": [
+        "zig-cache",
+        ".zig-cache",
+        "zig-out"
+      ],
+      "title": "Zig cache",
+      "tool": "zig",
+      "markers": [
+        "build.zig"
+      ],
+      "category": "safe",
+      "impact": "Cache biên dịch Zig."
+    },
+    {
+      "id": "elixir-build",
+      "names": [
+        "_build"
+      ],
+      "title": "Elixir _build",
+      "tool": "mix",
+      "markers": [
+        "mix.exs"
+      ],
+      "category": "safe",
+      "impact": "Kết quả biên dịch Elixir.",
+      "official": {
+        "requires": "mix",
+        "cmd": "mix clean"
+      }
+    },
+    {
+      "id": "stack-work",
+      "names": [
+        ".stack-work"
+      ],
+      "title": "Haskell .stack-work",
+      "tool": "stack",
+      "markers": [
+        "stack.yaml"
+      ],
+      "category": "safe",
+      "impact": "Kết quả build Haskell Stack.",
+      "official": {
+        "requires": "stack",
+        "cmd": "stack clean --full"
+      }
+    },
+    {
+      "id": "bower",
+      "names": [
+        "bower_components"
+      ],
+      "title": "bower_components",
+      "tool": "bower",
+      "markers": [
+        "bower.json"
+      ],
+      "category": "review",
+      "impact": "Gói Bower (công cụ cũ). Cài lại bằng `bower install` nếu dự án còn dùng."
+    },
+    {
+      "id": "php-vendor",
+      "names": [
+        "vendor"
+      ],
+      "title": "Composer vendor/",
+      "tool": "composer",
+      "markers": [
+        "composer.json"
+      ],
+      "category": "review",
+      "impact": "Gói PHP của dự án. `composer install` sẽ khôi phục nếu có composer.lock."
+    }
+  ],
+  "neverDescend": [
+    "__DC_HOME__/Library",
+    "__DC_HOME__/.Trash",
+    "__DC_HOME__/Pictures",
+    "__DC_HOME__/Music",
+    "__DC_HOME__/Movies",
+    "__DC_HOME__/Applications",
+    "__DC_HOME__/Public",
+    "/Volumes"
+  ],
+  "neverNames": [
+    ".git",
+    ".hg",
+    ".svn",
+    "Mobile Documents",
+    "CloudStorage",
+    ".DocumentRevisions-V100",
+    ".Spotlight-V100"
+  ],
+  "neverSuffix": [
+    ".photoslibrary",
+    ".app",
+    ".bundle",
+    ".framework",
+    ".xcarchive",
+    ".musiclibrary",
+    ".tvlibrary",
+    ".photolibrary",
+    ".imovielibrary",
+    ".fcpbundle"
+  ],
+  "skipped": [
+    {
+      "path": "__DC_HOME__/Library/Mobile Documents",
+      "reason": "iCloud Drive"
+    },
+    {
+      "path": "__DC_HOME__/Library/CloudStorage",
+      "reason": "iCloud / Google Drive / Dropbox (File Provider)"
+    },
+    {
+      "path": "__DC_HOME__/Pictures",
+      "reason": "Thư viện Photos & quyền truy cập ảnh"
+    },
+    {
+      "path": "__DC_HOME__/Music",
+      "reason": "Thư mục được macOS bảo vệ (Media)"
+    },
+    {
+      "path": "__DC_HOME__/Movies",
+      "reason": "Thư mục được macOS bảo vệ (Media)"
+    },
+    {
+      "path": "__DC_HOME__/Library/Containers",
+      "reason": "Dữ liệu app sandbox — macOS sẽ hỏi quyền \"truy cập dữ liệu app khác\""
+    },
+    {
+      "path": "__DC_HOME__/Library/Group Containers",
+      "reason": "Dữ liệu app sandbox — macOS sẽ hỏi quyền"
+    },
+    {
+      "path": "__DC_HOME__/Library/Mail",
+      "reason": "Mail — thư mục được bảo vệ"
+    },
+    {
+      "path": "__DC_HOME__/Library/Messages",
+      "reason": "Messages — thư mục được bảo vệ"
+    },
+    {
+      "path": "/Volumes",
+      "reason": "Ổ cứng ngoài / ổ mạng"
+    }
+  ]
+}

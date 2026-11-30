@@ -1,0 +1,190 @@
+# Deep Clean for macOS
+
+Ứng dụng **SwiftUI + AppKit thuần**, không dùng thư viện UI bên ngoài, yêu cầu macOS 14 trở lên.
+Ứng dụng đóng gói chạy độc lập, không cần Node.js, trình duyệt hay server localhost.
+
+## Build và mở
+
+Từ thư mục gốc:
+
+```bash
+npm run build:macos
+npm run start:macos
+```
+
+Hoặc không dùng npm:
+
+```bash
+bash scripts/build-macos.sh
+open "dist/Deep Clean.app"
+```
+
+Cần Xcode được chọn bằng `xcode-select` và Swift 5.9+. Không có dependency bên ngoài:
+`native/Package.swift` chỉ gồm core, app và kiểm thử. Mở `native/DeepClean.xcodeproj` bằng Xcode để phát triển.
+
+Build script tạo app release, vẽ icon bằng AppKit + SF Symbols (`scripts/create-app-icon.swift`) và ký ad-hoc.
+Bản hiện tại phục vụ chạy cục bộ; để phân phối rộng cần Developer ID và notarization.
+Không bật App Sandbox vì chức năng quét và các CLI cần truy cập nhiều dự án trong home.
+
+Khi quét từ home, app bỏ qua `~/Desktop`, `~/Documents` và `~/Downloads` (macOS sẽ hiện hộp thoại xin quyền);
+dự án trong các thư mục đó được quét khi bạn chọn bằng "Chọn thư mục…". Thư mục sâu hơn 14 cấp được ghi vào
+bộ lọc "Đã bỏ qua". Mục có thư mục con không đọc được hiển thị dung lượng "≥" (mức tối thiểu).
+Bản Node mặc định của nvm và bản `node` trên PATH không bao giờ được gợi ý gỡ.
+
+## Giao diện
+
+Toàn bộ dùng thành phần chuẩn của macOS, font hệ thống và SF Symbols, tự theo Sáng/Tối và màu nhấn của hệ thống.
+
+**Thanh hành động dưới đáy:** màn tổng quan, danh sách kết quả và Ứng dụng đều có một thanh cố định ở dưới đáy. Bên trái là tóm tắt những gì đã chọn, bên phải là nút chính **Dọn dẹp…** / **Chuyển vào Thùng rác…** (⌘⌫). Lúc đang quét, thanh này chứa nút **Dừng quét** (⌘.). Khi chưa đánh dấu gì, thanh có thêm nút **Đánh dấu mục có thể tạo lại** để chọn nhanh mọi cache và output build an toàn.
+
+**Thanh menu:** `MenuBarExtra` (kiểu cửa sổ) với biểu tượng Deep Clean, bật/tắt trong Cài đặt › Chung. Popover hiện:
+- Ổ khởi động: % đã dùng, dung lượng trống, sức khỏe ổ theo trạng thái SMART mà macOS theo dõi (`diskutil info -plist`), kèm tên ổ.
+- Bộ nhớ: đã dùng theo cách Activity Monitor (app + wired + nén), dung lượng nén, nhãn áp lực bộ nhớ (`kern.memorystatus_vm_pressure_level`).
+- Swap: dung lượng đã dùng (`vm.swapusage`), thanh mức tính so với RAM (cam ≥ 25 %, đỏ ≥ 50 %).
+- Lần quét gần nhất, nút **Quét máy Mac** (mở cửa sổ chính để theo dõi), tiến độ và nút Dừng khi đang quét.
+
+Số liệu chỉ làm mới mỗi 3 giây khi popover đang mở. Khi bật thanh menu, đóng cửa sổ chính không thoát app; mở lại từ biểu tượng hoặc Dock.
+
+**Ứng dụng:** mặc định chỉ hiện ứng dụng gỡ được (bộ lọc có kèm số lượng). Cột *Dùng lần cuối* lấy từ Spotlight (`kMDItemLastUsedDate`), sắp xếp được để tìm app lâu không dùng. Nhãn *Đang mở* cập nhật theo NSWorkspace. Dung lượng đo các app gỡ được trước.
+
+**Cài đặt › Chung:** giao diện, màn hình khi mở app (màn bắt đầu hoặc kết quả gần nhất), đơn vị dung lượng (thập phân như Finder hoặc nhị phân), nảy Dock khi quét xong, số lượt quét giữ lại (10/30/100) và Xóa lịch sử… (có xác nhận).
+
+**Màn hình bắt đầu:** app luôn mở vào màn hình trước khi quét: nút lớn **Quét máy Mac** (Return / ⌘R), link quét một thư mục, và ba ô: dung lượng ổ đĩa khởi động (thanh chuyển cam/đỏ khi gần đầy), lần quét gần nhất (nút **Xem kết quả** mở lại mà không quét lại), phạm vi quét kèm công tắc quét chuyên sâu. Nút ‹ Quay lại (⌘[) ở bên trái thanh công cụ của màn kết quả đưa bạn về màn này.
+
+**Cửa sổ:** `NavigationSplitView` với sidebar Smart Scan, Ứng dụng, Lịch sử quét (badge hiện số mục đã đánh dấu /
+ứng dụng đã chọn). Kết quả quét là trang con trong `NavigationStack`, quay lại bằng nút back trên toolbar.
+
+**Toolbar:** toolbar unified chỉ chứa thao tác phụ (quay lại, lọc, quét lại, chi tiết). Lọc loại dữ liệu bằng
+segmented control giữa toolbar, lọc phạm vi/dung lượng bằng menu Lọc, tìm kiếm bằng `.searchable` (⌘F).
+Toolbar dùng `.toolbar {}` thường, không dùng toolbar tùy biến `.toolbar(id:)`: trên macOS 27, đổi màn hình
+giữa các toolbar tùy biến làm AppKit ném `NSToolbarItemViewer's min/max size is nan` và crash app.
+
+**Chọn và đánh dấu:**
+- Smart Scan phân biệt *chọn dòng* (highlight, nhiều dòng như Finder) và *đánh dấu để dọn* (checkbox kiểu Music).
+  Space đánh dấu/bỏ đánh dấu các dòng đang chọn; checkbox nhóm có trạng thái "một phần" (`NSButton`).
+- Inspector (`.inspector`, ⌥⌘I) hiện chi tiết một mục, hoặc tổng hợp khi chọn nhiều mục.
+- Ứng dụng: chọn dòng như Finder rồi "Chuyển vào Thùng rác…" (⌘⌫); ứng dụng được bảo vệ chọn được để xem nhưng không bị gỡ.
+- Nhấp đúp: mục quét → hiện trong Finder; ứng dụng → mở. Menu chuột phải có Hiện trong Finder, Sao chép đường dẫn…
+
+**Menu và phím tắt:**
+
+| Phím | Lệnh |
+|---|---|
+| ⌘R / ⌘O / ⌘. | Quét máy Mac / Quét thư mục… / Dừng quét |
+| ⌘⌫ | Dọn dẹp… (mục đã đánh dấu) hoặc Chuyển vào Thùng rác… (ứng dụng) |
+| Space | Đánh dấu / bỏ đánh dấu dòng đang chọn |
+| ⇧⌘D | Bỏ đánh dấu tất cả |
+| ⌘1 ⌘2 ⌘3 | Chuyển trang sidebar |
+| ⌃⌘S, ⌥⌘I, ⌥⌘T | Hiện/ẩn sidebar, inspector, toolbar |
+| ⌘, | Cài đặt |
+
+**Sheet và hộp thoại:** script dọn và gỡ ứng dụng mở trong sheet, nút mặc định/huỷ theo Return/Esc, xác nhận bằng
+`confirmationDialog`, lỗi bằng `alert`. Khi quét xong lúc app ở nền, biểu tượng Dock nảy để báo.
+
+**Cài đặt:** cửa sổ Settings chuẩn với tab Chung (giao diện Sáng / Tối / Hệ thống qua `NSApp.appearance`)
+và Quét (Quét chuyên sâu, mở thư mục dữ liệu app).
+
+## Kiến trúc
+
+- `Sources/DeepClean`: vòng đời ứng dụng, model trên main actor và giao diện.
+- `Sources/DeepCleanCore`: scanner, quy tắc, tiến trình CLI, lịch sử và script.
+- `Tests/DeepCleanCoreTests`: kiểm thử bằng dữ liệu tạm, không dọn dữ liệu thật.
+- `Sources/DeepCleanCore/Resources/rules.json`: đủ 45 global + 32 project rules.
+
+Quy tắc được xuất từ bản web bằng `npm run sync:macos-rules` khi phát triển.
+Không có bước gọi JavaScript khi ứng dụng chạy. Những quy tắc node_modules có
+lockfile được đánh giá lại trong Swift; gói npm global, nvm, pyenv, Homebrew,
+DeviceSupport và XDG cache được thu thập trực tiếp từ hệ thống.
+
+`Sources/DeepCleanCore/Installed.swift` thu thập model AI và công cụ CLI cài qua terminal, mỗi mục kèm
+lệnh gỡ chính thức nếu công cụ có:
+
+| Nguồn | Từng mục | Cách gỡ |
+|---|---|---|
+| Ollama | mỗi model trong `ollama list` (Ollama phải đang chạy) | `ollama rm <model>` |
+| LM Studio | `~/.lmstudio/models/<publisher>/<repo>` | xóa thư mục (LM Studio không có lệnh gỡ) |
+| GPT4All | file `.gguf`/`.bin` trong `~/Library/Application Support/nomic.ai/GPT4All` | xóa file |
+| Hugging Face / MLX | mỗi repo trong `~/.cache/huggingface/hub` (giữ nguyên token) | xóa thư mục repo |
+| pipx, uv tool | mỗi venv / tool | `pipx uninstall`, `uv tool uninstall` |
+| cargo install | mỗi crate trong `cargo install --list` | `cargo uninstall` |
+| go install | mỗi binary trong `~/go/bin` | xóa file (Go không có lệnh gỡ) |
+| pnpm -g, bun -g | mỗi gói cấp cao nhất | `pnpm remove -g`, `bun remove -g` |
+| conda | mỗi môi trường trong `envs/` | `conda env remove -n` |
+
+Thư mục ẩn trong home (và `~/.local/share/*`) lớn hơn 200 MB mà chưa có quy tắc được báo kèm hướng dẫn
+gỡ (vd `~/.gemini` → Gemini CLI), nhưng không bao giờ được đưa vào script dọn.
+Test dùng `ToolEnvironment` giả nên không gọi CLI thật trên máy.
+
+Scanner chạy ngoài main actor, không theo symlink và không đi sang volume khác.
+Bỏ qua Library ngoài các đường dẫn đã liệt kê trong quy tắc, Photos, iCloud,
+media và app sandbox. Có thể dừng quét sau tác vụ hiện tại; một lệnh đo `du`
+có timeout tối đa 10 phút. Quét thư mục chỉ quét thư mục đã chọn trong home,
+không bổ sung cache toàn cục.
+
+## Dọn dẹp và lịch sử
+
+### Applications
+
+Liệt kê các bundle `.app` trong `/Applications`, `~/Applications` và các thư mục ứng dụng hệ thống,
+kể cả thư mục con (tối đa 5 cấp). Không duyệt helper bên trong bundle, symlink, volume khác hay toàn bộ ổ đĩa.
+Danh sách dùng `PhxList` / `PhxListItem`, có tìm kiếm, bộ lọc và chọn nhiều ứng dụng.
+Icon lấy trực tiếp từ AppKit và được cache; có sắp xếp theo tên hoặc dung lượng.
+Dung lượng bundle được đo bằng `du -skx` ở nền và cập nhật trên từng dòng; chưa bao gồm
+cache và dữ liệu trong Library. Lỗi đo hiển thị “Không đo được”, không thay bằng 0.
+Ứng dụng hệ thống và Deep Clean đang dùng được bảo vệ.
+
+**Rà dữ liệu liên quan** tạo danh sách bundle, preferences, cache, logs, saved state,
+HTTP storage, WebKit và sandbox container khớp chính xác bundle ID trong Library của người dùng.
+Các thư mục chỉ khớp tên hoặc hồ sơ ứng dụng cần chọn thủ công. Nếu còn bản cài dùng cùng
+bundle ID, dữ liệu liên quan được giữ lại. Không xóa Group Containers, Keychain, dữ liệu
+của người dùng khác, helper đặc quyền hay system extension; các mục này cần trình gỡ của nhà phát triển.
+
+Sau khi duyệt và xác nhận, ứng dụng phải đóng trước khi gỡ. App kiểm tra lại bundle ID,
+inode và đường dẫn thật; dùng `NSWorkspace.recycle` chuyển bundle vào Thùng rác trước,
+chỉ tiếp tục gỡ dữ liệu khi bundle tương ứng đã chuyển thành công. Lỗi từng phần được ghi
+trong kết quả; file không đủ quyền được giữ lại, không tự nâng quyền. Có thể khôi phục thủ công
+từ Thùng rác. Dung lượng chỉ được giải phóng khi người dùng dọn Thùng rác.
+Nhật ký và ánh xạ vị trí Thùng rác lưu tại `uninstalls/uninstall-UUID.json` trong thư mục dữ liệu app.
+
+### Smart Scan
+
+1. Chọn mục, đọc tác động trong bảng chi tiết.
+2. Chọn **Xem script dọn dẹp**: chỉ ghi file, chưa chạy.
+3. Chọn **Chạy dọn dẹp** và xác nhận để thực thi.
+4. Đọc output trực tiếp; app tự quét lại sau khi hoàn tất.
+
+Quét và dọn không chạy đồng thời. Script ưu tiên các lệnh cần CLI dự án trước
+khi xóa node_modules, gộp lệnh trùng và bỏ thao tác xóa thư mục con nếu đã chọn
+xóa thư mục cha. Kiểm tra lại đường dẫn và symlink trước khi chạy.
+Xóa thư mục thủ công chỉ được thực hiện bên trong home; script kiểm tra thêm
+đường dẫn cha thực ngay trước khi gọi rm. Không có cơ chế chống một tiến trình
+khác cố ý thay đường dẫn ở đúng thời điểm giữa kiểm tra và xóa.
+
+Lệnh clean chính thức có thể dọn nhiều output liên quan hơn một mục đã tick.
+Dung lượng hiển thị loại phần chồng lấn cha/con, nhưng không trừ hard link hay
+ước tính phần prune giữ lại; không cam kết đây là số byte sẽ giải phóng.
+
+Dữ liệu lưu tại `~/Library/Application Support/Deep Clean/`:
+
+- `history.json`: tối đa 30 lần quét, so sánh tăng/giảm và mục mới.
+- `scripts/cleanup-UUID.sh` và `.log`: script đã xem và output chạy.
+
+Lịch sử của bản web trong `data/` được giữ riêng, chưa tự nhập sang bản native.
+
+## Kiểm thử
+
+```bash
+swift test --package-path native
+"dist/Deep Clean.app/Contents/MacOS/DeepClean" --self-check
+```
+
+`--preview` khi chạy binary hiển thị dữ liệu minh họa để kiểm tra bố cục;
+các mục minh họa không thể dọn. Mở ứng dụng bình thường để dùng dữ liệu thật.
+
+`--render-preview` xuất 20 ảnh offscreen của view hierarchy (màn hình, Settings và 2 sheet) ở light/dark,
+tới `/private/tmp/deep-clean-ui-preview/`; không chụp màn hình người dùng và không chạy dọn/gỡ.
+Thêm `--compact` để kiểm tra bố cục ở kích thước nhỏ.
+
+`--preview --ui-test-navigation -ApplePersistenceIgnoreState YES` mở cửa sổ thật với dữ liệu minh họa,
+tự mở kết quả, đi vào từng danh mục rồi quay lại, chuyển sang Ứng dụng, sau đó thoát với mã 0.
+Dùng để bắt lỗi crash khi điều hướng (toolbar, NavigationStack) mà không cần bấm tay.

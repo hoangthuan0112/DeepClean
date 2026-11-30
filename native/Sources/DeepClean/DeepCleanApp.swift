@@ -1,0 +1,312 @@
+import SwiftUI
+import AppKit
+import DeepCleanCore
+
+enum AppAppearance: String, CaseIterable, Identifiable {
+    case light, dark, system
+    var id: String { rawValue }
+    var title: String {
+        switch self { case .light: return "Sáng"; case .dark: return "Tối"; case .system: return "Hệ thống" }
+    }
+    var description: String {
+        switch self {
+        case .light: return "Luôn dùng giao diện sáng."
+        case .dark: return "Luôn dùng giao diện tối."
+        case .system: return "Tự thay đổi theo giao diện macOS."
+        }
+    }
+    @MainActor func applyToApplication() {
+        switch self {
+        case .light: NSApp.appearance = NSAppearance(named: .aqua)
+        case .dark: NSApp.appearance = NSAppearance(named: .darkAqua)
+        case .system: NSApp.appearance = nil
+        }
+    }
+}
+
+private struct AppAppearanceModifier: ViewModifier {
+    let appearance: AppAppearance
+    func body(content: Content) -> some View {
+        // NSApp.appearance áp dụng cho mọi cửa sổ, sheet và hộp thoại; nil = theo macOS.
+        content.onChange(of: appearance, initial: true) { _, mode in mode.applyToApplication() }
+    }
+}
+
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.setActivationPolicy(.regular)
+        let stored = UserDefaults.standard.string(forKey: "appearanceMode").flatMap(AppAppearance.init(rawValue:)) ?? .system
+        stored.applyToApplication()
+        NSApp.activate(ignoringOtherApps: true)
+    }
+    /// Khi có biểu tượng trên thanh menu, đóng cửa sổ không thoát app (như Dropbox, iStat Menus).
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        !(UserDefaults.standard.object(forKey: AppModel.menuBarKey) as? Bool ?? true)
+    }
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard AppSession.model.running || AppSession.model.managingApplications else { return .terminateNow }
+        let alert = NSAlert()
+        alert.messageText = AppSession.model.managingApplications ? "Đang xử lý ứng dụng" : "Đang chạy dọn dẹp"
+        alert.informativeText = "Hãy đợi tác vụ hoàn tất trước khi thoát để lưu đầy đủ kết quả."
+        alert.addButton(withTitle: "Tiếp tục đợi")
+        alert.runModal()
+        return .terminateCancel
+    }
+}
+@MainActor enum AppSession {
+    static let model = AppModel()
+    static let applications = ApplicationsModel()
+}
+
+@main
+struct DeepCleanApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
+    @StateObject private var model = AppSession.model
+    @AppStorage("appearanceMode") private var appearance: AppAppearance = .system
+    @AppStorage(AppModel.menuBarKey) private var showMenuBar = true
+    init() {
+        if ProcessInfo.processInfo.arguments.contains("--render-preview") {
+            do { try Self.renderPreviews(); exit(0) }
+            catch { fputs("Preview render failed: \(error.localizedDescription)\n", stderr); exit(1) }
+        }
+        if ProcessInfo.processInfo.arguments.contains("--self-check") {
+            do {
+                try Self.checkAppearance()
+                let resetModel = AppModel()
+                resetModel.loadPreview()
+                let savedHistory = resetModel.history.map(\.id)
+                resetModel.selected = ["preview-selection"]
+                resetModel.scanning = true
+                resetModel.resetScan()
+                guard resetModel.latest != nil else { throw CocoaError(.validationMissingMandatoryProperty) }
+                resetModel.scanning = false
+                resetModel.resetScan()
+                guard resetModel.latest == nil, resetModel.selected.isEmpty,
+                      resetModel.history.map(\.id) == savedHistory else { throw CocoaError(.validationMissingMandatoryProperty) }
+                print("PASS: logo reset clears the active scan and selection, preserves history and leaves a running scan intact.")
+                _ = try DeepCleanCore.Scanner()
+                guard let iconURL = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
+                      NSImage(contentsOf: iconURL) != nil,
+                      NSImage(systemSymbolName: "sparkle.magnifyingglass", accessibilityDescription: nil) != nil else {
+                    throw CocoaError(.fileNoSuchFile)
+                }
+                print("PASS: native rules, app icon and SF Symbols load; no third-party UI resources required.")
+                let system = SystemSnapshot.read()
+                guard system.memoryTotal > 0, system.memoryUsed > 0, system.disk != nil else { throw CocoaError(.featureUnsupported) }
+                let health = DiskHealth.read()
+                print("PASS: menu bar metrics read — disk \(Int((system.disk?.usedFraction ?? 0) * 100))%, memory \(bytes(system.memoryUsed))/\(bytes(system.memoryTotal)), swap \(bytes(system.swapUsed)), pressure \(system.pressure), SMART \(health?.smart ?? "n/a") (\(health?.model ?? "?")).")
+                let inventory = try ApplicationInventory.scan(ownPath: Bundle.main.bundleURL.path)
+                print("PASS: installed application inventory read \(inventory.applications.count) bundles (\(inventory.skipped.count) inaccessible locations); no files changed.")
+                exit(0)
+            } catch {
+                fputs("Bundle self-check failed: \(error.localizedDescription)\n", stderr)
+                exit(1)
+            }
+        }
+    }
+    @MainActor private static func checkAppearance() throws {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.prohibited)
+        let original = app.appearance
+        defer { app.appearance = original }
+        app.appearance = nil
+        let systemName = app.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua])
+        let state = AppearanceCheckState()
+        let host = NSHostingView(rootView: AppearanceCheckRoot(state: state))
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 320, height: 120),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = host
+        defer { window.contentView = nil; window.close() }
+        func settle() {
+            host.layoutSubtreeIfNeeded()
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.2))
+        }
+        for mode in [AppAppearance.light, .system, .dark, .system] {
+            state.mode = mode
+            settle()
+            let expected: NSAppearance.Name? = mode == .system ? systemName : mode == .dark ? .darkAqua : .aqua
+            guard window.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == expected,
+                  state.scheme == (expected == .darkAqua ? .dark : .light),
+                  mode != .system || (app.appearance == nil && window.appearance == nil) else {
+                throw NSError(domain: "DeepClean.Appearance", code: 1,
+                              userInfo: [NSLocalizedDescriptionKey: "Appearance transition failed: \(mode.rawValue)"])
+            }
+        }
+        // Simulate inherited appearance changes without changing macOS settings.
+        for name in [NSAppearance.Name.darkAqua, .aqua] {
+            window.appearance = NSAppearance(named: name)
+            settle()
+            guard state.scheme == (name == .darkAqua ? .dark : .light) else {
+                throw NSError(domain: "DeepClean.Appearance", code: 2,
+                              userInfo: [NSLocalizedDescriptionKey: "System appearance update did not reach SwiftUI"])
+            }
+        }
+        print("PASS: Light → System, Dark → System and inherited appearance changes reach SwiftUI; no system preferences changed.")
+    }
+    /// Offscreen renders of our own view hierarchy; never captures the user's screen.
+    @MainActor private static func renderPreviews() throws {
+        let compact = ProcessInfo.processInfo.arguments.contains("--compact")
+        let width: CGFloat = compact ? 980 : 1220, height: CGFloat = compact ? 680 : 760
+        let directory = URL(fileURLWithPath: "/private/tmp/deep-clean-ui-preview" + (compact ? "/compact" : ""), isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        NSApplication.shared.setActivationPolicy(.prohibited)
+        let apps = try ApplicationInventory.scan(ownPath: Bundle.main.bundleURL.path).applications
+        var measured: [String: Int64] = [:]
+        for app in apps.prefix(8) { if let size = ApplicationInventory.bundleBytes(at: app.path) { measured[app.id] = size } }
+        let catalog = ApplicationsModel(previewApplications: apps, previewSizes: measured)
+        let fixture = URL(fileURLWithPath: physicalPath("/private/tmp") + "/deep-clean-ui-fixture-" + UUID().uuidString)
+        try FileManager.default.createDirectory(at: fixture.appendingPathComponent("Applications/Preview Editor.app/Contents"), withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: fixture) }
+        let plist = try PropertyListSerialization.data(fromPropertyList: ["CFBundleIdentifier": "dev.deepclean.preview", "CFBundleName": "Preview Editor"], format: .xml, options: 0)
+        try plist.write(to: fixture.appendingPathComponent("Applications/Preview Editor.app/Contents/Info.plist"))
+        let cache = fixture.appendingPathComponent("Library/Caches/dev.deepclean.preview")
+        try FileManager.default.createDirectory(at: cache, withIntermediateDirectories: true)
+        try Data(repeating: 1, count: 8192).write(to: cache.appendingPathComponent("preview.cache"))
+        let fixtureApps = try ApplicationInventory.scan(roots: [fixture.path + "/Applications"], home: fixture.path).applications
+        let uninstall = try UninstallPlan.prepare(applications: fixtureApps, allApplications: fixtureApps, home: fixture.path)
+        let uninstallCatalog = ApplicationsModel(previewApplications: fixtureApps)
+        uninstallCatalog.selectedArtifacts = Set(uninstall.artifacts.filter(\.selectedByDefault).map(\.id))
+        let cleanup = try CleanupPlan(items: [
+            .init(ruleID: "preview", title: "Preview cache", tool: "preview", path: cache.path, scope: .global, category: .safe,
+                  impact: "Fixture kiểm tra UI.", clean: .init(kind: .manual, command: "rm -rf -- " + shellQuote(cache.path)), size: 8192)
+        ], home: fixture.path)
+        for dark in [false, true] {
+            for page in ["idle", "start", "smartScan", "progress", "results", "inspector", "applications", "history", "settings", "menubar", "script", "uninstall"] {
+                let model = AppModel()
+                model.loadPreview()
+                if page == "idle" { model.history = []; model.resetScan() }
+                if page == "start" { model.resetScan() }
+                if page == "progress" {
+                    model.scanning = true
+                    model.progress = .init("Đo ~/Library/Caches/Google/Chrome/Default/Cache/Cache_Data — đường dẫn dài để kiểm tra layout",
+                                           visited: 2430, found: 37, fraction: 0.36, phase: .sizing,
+                                           counts: [.global: 18, .installed: 6, .project: 13], measuredBytes: 8_725_430_272)
+                }
+                let content: AnyView
+                let renderWidth: CGFloat, renderHeight: CGFloat
+                if page == "script" {
+                    content = AnyView(ScriptPreview(plan: cleanup))
+                    renderWidth = 820; renderHeight = 640
+                } else if page == "uninstall" {
+                    content = AnyView(UninstallReviewView(catalog: uninstallCatalog, plan: uninstall))
+                    renderWidth = 820; renderHeight = 640
+                } else {
+                    content = page == "settings" ? AnyView(SettingsView()) : page == "menubar" ? AnyView(MenuBarView()) : AnyView(ContentView(previewPage: page, catalog: catalog,
+                                                  previewFocused: page == "inspector" ? model.latest?.items.first?.id : nil))
+                    renderWidth = page == "settings" ? 540 : page == "menubar" ? 320 : width
+                    renderHeight = page == "settings" ? 620 : page == "menubar" ? 470 : height
+                }
+                let root = content.environmentObject(model)
+                    .preferredColorScheme(dark ? .dark : .light)
+                    .frame(width: renderWidth, height: renderHeight)
+                let host = NSHostingView(rootView: root)
+                let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: renderWidth, height: renderHeight),
+                                      styleMask: [.borderless], backing: .buffered, defer: false)
+                window.isReleasedWhenClosed = false
+                window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+                window.contentView = host
+                host.frame = NSRect(x: 0, y: 0, width: renderWidth, height: renderHeight)
+                host.layoutSubtreeIfNeeded()
+                RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.25))
+                host.layoutSubtreeIfNeeded()
+                guard let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { throw CocoaError(.fileWriteUnknown) }
+                host.cacheDisplay(in: host.bounds, to: bitmap)
+                guard let png = bitmap.representation(using: .png, properties: [:]) else { throw CocoaError(.fileWriteUnknown) }
+                try png.write(to: directory.appendingPathComponent("\(page)-\(dark ? "dark" : "light").png"))
+                window.contentView = nil
+                window.close()
+            }
+        }
+        print("PASS: rendered 20 native UI previews to \(directory.path)")
+    }
+    var body: some Scene {
+        Window("Deep Clean", id: "main") {
+            ContentView().environmentObject(model)
+                .modifier(AppAppearanceModifier(appearance: appearance))
+                .frame(minWidth: 900, minHeight: 600)
+        }
+        .defaultSize(width: 1180, height: 760)
+        .windowToolbarStyle(.unified)
+        .commands {
+            SidebarCommands()
+            ToolbarCommands()
+            InspectorCommands()
+            NavigationCommands()
+            SettingsCommand(model: model)
+            CommandGroup(replacing: .newItem) {
+                Button("Quét máy Mac") { model.scan() }.keyboardShortcut("r").disabled(model.busy)
+                Button("Quét thư mục…") { model.chooseFolder() }.keyboardShortcut("o").disabled(model.busy)
+                Button("Dừng quét") { model.cancelScan() }.keyboardShortcut(".").disabled(!model.scanning)
+                Divider()
+                Button("Dọn các mục đã đánh dấu…") { model.prepare() }
+                    .disabled(model.selectedItems.isEmpty || model.busy)
+            }
+            CommandGroup(after: .pasteboard) {
+                Divider()
+                Button("Bỏ đánh dấu tất cả") { model.selected.removeAll() }
+                    .keyboardShortcut("d", modifiers: [.command, .shift])
+                    .disabled(model.selected.isEmpty || model.busy)
+            }
+        }
+        MenuBarExtra(isInserted: $showMenuBar) {
+            MenuBarView().environmentObject(model)
+                .modifier(AppAppearanceModifier(appearance: appearance))
+        } label: {
+            MenuBarLabel(model: model)
+        }
+        .menuBarExtraStyle(.window)
+    }
+}
+
+/// "Cài đặt…" (⌘,) trong menu ứng dụng mở trang Cài đặt trên sidebar của cửa sổ chính.
+private struct SettingsCommand: Commands {
+    @ObservedObject var model: AppModel
+    @Environment(\.openWindow) private var openWindow
+    var body: some Commands {
+        CommandGroup(replacing: .appSettings) {
+            Button("Cài đặt…") {
+                model.requestedSidebar = .settings
+                openWindow(id: "main")
+                NSApp.activate()
+            }
+            .keyboardShortcut(",", modifiers: .command)
+        }
+    }
+}
+
+/// Menu Hiển thị: chuyển trang sidebar bằng ⌘1…⌘3 như Mail, Notes.
+private struct NavigationCommands: Commands {
+    @FocusedBinding(\.sidebarSelection) private var sidebar
+    var body: some Commands {
+        CommandGroup(before: .sidebar) {
+            ForEach(Array(SidebarItem.allCases.enumerated()), id: \.element) { index, item in
+                Button(item.title) { sidebar = item }
+                    .keyboardShortcut(KeyEquivalent(Character("\(index + 1)")), modifiers: .command)
+                    .disabled(sidebar == nil)
+            }
+            Divider()
+        }
+    }
+}
+
+private final class AppearanceCheckState: ObservableObject {
+    @Published var mode: AppAppearance = .light
+    var scheme: ColorScheme?
+}
+
+private struct AppearanceCheckRoot: View {
+    @ObservedObject var state: AppearanceCheckState
+    var body: some View {
+        AppearanceCheckProbe(state: state)
+            .modifier(AppAppearanceModifier(appearance: state.mode))
+    }
+}
+
+private struct AppearanceCheckProbe: View {
+    let state: AppearanceCheckState
+    @Environment(\.colorScheme) private var scheme
+    var body: some View {
+        Color.clear.onChange(of: scheme, initial: true) { _, value in state.scheme = value }
+    }
+}

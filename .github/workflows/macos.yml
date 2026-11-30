@@ -1,0 +1,75 @@
+name: macOS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: Build & test (SwiftUI app)
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          xcodebuild -version
+          swift --version
+
+      - name: Unit tests (DeepCleanCore)
+        run: swift test --package-path native --parallel
+
+      - name: Build app bundle
+        run: bash scripts/build-macos.sh
+
+      - name: Self-check (rules, icon, metrics, application inventory)
+        run: '"dist/Deep Clean.app/Contents/MacOS/DeepClean" --self-check'
+
+      - name: Render UI previews
+        run: '"dist/Deep Clean.app/Contents/MacOS/DeepClean" --render-preview'
+
+      - name: Navigation smoke test (real window, demo data)
+        run: |
+          "dist/Deep Clean.app/Contents/MacOS/DeepClean" --preview --ui-test-navigation \
+            -ApplePersistenceIgnoreState YES &
+          pid=$!
+          for _ in $(seq 1 90); do kill -0 "$pid" 2>/dev/null || break; sleep 1; done
+          if kill -0 "$pid" 2>/dev/null; then echo "::error::UI navigation test timed out"; kill "$pid"; exit 1; fi
+          wait "$pid"
+
+      - name: Upload UI previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-previews
+          path: /private/tmp/deep-clean-ui-preview/*.png
+          if-no-files-found: ignore
+
+      - name: Upload app
+        uses: actions/upload-artifact@v4
+        with:
+          name: Deep-Clean-app
+          path: dist/Deep Clean.app
+
+  node:
+    name: Node CLI syntax
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check server/CLI modules
+        run: for f in server/*.mjs scripts/*.mjs; do node --check "$f"; done

@@ -1,0 +1,25 @@
+{
+  "name": "deep-clean",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Ứng dụng macOS native (SwiftUI + AppKit, không thư viện ngoài) để quét cache, thư mục build và tạo script dọn dẹp.",
+  "type": "module",
+  "scripts": {
+    "start": "npm run start:macos",
+    "dev:web": "npm --prefix web run dev",
+    "build": "npm run build:macos",
+    "setup": "npm run build:macos",
+    "scan": "node server/cli.mjs",
+    "build:macos": "bash scripts/build-macos.sh",
+    "test:macos": "swift test --package-path native",
+    "start:macos": "open \"dist/Deep Clean.app\"",
+    "sync:macos-rules": "node scripts/export-native-rules.mjs",
+    "start:web": "node server/index.mjs --open",
+    "build:web": "npm --prefix web run build",
+    "setup:web": "npm --prefix web install && npm --prefix web run build",
+    "package:macos": "bash scripts/package-macos.sh"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
