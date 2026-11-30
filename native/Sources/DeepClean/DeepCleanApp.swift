@@ -192,10 +192,10 @@ struct DeepCleanApp: App {
                     content = AnyView(UninstallReviewView(catalog: uninstallCatalog, plan: uninstall))
                     renderWidth = 820; renderHeight = 640
                 } else {
-                    content = page == "settings" ? AnyView(SettingsView()) : page == "menubar" ? AnyView(MenuBarView()) : AnyView(ContentView(previewPage: page, catalog: catalog,
+                    content = page == "menubar" ? AnyView(MenuBarView()) : AnyView(ContentView(previewPage: page, catalog: catalog,
                                                   previewFocused: page == "inspector" ? model.latest?.items.first?.id : nil))
-                    renderWidth = page == "settings" ? 540 : page == "menubar" ? 320 : width
-                    renderHeight = page == "settings" ? 620 : page == "menubar" ? 470 : height
+                    renderWidth = page == "menubar" ? 320 : width
+                    renderHeight = page == "menubar" ? 470 : height
                 }
                 let root = content.environmentObject(model)
                     .preferredColorScheme(dark ? .dark : .light)

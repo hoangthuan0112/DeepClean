@@ -1,7 +1,7 @@
 # Deep Clean for macOS
 
 Ứng dụng **SwiftUI + AppKit thuần**, không dùng thư viện UI bên ngoài, yêu cầu macOS 14 trở lên.
-Ứng dụng đóng gói chạy độc lập, không cần Node.js, trình duyệt hay server localhost.
+Ứng dụng đóng gói chạy độc lập, không cần Node.js, trình duyệt hay server.
 
 ## Build và mở
 
@@ -37,7 +37,7 @@ Toàn bộ dùng thành phần chuẩn của macOS, font hệ thống và SF Sym
 
 **Thanh hành động dưới đáy:** màn tổng quan, danh sách kết quả và Ứng dụng đều có một thanh cố định ở dưới đáy. Bên trái là tóm tắt những gì đã chọn, bên phải là nút chính **Dọn dẹp…** / **Chuyển vào Thùng rác…** (⌘⌫). Lúc đang quét, thanh này chứa nút **Dừng quét** (⌘.). Khi chưa đánh dấu gì, thanh có thêm nút **Đánh dấu mục có thể tạo lại** để chọn nhanh mọi cache và output build an toàn.
 
-**Thanh menu:** `MenuBarExtra` (kiểu cửa sổ) với biểu tượng Deep Clean, bật/tắt trong Cài đặt › Chung. Popover hiện:
+**Thanh menu:** `MenuBarExtra` (kiểu cửa sổ) với biểu tượng Deep Clean, bật/tắt trong Cài đặt. Popover hiện:
 - Ổ khởi động: % đã dùng, dung lượng trống, sức khỏe ổ theo trạng thái SMART mà macOS theo dõi (`diskutil info -plist`), kèm tên ổ.
 - Bộ nhớ: đã dùng theo cách Activity Monitor (app + wired + nén), dung lượng nén, nhãn áp lực bộ nhớ (`kern.memorystatus_vm_pressure_level`).
 - Swap: dung lượng đã dùng (`vm.swapusage`), thanh mức tính so với RAM (cam ≥ 25 %, đỏ ≥ 50 %).
@@ -47,7 +47,7 @@ Số liệu chỉ làm mới mỗi 3 giây khi popover đang mở. Khi bật tha
 
 **Ứng dụng:** mặc định chỉ hiện ứng dụng gỡ được (bộ lọc có kèm số lượng). Cột *Dùng lần cuối* lấy từ Spotlight (`kMDItemLastUsedDate`), sắp xếp được để tìm app lâu không dùng. Nhãn *Đang mở* cập nhật theo NSWorkspace. Dung lượng đo các app gỡ được trước.
 
-**Cài đặt › Chung:** giao diện, màn hình khi mở app (màn bắt đầu hoặc kết quả gần nhất), đơn vị dung lượng (thập phân như Finder hoặc nhị phân), nảy Dock khi quét xong, số lượt quét giữ lại (10/30/100) và Xóa lịch sử… (có xác nhận).
+**Cài đặt** (mục cuối sidebar, ⌘4 hoặc ⌘,): Form nhóm kiểu System Settings với tiêu đề có ô biểu tượng màu — giao diện, màn hình khi mở app (màn bắt đầu hoặc kết quả gần nhất), đơn vị dung lượng (thập phân như Finder hoặc nhị phân), nảy Dock khi quét xong, số lượt quét giữ lại (10/30/100), Xóa lịch sử… (có xác nhận), quét chuyên sâu và mở thư mục dữ liệu app. Không còn cửa sổ Settings riêng: ⌘, và nút bánh răng trên thanh menu mở thẳng trang này.
 
 **Màn hình bắt đầu:** app luôn mở vào màn hình trước khi quét: nút lớn **Quét máy Mac** (Return / ⌘R), link quét một thư mục, và ba ô: dung lượng ổ đĩa khởi động (thanh chuyển cam/đỏ khi gần đầy), lần quét gần nhất (nút **Xem kết quả** mở lại mà không quét lại), phạm vi quét kèm công tắc quét chuyên sâu. Nút ‹ Quay lại (⌘[) ở bên trái thanh công cụ của màn kết quả đưa bạn về màn này.
 
@@ -74,15 +74,12 @@ giữa các toolbar tùy biến làm AppKit ném `NSToolbarItemViewer's min/max 
 | ⌘⌫ | Dọn dẹp… (mục đã đánh dấu) hoặc Chuyển vào Thùng rác… (ứng dụng) |
 | Space | Đánh dấu / bỏ đánh dấu dòng đang chọn |
 | ⇧⌘D | Bỏ đánh dấu tất cả |
-| ⌘1 ⌘2 ⌘3 | Chuyển trang sidebar |
+| ⌘1 ⌘2 ⌘3 ⌘4 | Smart Scan, Ứng dụng, Lịch sử quét, Cài đặt |
 | ⌃⌘S, ⌥⌘I, ⌥⌘T | Hiện/ẩn sidebar, inspector, toolbar |
 | ⌘, | Cài đặt |
 
 **Sheet và hộp thoại:** script dọn và gỡ ứng dụng mở trong sheet, nút mặc định/huỷ theo Return/Esc, xác nhận bằng
 `confirmationDialog`, lỗi bằng `alert`. Khi quét xong lúc app ở nền, biểu tượng Dock nảy để báo.
-
-**Cài đặt:** cửa sổ Settings chuẩn với tab Chung (giao diện Sáng / Tối / Hệ thống qua `NSApp.appearance`)
-và Quét (Quét chuyên sâu, mở thư mục dữ liệu app).
 
 ## Kiến trúc
 
@@ -91,8 +88,7 @@ và Quét (Quét chuyên sâu, mở thư mục dữ liệu app).
 - `Tests/DeepCleanCoreTests`: kiểm thử bằng dữ liệu tạm, không dọn dữ liệu thật.
 - `Sources/DeepCleanCore/Resources/rules.json`: đủ 45 global + 32 project rules.
 
-Quy tắc được xuất từ bản web bằng `npm run sync:macos-rules` khi phát triển.
-Không có bước gọi JavaScript khi ứng dụng chạy. Những quy tắc node_modules có
+`rules.json` là nguồn quy tắc duy nhất — sửa trực tiếp file này khi thêm/đổi quy tắc. Những quy tắc node_modules có
 lockfile được đánh giá lại trong Swift; gói npm global, nvm, pyenv, Homebrew,
 DeviceSupport và XDG cache được thu thập trực tiếp từ hệ thống.
 
@@ -169,14 +165,20 @@ Dữ liệu lưu tại `~/Library/Application Support/Deep Clean/`:
 - `history.json`: tối đa 30 lần quét, so sánh tăng/giảm và mục mới.
 - `scripts/cleanup-UUID.sh` và `.log`: script đã xem và output chạy.
 
-Lịch sử của bản web trong `data/` được giữ riêng, chưa tự nhập sang bản native.
-
 ## Kiểm thử
 
 ```bash
 swift test --package-path native
 "dist/Deep Clean.app/Contents/MacOS/DeepClean" --self-check
 ```
+
+52 test cho DeepCleanCore: quy tắc quét, kế hoạch dọn, gỡ ứng dụng, lịch sử (giới hạn, xóa), đơn vị dung lượng,
+và số liệu thanh menu (`SystemMetricsTests`: parse `diskutil` plist, ánh xạ SMART, công thức bộ nhớ kiểu
+Activity Monitor, swap so với RAM, đọc số liệu thật của máy).
+
+**CI:** `.github/workflows/macos.yml` chạy trên `macos-15` mỗi lần push lên `main`, mỗi pull request hoặc chạy tay:
+unit test → build app → `--self-check` → `--render-preview` → kiểm thử điều hướng trong cửa sổ thật
+(`--ui-test-navigation`, giới hạn 90 giây). Ảnh preview và app được đính kèm làm artifact.
 
 `--preview` khi chạy binary hiển thị dữ liệu minh họa để kiểm tra bố cục;
 các mục minh họa không thể dọn. Mở ứng dụng bình thường để dùng dữ liệu thật.

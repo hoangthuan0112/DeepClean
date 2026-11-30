@@ -61,15 +61,3 @@ jobs:
         with:
           name: Deep-Clean-app
           path: dist/Deep Clean.app
-
-  node:
-    name: Node CLI syntax
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Check server/CLI modules
-        run: for f in server/*.mjs scripts/*.mjs; do node --check "$f"; done
