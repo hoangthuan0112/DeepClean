@@ -1,6 +1,4 @@
 node_modules/
-web/dist/
-data/
 .DS_Store
 
 native/.build/

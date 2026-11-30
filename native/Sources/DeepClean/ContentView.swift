@@ -172,6 +172,10 @@ struct ContentView: View {
             }
             try? await Task.sleep(for: .seconds(1)); model.resetScan()
             try? await Task.sleep(for: .seconds(1)); sidebar = .applications
+            try? await Task.sleep(for: .seconds(1)); model.requestedSidebar = .settings
+            try? await Task.sleep(for: .seconds(1))
+            guard sidebar == .settings else { print("FAIL: settings request was not routed"); exit(1) }
+            sidebar = .history
             try? await Task.sleep(for: .seconds(1)); sidebar = .smartScan
             try? await Task.sleep(for: .seconds(1))
             print("PASS: UI navigation test finished without crashing"); exit(0)
