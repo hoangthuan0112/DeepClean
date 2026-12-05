@@ -27,6 +27,19 @@ jobs:
           xcodebuild -version
           swift --version
 
+      # Photonix là framework mua bản quyền: CI đăng nhập registry bằng install token loại CI
+      # (lưu trong Secrets › Actions với tên PHOTONIX_INSTALL_TOKEN) trước khi tải package.
+      - name: Log in to the Photonix registry
+        env:
+          PHOTONIX_INSTALL_TOKEN: ${{ secrets.PHOTONIX_INSTALL_TOKEN }}
+        run: |
+          if [ -z "$PHOTONIX_INSTALL_TOKEN" ]; then
+            echo "::error::Thiếu secret PHOTONIX_INSTALL_TOKEN (install token CI từ trang license Photonix)"; exit 1
+          fi
+          cd native
+          swift package-registry login https://npm.photonix.dev/swift \
+            --username photonix --password "$PHOTONIX_INSTALL_TOKEN" --no-confirm
+
       - name: Unit tests (DeepCleanCore)
         run: swift test --package-path native --parallel
 

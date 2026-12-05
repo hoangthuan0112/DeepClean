@@ -1,0 +1,13 @@
+{
+  "pins" : [
+    {
+      "identity" : "photonix.PhotonixUI",
+      "kind" : "registry",
+      "location" : "",
+      "state" : {
+        "version" : "4.7.0"
+      }
+    }
+  ],
+  "version" : 2
+}

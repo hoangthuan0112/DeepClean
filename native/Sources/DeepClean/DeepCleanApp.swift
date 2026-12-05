@@ -33,16 +33,52 @@ private struct AppAppearanceModifier: ViewModifier {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var windowObservers: [NSObjectProtocol] = []
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
         let stored = UserDefaults.standard.string(forKey: "appearanceMode").flatMap(AppAppearance.init(rawValue:)) ?? .system
         stored.applyToApplication()
         NSApp.activate(ignoringOtherApps: true)
+
+        let center = NotificationCenter.default
+        windowObservers.append(
+            center.addObserver(forName: NSWindow.didBecomeKeyNotification, object: nil, queue: .main) { [weak self] note in
+                guard let self, let window = note.object as? NSWindow, self.isMainAppWindow(window) else { return }
+                if NSApp.activationPolicy() != .regular {
+                    NSApp.setActivationPolicy(.regular)
+                }
+            }
+        )
+        windowObservers.append(
+            center.addObserver(forName: NSWindow.willCloseNotification, object: nil, queue: .main) { [weak self] note in
+                guard let self, let closing = note.object as? NSWindow, self.isMainAppWindow(closing) else { return }
+                DispatchQueue.main.async {
+                    let hasVisibleWindow = NSApp.windows.contains { $0 !== closing && $0.isVisible && self.isMainAppWindow($0) }
+                    if !hasVisibleWindow && NSApp.activationPolicy() != .accessory {
+                        NSApp.setActivationPolicy(.accessory)
+                    }
+                }
+            }
+        )
     }
-    /// Khi có biểu tượng trên thanh menu, đóng cửa sổ không thoát app (như Dropbox, iStat Menus).
+
+    private func isMainAppWindow(_ window: NSWindow) -> Bool {
+        window.level == .normal && window.styleMask.contains(.titled)
+    }
+
+    /// Luôn giữ app chạy trên thanh menu khi đóng cửa sổ chính.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
-        !(UserDefaults.standard.object(forKey: AppModel.menuBarKey) as? Bool ?? true)
+        false
     }
+
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if NSApp.activationPolicy() != .regular {
+            NSApp.setActivationPolicy(.regular)
+        }
+        return true
+    }
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard AppSession.model.running || AppSession.model.managingApplications else { return .terminateNow }
         let alert = NSAlert()
@@ -63,7 +99,6 @@ struct DeepCleanApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @StateObject private var model = AppSession.model
     @AppStorage("appearanceMode") private var appearance: AppAppearance = .system
-    @AppStorage(AppModel.menuBarKey) private var showMenuBar = true
     init() {
         if ProcessInfo.processInfo.arguments.contains("--render-preview") {
             do { try Self.renderPreviews(); exit(0) }
@@ -194,8 +229,8 @@ struct DeepCleanApp: App {
                 } else {
                     content = page == "menubar" ? AnyView(MenuBarView()) : AnyView(ContentView(previewPage: page, catalog: catalog,
                                                   previewFocused: page == "inspector" ? model.latest?.items.first?.id : nil))
-                    renderWidth = page == "menubar" ? 320 : width
-                    renderHeight = page == "menubar" ? 470 : height
+                    renderWidth = page == "menubar" ? 332 : width
+                    renderHeight = page == "menubar" ? 550 : height
                 }
                 let root = content.environmentObject(model)
                     .preferredColorScheme(dark ? .dark : .light)
@@ -227,11 +262,8 @@ struct DeepCleanApp: App {
                 .frame(minWidth: 900, minHeight: 600)
         }
         .defaultSize(width: 1180, height: 760)
-        .windowToolbarStyle(.unified)
+        .windowStyle(.hiddenTitleBar)
         .commands {
-            SidebarCommands()
-            ToolbarCommands()
-            InspectorCommands()
             NavigationCommands()
             SettingsCommand(model: model)
             CommandGroup(replacing: .newItem) {
@@ -249,7 +281,7 @@ struct DeepCleanApp: App {
                     .disabled(model.selected.isEmpty || model.busy)
             }
         }
-        MenuBarExtra(isInserted: $showMenuBar) {
+        MenuBarExtra {
             MenuBarView().environmentObject(model)
                 .modifier(AppAppearanceModifier(appearance: appearance))
         } label: {
