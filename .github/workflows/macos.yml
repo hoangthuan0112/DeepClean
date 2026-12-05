@@ -41,11 +41,17 @@ jobs:
           swift package-registry set --global --scope photonix https://npm.photonix.dev/swift
           swift package-registry login https://npm.photonix.dev/swift \
             --username photonix --password "$PHOTONIX_INSTALL_TOKEN" --no-confirm
+          # xcodebuild đọc keychain của runner không được (treo ở Resolve Package Graph),
+          # nên ghi thêm ~/.netrc và bảo build script dùng netrc.
+          umask 077
+          printf 'machine npm.photonix.dev login photonix password %s\n' "$PHOTONIX_INSTALL_TOKEN" >> ~/.netrc
+          echo "XCODEBUILD_PACKAGE_FLAGS=-packageAuthorizationProvider netrc -skipPackageSignatureValidation" >> "$GITHUB_ENV"
 
       - name: Unit tests (DeepCleanCore)
         run: swift test --package-path native --parallel
 
       - name: Build app bundle
+        timeout-minutes: 15
         run: bash scripts/build-macos.sh
 
       - name: Self-check (rules, icon, metrics, application inventory)
