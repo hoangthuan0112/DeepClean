@@ -37,6 +37,8 @@ jobs:
             echo "::error::Thiếu secret PHOTONIX_INSTALL_TOKEN (install token CI từ trang license Photonix)"; exit 1
           fi
           cd native
+          # xcodebuild không đọc native/.swiftpm; đăng ký registry ở mức toàn máy (runner tạm).
+          swift package-registry set --global --scope photonix https://npm.photonix.dev/swift
           swift package-registry login https://npm.photonix.dev/swift \
             --username photonix --password "$PHOTONIX_INSTALL_TOKEN" --no-confirm
 

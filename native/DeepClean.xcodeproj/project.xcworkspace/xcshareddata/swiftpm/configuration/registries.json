@@ -1,0 +1,12 @@
+{
+  "authentication" : {
+
+  },
+  "registries" : {
+    "photonix" : {
+      "supportsAvailability" : false,
+      "url" : "https://npm.photonix.dev/swift"
+    }
+  },
+  "version" : 1
+}
