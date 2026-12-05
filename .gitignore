@@ -2,7 +2,11 @@ node_modules/
 .DS_Store
 
 native/.build/
-native/.swiftpm/
+native/.swiftpm/*
+!native/.swiftpm/configuration/
+native/.swiftpm/configuration/*
+!native/.swiftpm/configuration/registries.json
 dist/
 native/.build-xcode/
 native/DeepClean.xcodeproj/xcuserdata/
+/.build/

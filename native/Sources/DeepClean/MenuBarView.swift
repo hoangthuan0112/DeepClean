@@ -2,6 +2,7 @@ import SwiftUI
 import AppKit
 import Darwin
 import DeepCleanCore
+import PhotonixUI
 
 @MainActor
 final class SystemMonitor: ObservableObject {
@@ -25,16 +26,14 @@ final class SystemMonitor: ObservableObject {
     func refresh() { snapshot = SystemSnapshot.read() }
 }
 
-/// Bộ nhớ hiển thị theo cách Activity Monitor (1 GB = 1024 MB), bất kể cài đặt đơn vị ổ đĩa.
-private func memory(_ value: Int64) -> String { ByteCountFormatter.string(fromByteCount: value, countStyle: .memory) }
-
 // MARK: - Thanh menu
 
 /// Biểu tượng trên thanh menu: đổi sang dạng động khi đang quét.
 struct MenuBarLabel: View {
     @ObservedObject var model: AppModel
     var body: some View {
-        Image(systemName: model.scanning ? "magnifyingglass.circle.fill" : "sparkle.magnifyingglass")
+        // Icon SearchOutline/SearchFilled của Photonix, dạng template (xem PhotonixSearchArt).
+        Image(nsImage: PhotonixSearchArt.menuBarImage(filled: model.scanning))
     }
 }
 
@@ -43,145 +42,137 @@ struct MenuBarView: View {
     @StateObject private var monitor = SystemMonitor()
     @Environment(\.openWindow) private var openWindow
 
+    @Environment(\.colorTokens) private var colors
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Deep Clean").font(.headline)
-            diskSection
-            Divider()
-            memorySection
-            Divider()
+        VStack(alignment: .leading, spacing: 10) {
+            headerSection
+            DiskWidget(disk: monitor.snapshot.disk, health: monitor.health)
+            MemoryWidget(snapshot: monitor.snapshot)
             scanSection
-            Divider()
-            HStack {
-                Button("Mở Deep Clean") { openMain() }
-                Spacer()
-                Button { model.requestedSidebar = .settings; openMain() } label: { Image(systemName: "gearshape") }
-                    .help("Cài đặt… (⌘,)")
-                Button { NSApp.terminate(nil) } label: { Image(systemName: "power") }
-                    .help("Thoát Deep Clean")
-            }
-            .buttonStyle(.borderless)
+            footerSection
         }
         .padding(14)
-        .frame(width: 320)
+        .frame(width: 332)
+        .modifier(PageBackground())
+        .deepCleanTheme()
         .onAppear { monitor.start() }
         .onDisappear { monitor.stop() }
     }
 
-    private var diskSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if let disk = monitor.snapshot.disk {
-                Metric(title: "Ổ đĩa · \(disk.name)", symbol: "internaldrive",
-                       value: disk.usedFraction.formatted(.percent.precision(.fractionLength(0))),
-                       detail: "Còn trống \(bytes(disk.available)) / \(bytes(disk.total))",
-                       fraction: disk.usedFraction, warn: 0.8, critical: 0.9)
-            }
-            HStack(spacing: 6) {
-                let health = monitor.health
-                Image(systemName: healthSymbol(health?.status))
-                    .foregroundStyle(health?.status == .verified ? Color.green : health?.status == .failing ? Color.red : Color.secondary)
-                Text("Sức khỏe ổ: ").foregroundStyle(.secondary) + Text(health?.title ?? "Đang kiểm tra…")
-                Spacer()
-                if let model = health?.model {
-                    Text(model).font(.caption).foregroundStyle(.tertiary).lineLimit(1).truncationMode(.middle)
+    private var headerSection: some View {
+        HStack(spacing: 10) {
+            // Logo: cùng minh hoạ waterDrop với cửa sổ chính và app icon.
+            Group {
+                if model.scanning {
+                    PhxIconView(.searchOutline, size: 18, color: colors.foregroundBrandPrimary)
+                } else {
+                    PhxIllustrationView(.search, tone: .accent, size: 26, title: "Deep Clean")
                 }
             }
-            .font(.callout)
-            .help("Trạng thái SMART do macOS theo dõi (diskutil). \"Tốt\" nghĩa là ổ không báo lỗi phần cứng.")
-        }
-    }
+                .frame(width: 30, height: 30)
+                .background(colors.surfaceNeutralSecondary, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
 
-    private var memorySection: some View {
-        let s = monitor.snapshot
-        return VStack(alignment: .leading, spacing: 8) {
-            Metric(title: "Bộ nhớ", symbol: "memorychip",
-                   value: s.memoryFraction.formatted(.percent.precision(.fractionLength(0))),
-                   detail: "\(memory(s.memoryUsed)) / \(memory(s.memoryTotal)) · nén \(memory(s.compressed))",
-                   fraction: s.memoryFraction, warn: 0.85, critical: 0.95,
-                   badge: s.pressure >= 4 ? ("Áp lực cao", .red) : s.pressure >= 2 ? ("Áp lực vừa", .orange) : ("Áp lực thấp", .green))
-            Metric(title: "Swap", symbol: "arrow.left.arrow.right",
-                   value: s.swapTotal > 0 ? memory(s.swapUsed) : "Không dùng",
-                   detail: s.swapTotal > 0 ? "\(s.swapFraction.formatted(.percent.precision(.fractionLength(0)))) so với RAM · macOS đã cấp \(memory(s.swapTotal)) trên ổ đĩa"
-                                           : "macOS chưa phải ghi bộ nhớ ra ổ đĩa",
-                   fraction: s.swapFraction, warn: 0.25, critical: 0.5)
+            VStack(alignment: .leading, spacing: 1) {
+                PhxText("Deep Clean", variant: .titleSm)
+                PhxText(model.scanning ? "Đang quét hệ thống…" : "Theo dõi & dọn dẹp Mac", variant: .bodySm, color: .secondary)
+            }
+
+            Spacer()
+
+            if let disk = monitor.snapshot.disk, disk.usedFraction >= 0.9 {
+                StatusBadge(text: "Ổ đĩa đầy", tone: .danger)
+            } else if model.scanning {
+                StatusBadge(text: "Đang quét", tone: .info)
+            }
         }
+        .padding(.horizontal, 2)
+        .padding(.bottom, 2)
     }
 
     @ViewBuilder private var scanSection: some View {
         if model.scanning {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack {
-                    Text("Đang quét…").font(.callout.weight(.medium))
-                    Spacer()
-                    Button("Dừng") { model.cancelScan() }.controlSize(.small)
+            WidgetCard(size: .compact) {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack {
+                        HStack(spacing: 8) {
+                            PhxSpinner(size: .small)
+                            PhxText("Đang quét…", variant: .titleSm)
+                        }
+                        Spacer()
+                        PhxButton("Dừng", variant: .secondary, size: .xsmall, leadingIcon: .stopFilled) { model.cancelScan() }
+                    }
+                    PhxProgress(size: .small, value: model.progress.fraction.map { $0 * 100 })
+                    HStack {
+                        PhxText("\(model.progress.found) mục", variant: .bodySm, color: .secondary)
+                        Spacer()
+                        PhxText(bytes(model.progress.measuredBytes), variant: .bodySm, color: .secondary)
+                    }
+                    .monospacedDigit()
                 }
-                if let fraction = model.progress.fraction { ProgressView(value: fraction) }
-                else { ProgressView().progressViewStyle(.linear) }
-                Text("\(model.progress.found) mục · \(bytes(model.progress.measuredBytes))")
-                    .font(.caption).foregroundStyle(.secondary).monospacedDigit()
             }
         } else {
             VStack(alignment: .leading, spacing: 8) {
                 if let last = model.history.last {
-                    HStack {
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text("Lần quét gần nhất").font(.caption).foregroundStyle(.secondary)
-                            Text("\(bytes(last.total)) · \(last.items.count) mục").monospacedDigit()
-                        }
-                        Spacer()
-                        Button("Xem") { model.show(); openMain() }.controlSize(.small).disabled(model.busy)
-                    }
+                    LastScanWidget(last: last, busy: model.busy) { model.show(); openMain() }
                 }
-                Button { model.scan(); openMain() } label: {
-                    Label("Quét máy Mac", systemImage: "magnifyingglass").frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent).controlSize(.large)
-                .disabled(model.busy)
+
+                PhxButton("Quét máy Mac", variant: .brand, size: .small, shape: .pill,
+                          isFullWidth: true, leadingIcon: .searchOutline) { model.scan(); openMain() }
+                    .disabled(model.busy)
             }
         }
     }
 
-    private func healthSymbol(_ status: DiskHealth.Status?) -> String {
-        switch status {
-        case .verified: return "checkmark.seal.fill"
-        case .failing: return "exclamationmark.triangle.fill"
-        case .unsupported, .unknown: return "minus.circle"
-        case nil: return "questionmark.circle"
+    private var footerSection: some View {
+        VStack(spacing: 2) {
+            PhxDivider().padding(.bottom, 2)
+            MenuActionRow(title: "Mở Deep Clean", icon: .appWindowOutline) {
+                openMain()
+            }
+            MenuActionRow(title: "Cài đặt…", icon: .settingsOutline, shortcut: "⌘,") {
+                model.requestedSidebar = .settings
+                openMain()
+            }
+            MenuActionRow(title: "Thoát Deep Clean", icon: .powerOutline, shortcut: "⌘Q") {
+                NSApp.terminate(nil)
+            }
         }
     }
+
     private func openMain() {
+        if NSApp.activationPolicy() != .regular {
+            NSApp.setActivationPolicy(.regular)
+        }
         openWindow(id: "main")
-        NSApp.activate()
+        NSApp.activate(ignoringOtherApps: true)
     }
 }
 
-/// Một chỉ số: tiêu đề, giá trị lớn, thanh mức dùng và dòng chi tiết.
-private struct Metric: View {
+private struct MenuActionRow: View {
     let title: String
-    let symbol: String
-    let value: String
-    let detail: String
-    let fraction: Double
-    let warn: Double
-    let critical: Double
-    var badge: (String, Color)? = nil
+    let icon: PhxIcon
+    var shortcut: String? = nil
+    let action: () -> Void
+    @State private var hovering = false
+    @Environment(\.colorTokens) private var colors
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 6) {
-                Image(systemName: symbol).foregroundStyle(.secondary).frame(width: 16)
-                Text(title).lineLimit(1)
-                if let badge {
-                    Text(badge.0).font(.caption2.weight(.medium)).foregroundStyle(badge.1)
-                        .padding(.horizontal, 5).padding(.vertical, 1)
-                        .background(badge.1.opacity(0.15), in: Capsule())
-                }
-                Spacer()
-                Text(value).font(.callout.weight(.semibold)).monospacedDigit()
-            }
-            Gauge(value: fraction) { EmptyView() }
-                .gaugeStyle(.linearCapacity)
-                .tint(fraction >= critical ? Color.red : fraction >= warn ? Color.orange : Color.accentColor)
-            Text(detail).font(.caption).foregroundStyle(.secondary).monospacedDigit().lineLimit(1)
+        HStack(spacing: 10) {
+            PhxIconView(icon, size: 16, color: colors.foregroundNeutralSecondary)
+            PhxText(title, variant: .labelLg)
+            Spacer()
+            if let shortcut { PhxText(shortcut, variant: .bodySm, color: .secondary) }
         }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 7)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(hovering ? colors.surfaceNeutralSecondary : .clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .contentShape(Rectangle())
+        .onHover { hovering = $0 }
+        .onTapGesture(perform: action)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { action() }
     }
 }

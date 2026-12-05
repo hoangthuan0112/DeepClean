@@ -1,14 +1,40 @@
-// Vẽ icon ứng dụng phong cách App Store (macOS Big Sur+) bằng AppKit + SF Symbols — không cần tài nguyên ngoài.
-// Squircle bo góc liên tục, gradient cyan → xanh, viền sáng phía trên, đổ bóng dưới tile, glyph trắng có chiều sâu.
+// Vẽ icon ứng dụng macOS (Big Sur+) bằng AppKit.
+// Hình chủ đạo là minh hoạ "Search" của Photonix (@photonix/illustrations) —
+// đúng file ảnh mà app dùng làm logo qua PhxIllustrationView(.search), tức bản
+// Figma render chính thức với progressive blur và hạt grain đã nung sẵn.
+// Nền tile là token backgroundNeutralPrimaryInverse (#111111) nên dùng bản minh
+// hoạ cho giao diện tối: phần nhạt dần của nét tan vào nền đúng như thiết kế.
+// Ảnh lấy từ repo photonix cạnh repo này (giống Package.swift) để luôn khớp bản
+// mới nhất; không có thì quay về bản chép trong scripts/assets.
+// Icon trên thanh menu là chuyện khác: ở đó phải là template đơn sắc, xem
+// native/Sources/DeepClean/PhotonixSearchArt.swift.
 import AppKit
 
 guard CommandLine.arguments.count == 2 else { fatalError("Usage: create-app-icon.swift <output.iconset>") }
 let outputURL = URL(fileURLWithPath: CommandLine.arguments[1])
 try FileManager.default.createDirectory(at: outputURL, withIntermediateDirectories: true)
 
+let scriptDir = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent()
+let artCandidates = [
+    scriptDir.appendingPathComponent("../../../photonix/native/ios/PhotonixUI/Sources/PhotonixUI/Resources/PhotonixIllustrations.xcassets/Accent/IllustrationAccentSearch.imageset/SearchDark@3x.png"),
+    scriptDir.appendingPathComponent("assets/photonix-illustration-search-accent-dark@3x.png")
+].map { $0.standardizedFileURL }
+
+guard let artURL = artCandidates.first(where: { FileManager.default.fileExists(atPath: $0.path) }),
+      let artwork = NSImage(contentsOf: artURL) else {
+    fatalError("Không tìm thấy minh hoạ Search của Photonix:\n" + artCandidates.map(\.path).joined(separator: "\n"))
+}
+
 func rgb(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat, _ a: CGFloat = 1) -> NSColor {
     NSColor(srgbRed: r / 255, green: g / 255, blue: b / 255, alpha: a)
 }
+
+func hex(_ value: UInt32, _ alpha: CGFloat = 1) -> NSColor {
+    rgb(CGFloat((value >> 16) & 0xFF), CGFloat((value >> 8) & 0xFF), CGFloat(value & 0xFF), alpha)
+}
+
+/// `backgroundNeutralPrimaryInverse` của Photonix ở giao diện sáng (CoreTokens.colorGray950).
+let backgroundPrimaryInverse = hex(0x111111)
 
 /// Squircle (siêu elip) — gần với "continuous corner" của icon Apple hơn roundedRect.
 func squircle(in rect: NSRect, exponent n: CGFloat = 4) -> NSBezierPath {
@@ -39,6 +65,8 @@ for side in [16, 32, 128, 256, 512] {
         NSGraphicsContext.current?.imageInterpolation = .high
         let p = CGFloat(pixels)
         let small = pixels <= 32
+        // Từ 64px trở xuống phần nhạt dần của minh hoạ gần như biến mất.
+        let faint = pixels <= 64
 
         // Lưới icon macOS: tile 824/1024, căn giữa, hơi lệch lên để chừa chỗ cho bóng.
         let inset = p * 100 / 1024
@@ -48,64 +76,42 @@ for side in [16, 32, 128, 256, 512] {
         // 1. Đổ bóng dưới tile.
         NSGraphicsContext.saveGraphicsState()
         let drop = NSShadow()
-        drop.shadowColor = NSColor.black.withAlphaComponent(0.32)
+        drop.shadowColor = rgb(17, 17, 17, 0.26)
         drop.shadowOffset = NSSize(width: 0, height: -p * 0.012)
         drop.shadowBlurRadius = p * 0.028
         drop.set()
-        rgb(20, 90, 220).setFill()
+        // Nền tile là token backgroundNeutralPrimaryInverse của Photonix
+        // (#111111) — đúng mặt nền mà bản minh hoạ tối được vẽ để đặt lên.
+        backgroundPrimaryInverse.setFill()
         shape.fill()
         NSGraphicsContext.restoreGraphicsState()
 
-        // 2. Nền gradient cyan → xanh dương như App Store.
-        NSGraphicsContext.saveGraphicsState()
-        shape.addClip()
-        NSGradient(colors: [rgb(26, 200, 252), rgb(22, 140, 245), rgb(18, 88, 226)],
-                   atLocations: [0, 0.5, 1], colorSpace: .sRGB)?.draw(in: tile, angle: -90)
-
-        // 3. Ánh sáng dịu phủ nửa trên (gradient tuyến tính, không mép cứng).
-        if !small {
-            NSGradient(colors: [NSColor.white.withAlphaComponent(0), NSColor.white.withAlphaComponent(0.18)],
-                       atLocations: [0, 1], colorSpace: .sRGB)?
-                .draw(in: NSRect(x: tile.minX, y: tile.midY - tile.height * 0.1,
-                                 width: tile.width, height: tile.height * 0.6), angle: 90)
-        }
-        NSGraphicsContext.restoreGraphicsState()
-
-        // 4. Viền trong mảnh: sáng ở mép trên, tối ở mép dưới — tạo cảm giác nổi khối.
+        // 2. Viền trong mảnh ở mép trên: nét sáng rất nhạt để tile tối không bẹt
+        //    và không chảy vào nền tối của Dock; mép dưới để nguyên.
         if !small {
             let rim = squircle(in: tile.insetBy(dx: p * 0.0025, dy: p * 0.0025))
             rim.lineWidth = p * 0.005
-            for (half, color) in [(NSRect(x: 0, y: tile.maxY - tile.height * 0.22, width: p, height: p), NSColor.white.withAlphaComponent(0.3)),
-                                  (NSRect(x: 0, y: 0, width: p, height: tile.minY + tile.height * 0.22), NSColor.black.withAlphaComponent(0.12))] {
-                NSGraphicsContext.saveGraphicsState()
-                shape.addClip()
-                NSBezierPath(rect: half).addClip()
-                color.setStroke()
-                rim.stroke()
-                NSGraphicsContext.restoreGraphicsState()
-            }
-        }
-
-        // 5. Glyph trắng đậm, có bóng mềm để tách khỏi nền.
-        let weight: NSFont.Weight = small ? .bold : .semibold
-        let config = NSImage.SymbolConfiguration(pointSize: p * (small ? 0.46 : 0.40), weight: weight)
-            .applying(.init(paletteColors: [.white, .white]))
-        if let symbol = NSImage(systemSymbolName: "sparkle.magnifyingglass", accessibilityDescription: nil)?
-            .withSymbolConfiguration(config) {
-            let size = symbol.size
-            let rect = NSRect(x: (p - size.width) / 2, y: (p - size.height) / 2 + p * 0.004,
-                              width: size.width, height: size.height)
             NSGraphicsContext.saveGraphicsState()
-            if !small {
-                let glyphShadow = NSShadow()
-                glyphShadow.shadowColor = rgb(0, 40, 120, 0.35)
-                glyphShadow.shadowOffset = NSSize(width: 0, height: -p * 0.008)
-                glyphShadow.shadowBlurRadius = p * 0.02
-                glyphShadow.set()
-            }
-            symbol.draw(in: rect)
+            shape.addClip()
+            NSBezierPath(rect: NSRect(x: 0, y: tile.maxY - tile.height * 0.3, width: p, height: p)).addClip()
+            NSColor.white.withAlphaComponent(0.14).setStroke()
+            rim.stroke()
             NSGraphicsContext.restoreGraphicsState()
         }
+
+        // 3. Minh hoạ Search. Canvas Figma là 96×96 nhưng kính lúp chỉ chiếm
+        //    x 12…86, y 12…86, nên ô ảnh được phóng to hơn tile rồi dịch lại cho
+        //    khối kính nằm giữa theo lưới icon.
+        let unit = tile.width * (faint ? 0.9 : 0.82) / 96
+        let artBox = NSRect(x: tile.midX - 49 * unit, y: tile.midY - 47 * unit + p * 0.004,
+                            width: 96 * unit, height: 96 * unit)
+        NSGraphicsContext.saveGraphicsState()
+        // Vẽ chồng một lượt nữa để đậm lên, vẫn đúng hình chứ không vẽ lại nét.
+        for _ in 0..<(faint ? 2 : 1) {
+            artwork.draw(in: artBox, from: .zero, operation: .sourceOver, fraction: 1,
+                         respectFlipped: true, hints: [.interpolation: NSImageInterpolation.high.rawValue])
+        }
+        NSGraphicsContext.restoreGraphicsState()
 
         NSGraphicsContext.restoreGraphicsState()
         let name = "icon_\(side)x\(side)" + (scale == 2 ? "@2x" : "") + ".png"

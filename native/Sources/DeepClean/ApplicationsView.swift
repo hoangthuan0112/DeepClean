@@ -1,6 +1,7 @@
 import SwiftUI
 import AppKit
 import DeepCleanCore
+import PhotonixUI
 
 @MainActor
 final class ApplicationsModel: ObservableObject {
@@ -218,10 +219,10 @@ struct ApplicationsView: View {
     @EnvironmentObject private var coordinator: AppModel
     @State private var query = ""
     @State private var filter: ApplicationFilter = .removable
-    @State private var sortOrder = [KeyPathComparator(\ApplicationRow.name, comparator: .localizedStandard)]
+    @State private var sort: PhxDataTableSort? = PhxDataTableSort(key: "name", direction: .ascending)
 
     private var rows: [ApplicationRow] {
-        catalog.applications.filter { app in
+        let rows = catalog.applications.filter { app in
             (filter != .removable || app.removable) && (filter != .protected || !app.removable)
             && (query.isEmpty || (app.name + app.path + (app.bundleID ?? "")).localizedCaseInsensitiveContains(query))
         }
@@ -230,64 +231,80 @@ struct ApplicationsView: View {
                            lastUsed: catalog.lastUsed[app.id] ?? .distantPast,
                            isRunning: catalog.running.contains(URL(fileURLWithPath: app.path).standardizedFileURL.path))
         }
-        .sorted(using: sortOrder)
+        let ascending = sort?.direction != .descending
+        func text(_ a: String, _ b: String) -> Bool {
+            let result = a.localizedStandardCompare(b)
+            return ascending ? result == .orderedAscending : result == .orderedDescending
+        }
+        func order<T: Comparable>(_ a: T, _ b: T) -> Bool { ascending ? a < b : a > b }
+        return rows.sorted { a, b in
+            switch sort?.key {
+            case "version": return text(a.version, b.version)
+            case "lastUsed": return order(a.lastUsed, b.lastUsed)
+            case "bundle": return text(a.bundle, b.bundle)
+            case "size": return order(a.size, b.size)
+            default: return text(a.name, b.name)
+            }
+        }
     }
     private var locked: Bool { coordinator.busy || catalog.preparing }
-    /// Chọn dòng như Finder; ứng dụng được bảo vệ vẫn chọn được để xem nhưng không bị gỡ.
+    /// Ô chọn của bảng; ứng dụng được bảo vệ vẫn chọn được để xem nhưng không bị gỡ.
     private var selection: Binding<Set<String>> {
         Binding(get: { catalog.selected }, set: { next in if !locked { catalog.selected = next } })
     }
 
     var body: some View {
-        Group {
-            if catalog.loading {
-                ProgressView("Đang đọc ứng dụng đã cài…").frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if rows.isEmpty {
-                if query.isEmpty {
-                    ContentUnavailableView("Không có ứng dụng", systemImage: "app.dashed",
-                                           description: Text("Không có ứng dụng nào thuộc nhóm “\(filter.title)”."))
-                } else { ContentUnavailableView.search(text: query) }
-            } else { table }
-        }
-        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didLaunchApplicationNotification)) { _ in catalog.updateRunning() }
-        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didTerminateApplicationNotification)) { _ in catalog.updateRunning() }
-        .navigationTitle("Ứng dụng")
-        .searchable(text: $query, placement: .toolbar, prompt: "Tìm")
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                Picker("Hiển thị", selection: $filter) {
-                    ForEach(ApplicationFilter.allCases) { option in Text(title(option)).tag(option) }
+        Page("Ứng dụng", actions: {
+            PhxSearchField(text: $query, placeholder: "Tìm", size: .small).textFieldStyle(.plain).frame(width: 220)
+            PhxIconButton(.folderOpenOutline, variant: .tertiary, size: .small, accessibilityLabel: "Hiện trong Finder") { revealSelected() }
+                .help("Hiện ứng dụng đang chọn trong Finder")
+                .disabled(catalog.selected.isEmpty)
+            PhxIconButton(.refreshOutline, variant: .tertiary, size: .small, accessibilityLabel: "Làm mới") { catalog.refresh() }
+                .help("Đọc lại danh sách ứng dụng")
+                .disabled(catalog.loading || catalog.preparing || catalog.uninstalling)
+        }, content: {
+            VStack(spacing: 0) {
+                HStack {
+                    PhxSegmentedControl(options: ApplicationFilter.allCases.map { PhxSegmentedItem(value: $0.rawValue, label: title($0)) },
+                                        value: filter.rawValue, size: .small) { filter = ApplicationFilter(rawValue: $0) ?? .removable }
+                        .fixedSize()
+                    Spacer()
                 }
-                .pickerStyle(.segmented).fixedSize()
-                .help("Lọc danh sách ứng dụng")
-            }
-            ToolbarItem(placement: .primaryAction) {
-                Button { catalog.refresh() } label: { Label("Làm mới", systemImage: "arrow.clockwise") }
-                    .help("Đọc lại danh sách ứng dụng")
-                    .disabled(catalog.loading || catalog.preparing || catalog.uninstalling)
-            }
-            ToolbarItem(placement: .primaryAction) {
-                Button { revealSelected() } label: { Label("Hiện trong Finder", systemImage: "folder") }
-                    .help("Hiện ứng dụng đang chọn trong Finder")
-                    .disabled(catalog.selected.isEmpty)
-            }
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            ActionBar(title: actionTitle,
-                      detail: status) {
-                Button { catalog.prepare(coordinator: coordinator) } label: {
-                    Label("Chuyển vào Thùng rác…", systemImage: "trash")
+                .padding(.horizontal, 24).padding(.bottom, 12)
+                Group {
+                    if catalog.loading {
+                        VStack(spacing: 12) {
+                            PhxSpinner()
+                            PhxText("Đang đọc ứng dụng đã cài…", color: .secondary)
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    } else if rows.isEmpty {
+                        if query.isEmpty {
+                            PhxEmpty(.folderOpen, title: "Không có ứng dụng",
+                                     description: "Không có ứng dụng nào thuộc nhóm “\(filter.title)”.")
+                        } else {
+                            PhxEmpty(.search, title: "Không có kết quả cho “\(query)”", description: "Kiểm tra chính tả hoặc thử từ khóa khác.")
+                        }
+                    } else { table }
                 }
-                .buttonStyle(.borderedProminent)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }, bottom: {
+            ActionBar(title: actionTitle, detail: status) {
+                PhxButton("Chuyển vào Thùng rác…", variant: .brand, size: .small, leadingIcon: .trashOutline) {
+                    catalog.prepare(coordinator: coordinator)
+                }
+                .shortcut(.delete) { catalog.prepare(coordinator: coordinator) }
                 .help("Rà dữ liệu liên quan rồi gỡ ứng dụng đang chọn (⌘⌫)")
-                .keyboardShortcut(.delete, modifiers: .command)
                 .disabled(catalog.chosen.isEmpty || coordinator.busy || catalog.loading || catalog.preparing)
             }
-        }
-        .alert("Không thực hiện được", isPresented: Binding(get: { catalog.error != nil && catalog.plan == nil },
-                                                           set: { if !$0 { catalog.error = nil } })) {
-            Button("OK", role: .cancel) { catalog.error = nil }
-        } message: { Text(catalog.error ?? "") }
+        })
+        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didLaunchApplicationNotification)) { _ in catalog.updateRunning() }
+        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.didTerminateApplicationNotification)) { _ in catalog.updateRunning() }
+        .phxConfirmErrorDialog(isPresented: Binding(get: { catalog.error != nil && catalog.plan == nil },
+                                                    set: { if !$0 { catalog.error = nil } }),
+                               title: "Không thực hiện được", description: catalog.error,
+                               actions: [PhxDialogAction("OK", variant: .primary, action: onMain { [catalog] in catalog.error = nil })])
         .task { catalog.loadIfNeeded() }
         .sheet(item: $catalog.plan) { plan in
             UninstallReviewView(catalog: catalog, plan: plan).environmentObject(coordinator)
@@ -328,67 +345,63 @@ struct ApplicationsView: View {
         return parts.joined(separator: " · ")
     }
 
-    private var table: some View {
-        Table(rows, selection: selection, sortOrder: $sortOrder) {
-            TableColumn("Tên", value: \.name, comparator: .localizedStandard) { row in
+    private var columns: [PhxDataTableColumn<ApplicationRow>] {
+        [
+            PhxDataTableColumn("name", title: "Tên", minWidth: 220, sortable: true) { row in
                 HStack(spacing: 8) {
                     Image(nsImage: catalog.icon(for: row.app)).resizable().interpolation(.high)
                         .frame(width: 20, height: 20).accessibilityHidden(true)
-                    Text(row.name)
+                    PhxText(row.name, truncate: true)
                     if row.isRunning {
-                        Text("Đang mở").font(.caption2.weight(.medium)).foregroundStyle(.green)
-                            .padding(.horizontal, 5).padding(.vertical, 1)
-                            .background(Color.green.opacity(0.15), in: Capsule())
+                        StatusBadge(text: "Đang mở", tone: .success)
                             .help("Ứng dụng đang chạy — cần đóng trước khi gỡ")
                     }
                     if !row.app.removable {
-                        Image(systemName: "lock.fill").font(.caption).foregroundStyle(.secondary)
-                            .help(row.app.protectedReason ?? "Được bảo vệ")
+                        LockIcon().help(row.app.protectedReason ?? "Được bảo vệ")
                     }
                 }
                 .help(displayPath(row.app.path))
-            }
-            .width(min: 180, ideal: 240)
-            TableColumn("Phiên bản", value: \.version, comparator: .localizedStandard) { row in
-                Text(row.version).foregroundStyle(.secondary).monospacedDigit()
-            }
-            .width(min: 60, ideal: 90)
-            TableColumn("Dùng lần cuối", value: \.lastUsed) { row in
-                Text(row.lastUsed == .distantPast ? "—" : row.lastUsed.formatted(.relative(presentation: .named).locale(Locale(identifier: "vi_VN"))))
-                    .foregroundStyle(.secondary)
+            },
+            PhxDataTableColumn("version", title: "Phiên bản", width: 100, sortable: true) { row in
+                PhxText(row.version, color: .secondary, truncate: true).monospacedDigit()
+            },
+            PhxDataTableColumn("lastUsed", title: "Dùng lần cuối", width: 130, sortable: true) { row in
+                PhxText(row.lastUsed == .distantPast ? "—" : row.lastUsed.formatted(.relative(presentation: .named).locale(Locale(identifier: "vi_VN"))),
+                        color: .secondary, truncate: true)
                     .help(row.lastUsed == .distantPast ? "Spotlight không ghi nhận lần mở"
                                                        : row.lastUsed.formatted(date: .long, time: .shortened))
+            },
+            PhxDataTableColumn("bundle", title: "Bundle ID", minWidth: 180, sortable: true) { row in
+                PhxText(row.app.bundleID ?? displayPath(row.app.path), color: .secondary, truncate: true)
+            },
+            PhxDataTableColumn("size", title: "Dung lượng", width: 110, alignment: .trailing, sortable: true) { row in
+                PhxText(catalog.sizeLabel(for: row.app), color: row.size < 0 ? .secondary : .primary).monospacedDigit()
             }
-            .width(min: 90, ideal: 120)
-            TableColumn("Bundle ID", value: \.bundle, comparator: .localizedStandard) { row in
-                Text(row.app.bundleID ?? displayPath(row.app.path))
-                    .foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
-            }
-            .width(min: 160, ideal: 260)
-            TableColumn("Dung lượng", value: \.size) { row in
-                Text(catalog.sizeLabel(for: row.app))
-                    .monospacedDigit()
-                    .foregroundStyle(row.size < 0 ? .secondary : .primary)
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-            }
-            .width(min: 80, ideal: 100)
-        }
-        .contextMenu(forSelectionType: String.self) { ids in
-            let apps = catalog.applications.filter { ids.contains($0.id) }
-            if !apps.isEmpty {
-                Button("Mở") { apps.forEach { NSWorkspace.shared.open(URL(fileURLWithPath: $0.path)) } }
-                Button("Hiện trong Finder") { NSWorkspace.shared.activateFileViewerSelecting(apps.map { URL(fileURLWithPath: $0.path) }) }
-                if apps.count == 1, let id = apps.first?.bundleID { Button("Sao chép bundle ID") { copy(id) } }
-                Divider()
-                Button("Chuyển vào Thùng rác…") {
-                    catalog.selected = Set(apps.map(\.id))
-                    catalog.prepare(coordinator: coordinator)
-                }
-                .disabled(!apps.contains(where: \.removable) || coordinator.busy || catalog.loading)
-            }
-        } primaryAction: { ids in
-            for app in catalog.applications where ids.contains(app.id) { NSWorkspace.shared.open(URL(fileURLWithPath: app.path)) }
-        }
+        ]
+    }
+
+    private var table: some View {
+        GeometryReader { geo in PhxDataTable(columns: columns, rows: rows, id: \.id, size: .small,
+                     selection: selection, sort: $sort, maxHeight: max(geo.size.height - 12, 120),
+                     onRowTap: { row in
+                         guard !locked else { return }
+                         if catalog.selected.contains(row.id) { catalog.selected.remove(row.id) } else { catalog.selected.insert(row.id) }
+                     },
+                     rowActions: { row in
+                         AnyView(HStack(spacing: 4) {
+                             PhxIconButton(.appWindowOutline, variant: .tertiary, size: .xsmall, accessibilityLabel: "Mở") {
+                                 NSWorkspace.shared.open(URL(fileURLWithPath: row.app.path))
+                             }
+                             PhxIconButton(.folderOpenOutline, variant: .tertiary, size: .xsmall, accessibilityLabel: "Hiện trong Finder") {
+                                 NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: row.app.path)])
+                             }
+                             if let id = row.app.bundleID {
+                                 PhxIconButton(.copyOutline, variant: .tertiary, size: .xsmall, accessibilityLabel: "Sao chép bundle ID") { copy(id) }
+                             }
+                         })
+                     }) }
+            .padding(.horizontal, 24).padding(.bottom, 12)
+            .frame(maxHeight: .infinity, alignment: .top)
     }
 
     private func revealSelected() {
@@ -397,11 +410,17 @@ struct ApplicationsView: View {
     }
 }
 
+private struct LockIcon: View {
+    @Environment(\.colorTokens) private var colors
+    var body: some View { PhxIconView(.lockOutline, size: 14, color: colors.foregroundNeutralSecondary) }
+}
+
 struct UninstallReviewView: View {
     @ObservedObject var catalog: ApplicationsModel
     let plan: UninstallPlan
     @EnvironmentObject private var coordinator: AppModel
     @State private var confirming = false
+    @Environment(\.colorTokens) private var colors
     private var selected: Set<String> { catalog.selectedArtifacts }
 
     var body: some View {
@@ -413,94 +432,88 @@ struct UninstallReviewView: View {
                     }
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(catalog.finished ? "Kết quả gỡ" : "Xem trước thao tác gỡ").font(.title2.weight(.semibold))
-                    Text(plan.applications.map(\.name).joined(separator: ", ")).foregroundStyle(.secondary).lineLimit(2)
+                    PhxText(catalog.finished ? "Kết quả gỡ" : "Xem trước thao tác gỡ", variant: .headlineSm)
+                    PhxText(plan.applications.map(\.name).joined(separator: ", "), color: .secondary, lineClamp: 2)
                 }
                 Spacer()
-                if catalog.uninstalling { ProgressView().controlSize(.small) }
+                if catalog.uninstalling { PhxSpinner(size: .small) }
             }
             if let error = catalog.error {
-                Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                PhxAlert(error, variant: .warning)
             }
             if catalog.finished {
-                GroupBox {
-                    ScrollView {
-                        Text(catalog.report.joined(separator: "\n"))
-                            .font(.system(.callout, design: .monospaced)).textSelection(.enabled)
-                            .frame(maxWidth: .infinity, alignment: .leading).padding(6)
-                    }
-                } label: { Text("uninstall.log").font(.caption.monospaced()).foregroundStyle(.secondary) }
+                PhxCodeBlock("uninstall.log", code: catalog.report.joined(separator: "\n"), language: "bash", maxHeight: 440)
+                Spacer(minLength: 0)
             } else {
-                Text("Dữ liệu khớp bundle ID được chọn sẵn. Mục chỉ khớp tên cần xem lại vì có thể chứa hồ sơ cá nhân.")
-                    .font(.callout).foregroundStyle(.secondary)
-                List {
-                    Section("Sẽ chuyển vào Thùng rác") {
-                        ForEach(plan.artifacts) { artifact in artifactRow(artifact) }
-                    }
-                    if !plan.skipped.isEmpty {
-                        Section("Đã giữ lại") {
-                            ForEach(plan.skipped) { item in
-                                Label {
-                                    Text(displayPath(item.path)).font(.callout.monospaced())
-                                    Text(item.reason)
-                                } icon: { Image(systemName: "lock").foregroundStyle(.secondary) }
+                PhxText("Dữ liệu khớp bundle ID được chọn sẵn. Mục chỉ khớp tên cần xem lại vì có thể chứa hồ sơ cá nhân.",
+                        color: .secondary)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 20) {
+                        SectionCard("Sẽ chuyển vào Thùng rác") {
+                            ForEach(Array(plan.artifacts.enumerated()), id: \.element.id) { index, artifact in
+                                artifactRow(artifact, divider: index < plan.artifacts.count - 1)
+                            }
+                        }
+                        if !plan.skipped.isEmpty {
+                            SectionCard("Đã giữ lại") {
+                                ForEach(Array(plan.skipped.enumerated()), id: \.element.id) { index, item in
+                                    RowItem(displayPath(item.path), detail: item.reason, divider: index < plan.skipped.count - 1,
+                                            leading: { LockIcon() })
+                                }
                             }
                         }
                     }
                 }
-                .listStyle(.inset(alternatesRowBackgrounds: true))
                 .disabled(catalog.uninstalling)
-                Text("Dữ liệu dùng chung, helper đặc quyền và system extension cần trình gỡ của nhà phát triển.")
-                    .font(.caption).foregroundStyle(.secondary)
+                PhxText("Dữ liệu dùng chung, helper đặc quyền và system extension cần trình gỡ của nhà phát triển.",
+                        variant: .bodySm, color: .secondary)
             }
-            HStack {
+            HStack(spacing: 8) {
                 if !catalog.finished {
-                    Text("Chuyển vào Thùng rác: ").foregroundStyle(.secondary)
-                    + Text(bytes(plan.estimatedBytes(selected: selected))).monospacedDigit()
+                    PhxText("Chuyển vào Thùng rác: " + bytes(plan.estimatedBytes(selected: selected)), color: .secondary)
+                        .monospacedDigit()
                     Spacer()
-                    Button("Đóng app đang chạy") { catalog.requestQuit() }.disabled(catalog.uninstalling)
+                    PhxButton("Đóng app đang chạy", variant: .tertiary, size: .small, leadingIcon: .powerOutline) {
+                        catalog.requestQuit()
+                    }
+                    .disabled(catalog.uninstalling)
                 } else { Spacer() }
-                Button(catalog.finished ? "Xong" : "Hủy") { catalog.plan = nil }
-                    .keyboardShortcut(.cancelAction).disabled(catalog.uninstalling)
+                PhxButton(catalog.finished ? "Xong" : "Hủy", variant: .secondary, size: .small) { catalog.plan = nil }
+                    .shortcut(.escape, modifiers: []) { catalog.plan = nil }
+                    .disabled(catalog.uninstalling)
                 if !catalog.finished {
-                    Button("Chuyển vào Thùng rác…") { confirming = true }
-                        .keyboardShortcut(.defaultAction).disabled(coordinator.busy)
+                    PhxButton("Chuyển vào Thùng rác…", variant: .brand, size: .small, leadingIcon: .trashOutline) { confirming = true }
+                        .shortcut(.return, modifiers: []) { confirming = true }
+                        .disabled(coordinator.busy)
                 }
             }
         }
-        .padding(20)
+        .padding(24)
         .frame(width: 820, height: 640)
-        .confirmationDialog("Gỡ \(plan.applications.count) ứng dụng?", isPresented: $confirming, titleVisibility: .visible) {
-            Button("Chuyển vào Thùng rác", role: .destructive) { catalog.execute(coordinator: coordinator) }
-            Button("Hủy", role: .cancel) { }
-        } message: {
-            Text("Ứng dụng và dữ liệu liên quan đã chọn sẽ được chuyển vào Thùng rác và có thể khôi phục thủ công. Dung lượng chỉ được giải phóng sau khi bạn dọn Thùng rác.")
-        }
+        .modifier(PageBackground())
+        .phxConfirmWarningDialog(isPresented: $confirming, title: "Gỡ \(plan.applications.count) ứng dụng?",
+                                 description: "Ứng dụng và dữ liệu liên quan đã chọn sẽ được chuyển vào Thùng rác và có thể khôi phục thủ công. Dung lượng chỉ được giải phóng sau khi bạn dọn Thùng rác.",
+                                 actions: [PhxDialogAction("Hủy", variant: .secondary, action: {}),
+                                           PhxDialogAction("Chuyển vào Thùng rác", variant: .primary,
+                                                           action: onMain { [catalog, coordinator] in catalog.execute(coordinator: coordinator) })])
+        .deepCleanTheme()
     }
 
-    @ViewBuilder private func artifactRow(_ artifact: UninstallArtifact) -> some View {
-        let label = VStack(alignment: .leading, spacing: 2) {
-            HStack {
-                Text(artifact.title)
-                Spacer()
-                Text(artifact.size.map(bytes) ?? "Chưa đo đầy đủ").monospacedDigit().foregroundStyle(.secondary)
+    private func artifactRow(_ artifact: UninstallArtifact, divider: Bool) -> some View {
+        let detail = displayPath(artifact.path) + (artifact.note.isEmpty ? "" : "\n" + artifact.note)
+        return RowItem(artifact.title, detail: detail, divider: divider, leading: {
+            if artifact.kind == .application {
+                PhxIconView(.appsOutline, size: 18, color: colors.foregroundBrandPrimary).frame(width: 20)
+            } else {
+                PhxCheckbox(checked: selected.contains(artifact.id), size: .small) { on in
+                    guard !catalog.uninstalling, artifact.selectable else { return }
+                    if on { catalog.selectedArtifacts.insert(artifact.id) } else { catalog.selectedArtifacts.remove(artifact.id) }
+                }
+                .disabled(!artifact.selectable)
             }
-            Text(displayPath(artifact.path)).font(.callout.monospaced()).foregroundStyle(.secondary)
-                .lineLimit(1).truncationMode(.middle).help(artifact.path)
-            if !artifact.note.isEmpty { Text(artifact.note).font(.caption).foregroundStyle(.secondary) }
-        }
-        if artifact.kind == .application {
-            HStack(alignment: .top) {
-                Image(systemName: "app.badge.checkmark").foregroundStyle(.tint).frame(width: 16)
-                label
-            }
-        } else {
-            Toggle(isOn: Binding(get: { selected.contains(artifact.id) }, set: { on in
-                guard !catalog.uninstalling, artifact.selectable else { return }
-                if on { catalog.selectedArtifacts.insert(artifact.id) } else { catalog.selectedArtifacts.remove(artifact.id) }
-            })) { label }
-            .toggleStyle(.checkbox)
-            .disabled(!artifact.selectable)
-        }
+        }, trailing: {
+            PhxText(artifact.size.map(bytes) ?? "Chưa đo đầy đủ", color: .secondary).monospacedDigit()
+        })
+        .help(artifact.path)
     }
 }
