@@ -245,7 +245,8 @@ struct DeepCleanApp: App {
                 window.contentView = host
                 host.frame = NSRect(x: 0, y: 0, width: renderWidth, height: renderHeight)
                 host.layoutSubtreeIfNeeded()
-                RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.25))
+                // Đợi hết hiệu ứng xuất hiện (micro-viz Photonix vẽ dần trong 1,5 s) để ảnh giống app thật.
+                RunLoop.main.run(until: Date(timeIntervalSinceNow: 1.7))
                 host.layoutSubtreeIfNeeded()
                 guard let bitmap = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { throw CocoaError(.fileWriteUnknown) }
                 host.cacheDisplay(in: host.bounds, to: bitmap)

@@ -2,7 +2,7 @@ import SwiftUI
 import DeepCleanCore
 import PhotonixUI
 
-// Ba widget hệ thống dùng chung cho thanh menu và màn Smart Scan: Ổ đĩa, Bộ nhớ, Lần quét gần nhất.
+// Widget hệ thống dùng chung cho thanh menu và màn Smart Scan: Ổ đĩa, Bộ nhớ, Swap, Lần quét gần nhất.
 // Dựng trên widget hero của Photonix (`PhxWidgetHero` trong `PhxWidgetContainer`): đĩa icon,
 // tiêu đề, một con số lớn kèm đơn vị và micro-viz ở góc dưới phải. Số liệu và câu chữ chỉ nằm ở đây.
 
@@ -78,19 +78,74 @@ struct MemoryWidget: View {
         let s = snapshot
         let pressure: (String, StatusBadge.Tone) = s.pressure >= 4 ? ("Áp lực cao", .danger)
             : s.pressure >= 2 ? ("Áp lực vừa", .warning) : ("Áp lực thấp", .success)
-        let swap = s.swapTotal > 0 ? "Swap \(memory(s.swapUsed))" : "Không dùng swap"
+        // Chưa đủ mẫu thì vẽ đường phẳng ở mức hiện tại, để thẻ luôn có biểu đồ.
+        let series = history.count >= 2 ? history : [s.memoryFraction, s.memoryFraction]
         HeroWidget {
-            PhxWidgetHero(title: "Bộ nhớ", caption: "\(memory(s.memoryUsed)) / \(memory(s.memoryTotal)) · \(swap)",
+            PhxWidgetHero(title: "Bộ nhớ",
+                          caption: "\(memory(s.memoryUsed)) / \(memory(s.memoryTotal)) · Nén \(memory(s.compressed))",
                           value: percent(s.memoryFraction), unit: "%", icon: .ramOutline)
                 .badge { StatusBadge(text: pressure.0, tone: pressure.1) }
                 .visual {
-                    if history.count >= 2 {
-                        PhxWidgetHeroChart(data: history, type: .line, label: "Mức dùng RAM gần đây",
-                                           valueLabels: history.map { "\(percent($0))%" })
-                    }
+                    PhxWidgetHeroChart(data: series, type: .line, label: "Mức dùng RAM gần đây",
+                                       valueLabels: series.map { "\(percent($0))%" })
                 }
-                .help("Đã nén \(memory(s.compressed))\(s.swapTotal > 0 ? " · swap đã cấp \(memory(s.swapTotal))" : "").")
         }
+        .help("RAM đang dùng gồm bộ nhớ ứng dụng, wired và phần đã nén.")
+    }
+}
+
+// MARK: - Ô hero nhỏ có biểu đồ (thanh menu)
+
+/// Ô hero `small` của Photonix có đường biểu đồ. Ô một ô lưới không đủ chỗ cho dòng phụ cùng
+/// biểu đồ, nên chỉ có icon, tiêu đề, biểu đồ và con số; chi tiết nằm trong tooltip.
+///
+/// Hero tự đặt biểu đồ cạnh con số khi vừa, đưa lên trên khi số (kèm badge) không còn chỗ cạnh nó.
+struct SmallHeroTile: View {
+    let title: String
+    let value: String
+    var unit: String?
+    let icon: PhxIcon
+    let history: [Double]
+    let current: Double
+    var valueLabel: (Double) -> String
+    var help: String
+    /// Badge cạnh con số (mức áp lực/mức swap).
+    var badge: (String, StatusBadge.Tone)? = nil
+
+    var body: some View {
+        // Chưa đủ mẫu thì vẽ đường phẳng ở mức hiện tại.
+        let series = history.count >= 2 ? history : [current, current]
+        HeroWidget(gridSize: .small) {
+            let hero = PhxWidgetHero(title: title, value: value, unit: unit, icon: icon, heroSize: .small)
+                .visual(width: .wide) {
+                    PhxWidgetHeroChart(data: series, type: .line, label: "\(title) gần đây",
+                                       valueLabels: series.map(valueLabel))
+                }
+            if let badge { hero.badge { StatusBadge(text: badge.0, tone: badge.1) } } else { hero }
+        }
+        .help(help)
+    }
+
+    /// Bộ nhớ: mức dùng RAM gần đây.
+    static func ram(_ s: SystemSnapshot, history: [Double]) -> SmallHeroTile {
+        let pressure = s.pressure >= 4 ? "Áp lực cao" : s.pressure >= 2 ? "Áp lực vừa" : "Áp lực thấp"
+        let tone: StatusBadge.Tone = s.pressure >= 4 ? .danger : s.pressure >= 2 ? .warning : .success
+        let level = s.pressure >= 4 ? "Cao" : s.pressure >= 2 ? "Vừa" : "Thấp"
+        return SmallHeroTile(title: "Bộ nhớ", value: percent(s.memoryFraction), unit: "%", icon: .ramOutline,
+                             history: history, current: s.memoryFraction, valueLabel: { "\(percent($0))%" },
+                             help: "\(pressure) · \(memory(s.memoryUsed)) / \(memory(s.memoryTotal)), đã nén \(memory(s.compressed)).",
+                             badge: (level, tone))
+    }
+
+    /// Swap: dung lượng swap đã dùng gần đây. macOS tự nới tổng swap, nên mức được tính so với RAM.
+    static func swap(_ s: SystemSnapshot, history: [Double]) -> SmallHeroTile {
+        let used = figure(memory(s.swapUsed))
+        return SmallHeroTile(title: "Swap", value: s.swapTotal > 0 ? used.value : "0",
+                             unit: s.swapTotal > 0 ? used.unit : "GB", icon: .swapOutline,
+                             history: history, current: Double(s.swapUsed), valueLabel: { memory(Int64($0)) },
+                             help: s.swapTotal > 0
+                                 ? "Đã cấp \(memory(s.swapTotal)) · \(percent(s.swapFraction))% so với RAM. Swap là phần RAM macOS tạm ghi ra ổ đĩa khi thiếu bộ nhớ."
+                                 : "Chưa ghi bộ nhớ ra ổ đĩa.")
     }
 }
 
