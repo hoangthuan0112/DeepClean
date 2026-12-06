@@ -110,8 +110,8 @@ struct ContentView: View {
 
     var body: some View {
         HStack(spacing: 0) {
+            // PhxNavigationDrawer tự vẽ viền phải (border-xs); không thêm divider ở đây.
             DrawerView(sidebar: $sidebar, marked: model.selected.count, chosenApps: applications.chosen.count)
-            PhxDivider(orientation: .vertical)
             detail.frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .modifier(PageBackground())
