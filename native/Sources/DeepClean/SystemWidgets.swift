@@ -2,25 +2,27 @@ import SwiftUI
 import DeepCleanCore
 import PhotonixUI
 
-// Ba widget hệ thống dùng chung cho thanh menu (cỡ `compact`) và màn Smart Scan (cỡ `hero`):
-// Ổ đĩa, Bộ nhớ & Swap, Lần quét gần nhất. Số liệu, ngưỡng màu và câu chữ chỉ nằm ở đây.
-
-enum WidgetSize { case compact, hero }
+// Ba widget hệ thống dùng chung cho thanh menu và màn Smart Scan: Ổ đĩa, Bộ nhớ, Lần quét gần nhất.
+// Dựng trên widget hero của Photonix (`PhxWidgetHero` trong `PhxWidgetContainer`): đĩa icon,
+// tiêu đề, một con số lớn kèm đơn vị và micro-viz ở góc dưới phải. Số liệu và câu chữ chỉ nằm ở đây.
 
 /// Bộ nhớ hiển thị theo cách Activity Monitor (1 GB = 1024 MB), bất kể cài đặt đơn vị ổ đĩa.
 func memory(_ value: Int64) -> String { ByteCountFormatter.string(fromByteCount: value, countStyle: .memory) }
 
-/// Khung thẻ: nền đặc trong popover thanh menu, viền mảnh trên trang chính.
-struct WidgetCard<Content: View>: View {
-    let size: WidgetSize
-    @ViewBuilder let content: Content
+/// Tách "39,44 GB" thành con số và đơn vị cho hình hero.
+private func figure(_ text: String) -> (value: String, unit: String?) {
+    guard let space = text.lastIndex(where: \.isWhitespace) else { return (text, nil) }
+    return (String(text[..<space]), String(text[text.index(after: space)...]))
+}
 
+private func percent(_ fraction: Double) -> String { String(Int((min(max(fraction, 0), 1) * 100).rounded())) }
+
+/// Khung hero theo hướng dẫn của Photonix: nền đặc, bo `xl`, góc squircle, cao đúng một ô lưới.
+struct HeroWidget<Content: View>: View {
+    var gridSize: PhxWidgetGridSize? = .medium
+    @ViewBuilder let content: Content
     var body: some View {
-        PhxCard(variant: size == .compact ? .filled : .outlined) {
-            content
-                .padding(size == .compact ? 12 : 16)
-                .frame(maxWidth: .infinity, maxHeight: size == .hero ? .infinity : nil, alignment: .topLeading)
-        }
+        PhxWidgetContainer(appearance: .filled, radius: .xl, corner: .squircle, gridSize: gridSize) { content }
     }
 }
 
@@ -29,80 +31,65 @@ struct WidgetCard<Content: View>: View {
 struct DiskWidget: View {
     let disk: DiskSpace?
     let health: DiskHealth?
-    var size: WidgetSize = .compact
     @Environment(\.colorTokens) private var colors
 
     var body: some View {
-        WidgetCard(size: size) {
-            VStack(alignment: .leading, spacing: 10) {
-                if let disk {
-                    Metric(title: disk.name, symbol: .hardDriveOutline,
-                           value: disk.usedFraction.formatted(.percent.precision(.fractionLength(0))),
-                           leadingDetail: "Còn trống \(bytes(disk.available))",
-                           trailingDetail: "Tổng \(bytes(disk.total))",
-                           fraction: disk.usedFraction, warn: 0.8, critical: 0.9, size: size)
-                } else {
-                    PhxText("Không đọc được thông tin ổ đĩa.", variant: .bodySm, color: .secondary)
-                }
-                if size == .hero { Spacer(minLength: 0) }
-                PhxDivider()
-                healthRow
+        HeroWidget {
+            if let disk {
+                PhxWidgetHero(title: disk.name, caption: caption(disk), value: percent(disk.usedFraction),
+                              unit: "%", icon: .hardDriveOutline)
+                    .badge { if let badge = badge(disk) { StatusBadge(text: badge.0, tone: badge.1) } }
+                    .captionColor(health?.status == .failing ? .red : .secondary)
+                    .visual {
+                        PhxWidgetHeroChart(data: [Double(disk.total - disk.available), Double(disk.available)],
+                                           type: .segments, color: tint(disk.usedFraction),
+                                           label: "Dung lượng ổ đĩa", labels: ["Đã dùng", "Còn trống"],
+                                           valueLabels: [bytes(disk.total - disk.available), bytes(disk.available)])
+                    }
+                    .help("Tổng \(disk.total > 0 ? bytes(disk.total) : "—") · sức khỏe ổ (SMART): \(health?.title ?? "đang kiểm tra")\((health?.model).map { " · \($0)" } ?? "").")
+            } else {
+                PhxWidgetHero(title: "Ổ đĩa", caption: "Không đọc được thông tin ổ đĩa", value: "—", icon: .hardDriveOutline)
             }
         }
     }
 
-    private var healthRow: some View {
-        HStack(spacing: 6) {
-            PhxIconView(icon, size: 14,
-                        color: health?.status == .verified ? colors.foregroundAccentGreen
-                            : health?.status == .failing ? colors.foregroundAccentRed : colors.foregroundNeutralSecondary)
-            PhxText("Sức khỏe ổ:", variant: .bodySm, color: .secondary)
-            PhxText(health?.title ?? "Đang kiểm tra…", variant: .labelMd)
-            Spacer(minLength: 6)
-            if let model = health?.model {
-                PhxText(model, variant: .bodySm, color: .secondary, truncate: true)
-            }
-        }
-        .help("Trạng thái SMART do macOS theo dõi (diskutil). \"Tốt\" nghĩa là ổ không báo lỗi phần cứng.")
+    private func caption(_ disk: DiskSpace) -> String {
+        // Ngắn để vừa một dòng; tổng dung lượng và model ổ nằm trong tooltip của micro-viz/thẻ.
+        health?.status == .failing ? "Ổ báo lỗi SMART · còn \(bytes(disk.available))" : "Còn trống \(bytes(disk.available))"
     }
 
-    private var icon: PhxIcon {
-        switch health?.status {
-        case .verified: return .shieldCheckOutline
-        case .failing: return .alertCircleOutline
-        case .unsupported, .unknown: return .informationOutline
-        case nil: return .clockInOutline
-        }
+    private func badge(_ disk: DiskSpace) -> (String, StatusBadge.Tone)? {
+        disk.usedFraction >= 0.9 ? ("Sắp đầy", .danger) : disk.usedFraction >= 0.8 ? ("Gần đầy", .warning) : nil
+    }
+
+    private func tint(_ fraction: Double) -> Color {
+        fraction >= 0.9 ? colors.foregroundAccentRed : fraction >= 0.8 ? colors.foregroundAccentOrange : colors.foregroundBrandPrimary
     }
 }
 
-// MARK: - Bộ nhớ & Swap
+// MARK: - Bộ nhớ
 
 struct MemoryWidget: View {
     let snapshot: SystemSnapshot
-    var size: WidgetSize = .compact
+    /// Các mẫu mức dùng RAM gần đây (0…1), vẽ thành đường ở góc dưới phải.
+    var history: [Double] = []
 
     var body: some View {
         let s = snapshot
         let pressure: (String, StatusBadge.Tone) = s.pressure >= 4 ? ("Áp lực cao", .danger)
             : s.pressure >= 2 ? ("Áp lực vừa", .warning) : ("Áp lực thấp", .success)
-        WidgetCard(size: size) {
-            VStack(alignment: .leading, spacing: 10) {
-                Metric(title: "Bộ nhớ", symbol: .ramOutline,
-                       value: s.memoryFraction.formatted(.percent.precision(.fractionLength(0))),
-                       leadingDetail: "\(memory(s.memoryUsed)) / \(memory(s.memoryTotal))",
-                       trailingDetail: "Nén \(memory(s.compressed))",
-                       fraction: s.memoryFraction, warn: 0.85, critical: 0.95, badge: pressure, size: size)
-                if size == .hero { Spacer(minLength: 0) }
-                PhxDivider()
-                Metric(title: "Swap", symbol: .swapOutline,
-                       value: s.swapTotal > 0 ? memory(s.swapUsed) : "Không dùng",
-                       leadingDetail: s.swapTotal > 0
-                           ? "\(s.swapFraction.formatted(.percent.precision(.fractionLength(0)))) so với RAM"
-                           : "Chưa ghi bộ nhớ ra ổ đĩa",
-                       trailingDetail: s.swapTotal > 0 ? "Đã cấp \(memory(s.swapTotal))" : "",
-                       fraction: s.swapFraction, warn: 0.25, critical: 0.5, size: size)
-            }
+        let swap = s.swapTotal > 0 ? "Swap \(memory(s.swapUsed))" : "Không dùng swap"
+        HeroWidget {
+            PhxWidgetHero(title: "Bộ nhớ", caption: "\(memory(s.memoryUsed)) / \(memory(s.memoryTotal)) · \(swap)",
+                          value: percent(s.memoryFraction), unit: "%", icon: .ramOutline)
+                .badge { StatusBadge(text: pressure.0, tone: pressure.1) }
+                .visual {
+                    if history.count >= 2 {
+                        PhxWidgetHeroChart(data: history, type: .line, label: "Mức dùng RAM gần đây",
+                                           valueLabels: history.map { "\(percent($0))%" })
+                    }
+                }
+                .help("Đã nén \(memory(s.compressed))\(s.swapTotal > 0 ? " · swap đã cấp \(memory(s.swapTotal))" : "").")
         }
     }
 }
@@ -110,100 +97,30 @@ struct MemoryWidget: View {
 // MARK: - Lần quét gần nhất
 
 struct LastScanWidget: View {
-    let last: ScanResult?
+    let history: [ScanResult]
     let busy: Bool
     let open: () -> Void
-    var size: WidgetSize = .compact
-    @Environment(\.colorTokens) private var colors
 
     var body: some View {
-        WidgetCard(size: size) {
-            if size == .compact { compact } else { hero }
-        }
-    }
-
-    private var badge: some View {
-        PhxIconView(.historyOutline, size: 16, color: colors.foregroundNeutralSecondary)
-            .frame(width: 26, height: 26)
-            .background(colors.surfaceNeutralTertiary, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-    }
-
-    private var compact: some View {
-        HStack(spacing: 10) {
-            badge
-            VStack(alignment: .leading, spacing: 1) {
-                PhxText("Lần quét gần nhất", variant: .bodySm, color: .secondary)
-                PhxText(last.map { "\(bytes($0.total)) · \($0.items.count) mục" } ?? "Chưa quét lần nào", variant: .titleSm)
-                    .monospacedDigit()
-            }
-            Spacer()
-            if last != nil {
-                PhxButton("Xem", variant: .secondary, size: .xsmall, action: open).disabled(busy)
-            }
-        }
-    }
-
-    private var hero: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 6) {
-                PhxIconView(.historyOutline, size: 20, color: colors.foregroundBrandPrimary)
-                PhxText("Lần quét gần nhất", variant: .titleSm, truncate: true)
-            }
-            if let last {
-                PhxText(bytes(last.total), variant: .headlineMd).monospacedDigit()
-                PhxText("\(last.items.count) mục · \(last.date.formatted(date: .abbreviated, time: .shortened))",
-                        variant: .bodySm, color: .secondary)
-                Spacer(minLength: 0)
-                PhxButton("Xem kết quả", variant: .secondary, size: .small, trailingIcon: .chevronRightSmallOutline, action: open)
-                    .disabled(busy)
+        HeroWidget {
+            if let last = history.last {
+                let total = figure(bytes(last.total))
+                let recent = Array(history.suffix(8))
+                PhxWidgetHero(title: "Lần quét gần nhất",
+                              caption: "\(last.items.count) mục · \(last.date.formatted(.dateTime.day().month(.twoDigits).hour().minute()))",
+                              value: total.value, unit: total.unit, icon: .historyOutline,
+                              actionLabel: "Xem kết quả quét", onAction: busy ? nil : open)
+                    .visual {
+                        if recent.count >= 2 {
+                            PhxWidgetHeroChart(data: recent.map { Double($0.total) }, type: .bar,
+                                               label: "Dung lượng tìm thấy qua các lần quét",
+                                               labels: recent.map { $0.date.formatted(date: .abbreviated, time: .omitted) },
+                                               valueLabels: recent.map { bytes($0.total) })
+                        }
+                    }
             } else {
-                PhxText("Chưa quét lần nào", variant: .titleMd)
-                PhxText("Kết quả mỗi lần quét được lưu trên máy để so sánh trong Lịch sử quét.",
-                        variant: .bodySm, color: .secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
+                PhxWidgetHero(title: "Lần quét gần nhất", caption: "Chưa quét lần nào", value: "—", icon: .historyOutline)
             }
-        }
-    }
-}
-
-// MARK: - Một chỉ số
-
-/// Tiêu đề, giá trị, thanh mức dùng (cam/đỏ theo ngưỡng) và dòng chi tiết.
-private struct Metric: View {
-    let title: String
-    let symbol: PhxIcon
-    let value: String
-    let leadingDetail: String
-    var trailingDetail: String = ""
-    let fraction: Double
-    let warn: Double
-    let critical: Double
-    var badge: (String, StatusBadge.Tone)? = nil
-    var size: WidgetSize = .compact
-    @Environment(\.colorTokens) private var colors
-
-    var body: some View {
-        let hero = size == .hero
-        VStack(alignment: .leading, spacing: hero ? 8 : 6) {
-            HStack(spacing: 6) {
-                PhxIconView(symbol, size: hero ? 20 : 16, color: fraction >= critical ? colors.foregroundAccentRed
-                            : fraction >= warn ? colors.foregroundAccentOrange : colors.foregroundBrandPrimary)
-                PhxText(title, variant: hero ? .titleSm : .labelLg, truncate: true)
-                if let badge { StatusBadge(text: badge.0, tone: badge.1) }
-                Spacer(minLength: 6)
-                PhxText(value, variant: hero ? .headlineSm : .titleSm, color: fraction >= critical ? .red : .primary)
-                    .monospacedDigit()
-            }
-            CapacityBar(fraction: fraction, warning: warn, critical: critical, height: hero ? 8 : 6)
-            HStack {
-                PhxText(leadingDetail, variant: .bodySm, color: .secondary, truncate: true)
-                Spacer(minLength: 6)
-                if !trailingDetail.isEmpty {
-                    PhxText(trailingDetail, variant: .bodySm, color: .secondary, truncate: true)
-                }
-            }
-            .monospacedDigit()
         }
     }
 }

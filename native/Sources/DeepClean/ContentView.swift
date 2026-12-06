@@ -193,9 +193,7 @@ private struct DrawerView: View {
         PhxNavigationDrawer(width: 232, header: {
             HStack(spacing: 10) {
                 // Logo: minh hoạ search của Photonix, cùng hình với app icon.
-                PhxIllustrationView(.search, tone: .accent, size: 30, title: "Deep Clean")
-                    .frame(width: 36, height: 36)
-                    .background(colors.surfaceNeutralSecondary, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                PhxIllustrationView(.search, tone: .accent, size: 36, title: "Deep Clean")
                 VStack(alignment: .leading, spacing: 0) {
                     PhxText("Deep Clean", variant: .titleMd)
                     PhxText("Dọn dẹp máy Mac", variant: .bodySm, color: .secondary)
@@ -395,11 +393,11 @@ private struct ScanStartView: View {
             ScrollView {
                 VStack(spacing: 28) {
                     hero
-                    // Ba widget dùng chung với thanh menu (SystemWidgets.swift), cỡ hero.
+                    // Ba widget hero Photonix dùng chung với thanh menu (SystemWidgets.swift).
                     HStack(alignment: .top, spacing: 16) {
-                        DiskWidget(disk: monitor.snapshot.disk, health: monitor.health, size: .hero)
-                        MemoryWidget(snapshot: monitor.snapshot, size: .hero)
-                        LastScanWidget(last: model.history.last, busy: model.busy, open: { model.show() }, size: .hero)
+                        DiskWidget(disk: monitor.snapshot.disk, health: monitor.health)
+                        MemoryWidget(snapshot: monitor.snapshot, history: monitor.memoryHistory)
+                        LastScanWidget(history: model.history, busy: model.busy) { model.show() }
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     scopeWidget
