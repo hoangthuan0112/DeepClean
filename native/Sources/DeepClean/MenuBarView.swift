@@ -10,6 +10,8 @@ final class SystemMonitor: ObservableObject {
     @Published private(set) var health: DiskHealth?
     /// Mức dùng RAM của ~1 phút gần nhất, cho đường micro-viz của widget Bộ nhớ.
     @Published private(set) var memoryHistory: [Double] = []
+    /// Swap đã dùng (byte) cùng khoảng thời gian, cho ô Swap.
+    @Published private(set) var swapHistory: [Double] = []
     private var timer: Timer?
 
     /// Chỉ làm mới khi popover đang mở để không tốn pin.
@@ -28,6 +30,7 @@ final class SystemMonitor: ObservableObject {
     func refresh() {
         snapshot = SystemSnapshot.read()
         memoryHistory = Array((memoryHistory + [snapshot.memoryFraction]).suffix(20))
+        swapHistory = Array((swapHistory + [Double(snapshot.swapUsed)]).suffix(20))
     }
 }
 
@@ -54,7 +57,11 @@ struct MenuBarView: View {
             VStack(alignment: .leading, spacing: 10) {
                 headerSection
                 DiskWidget(disk: monitor.snapshot.disk, health: monitor.health)
-                MemoryWidget(snapshot: monitor.snapshot, history: monitor.memoryHistory)
+                // Bộ nhớ và Swap là hai ô hero nhỏ có biểu đồ, cạnh nhau để popover vừa màn hình laptop.
+                HStack(spacing: 8) {
+                    SmallHeroTile.ram(monitor.snapshot, history: monitor.memoryHistory)
+                    SmallHeroTile.swap(monitor.snapshot, history: monitor.swapHistory)
+                }
                 scanSection
             }
             .padding(14)
