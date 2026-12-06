@@ -66,17 +66,15 @@ struct Figure: View {
     }
 }
 
-/// Thẻ widget theo Photonix: viền mảnh, tiêu đề có biểu tượng, nội dung tự do.
+/// Thẻ widget theo Photonix: viền mảnh, tiêu đề nhóm chỉ là chữ (không icon), nội dung tự do.
 struct PhxWidgetCard<Content: View, Action: View>: View {
     let title: String
-    let icon: PhxIcon
     @ViewBuilder var content: Content
     @ViewBuilder var action: Action
-    @Environment(\.colorTokens) private var colors
 
-    init(title: String, icon: PhxIcon, @ViewBuilder content: () -> Content,
+    init(title: String, @ViewBuilder content: () -> Content,
          @ViewBuilder action: () -> Action = { EmptyView() }) {
-        self.title = title; self.icon = icon
+        self.title = title
         self.content = content(); self.action = action()
     }
 
@@ -84,7 +82,6 @@ struct PhxWidgetCard<Content: View, Action: View>: View {
         PhxCard(variant: .outlined) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 8) {
-                    PhxIconView(icon, size: 20, color: colors.foregroundNeutralSecondary)
                     PhxText(title, variant: .titleSm, color: .secondary)
                     Spacer(minLength: 8)
                     action

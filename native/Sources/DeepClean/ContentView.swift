@@ -433,7 +433,7 @@ private struct ScanStartView: View {
     }
 
     private var scopeWidget: some View {
-        PhxWidgetCard(title: "Phạm vi quét", icon: .folderSearchOutline) {
+        PhxWidgetCard(title: "Phạm vi quét") {
             ForEach([Scope.global, .installed, .project], id: \.self) { scope in
                 ScopeRow(icon: scope.icon, title: scope.title, detail: scope.summary) {
                     PhxText(scope == .global ? "~/Library" : scope == .installed ? "toolchains" : "~/",
