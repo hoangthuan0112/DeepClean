@@ -8,6 +8,8 @@ import PhotonixUI
 final class SystemMonitor: ObservableObject {
     @Published private(set) var snapshot = SystemSnapshot.read()
     @Published private(set) var health: DiskHealth?
+    /// Mức dùng RAM của ~1 phút gần nhất, cho đường micro-viz của widget Bộ nhớ.
+    @Published private(set) var memoryHistory: [Double] = []
     private var timer: Timer?
 
     /// Chỉ làm mới khi popover đang mở để không tốn pin.
@@ -23,7 +25,10 @@ final class SystemMonitor: ObservableObject {
         }
     }
     func stop() { timer?.invalidate(); timer = nil }
-    func refresh() { snapshot = SystemSnapshot.read() }
+    func refresh() {
+        snapshot = SystemSnapshot.read()
+        memoryHistory = Array((memoryHistory + [snapshot.memoryFraction]).suffix(20))
+    }
 }
 
 // MARK: - Thanh menu
@@ -45,14 +50,19 @@ struct MenuBarView: View {
     @Environment(\.colorTokens) private var colors
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            headerSection
-            DiskWidget(disk: monitor.snapshot.disk, health: monitor.health)
-            MemoryWidget(snapshot: monitor.snapshot)
-            scanSection
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 10) {
+                headerSection
+                DiskWidget(disk: monitor.snapshot.disk, health: monitor.health)
+                MemoryWidget(snapshot: monitor.snapshot, history: monitor.memoryHistory)
+                scanSection
+            }
+            .padding(14)
+            // PhxListItem đã có lề trong 16pt: danh sách chạy sát mép popover, không thêm lề.
             footerSection
         }
-        .padding(14)
+        // Thẻ hero giãn theo chiều cao; trong popover chỉ lấy đúng chiều cao nội dung.
+        .fixedSize(horizontal: false, vertical: true)
         .frame(width: 332)
         .modifier(PageBackground())
         .deepCleanTheme()
@@ -62,29 +72,17 @@ struct MenuBarView: View {
 
     private var headerSection: some View {
         HStack(spacing: 10) {
-            // Logo: cùng minh hoạ waterDrop với cửa sổ chính và app icon.
-            Group {
-                if model.scanning {
-                    PhxIconView(.searchOutline, size: 18, color: colors.foregroundBrandPrimary)
-                } else {
-                    PhxIllustrationView(.search, tone: .accent, size: 26, title: "Deep Clean")
-                }
-            }
-                .frame(width: 30, height: 30)
-                .background(colors.surfaceNeutralSecondary, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            // Logo: chỉ minh hoạ search của Photonix, không nền hay bo góc.
+            PhxIllustrationView(.search, tone: .accent, size: 36, title: "Deep Clean")
 
-            VStack(alignment: .leading, spacing: 1) {
-                PhxText("Deep Clean", variant: .titleSm)
-                PhxText(model.scanning ? "Đang quét hệ thống…" : "Theo dõi & dọn dẹp Mac", variant: .bodySm, color: .secondary)
+            // Cùng cỡ chữ với tiêu đề/chú thích của widget hero bên dưới (titleMd / bodyMd).
+            // Trạng thái ổ đầy và đang quét đã có trên widget, nên dòng này không lặp lại badge.
+            VStack(alignment: .leading, spacing: 2) {
+                PhxText("Deep Clean", variant: .titleMd)
+                PhxText(model.scanning ? "Đang quét hệ thống…" : "Theo dõi & dọn dẹp Mac", variant: .bodyMd, color: .secondary)
             }
 
-            Spacer()
-
-            if let disk = monitor.snapshot.disk, disk.usedFraction >= 0.9 {
-                StatusBadge(text: "Ổ đĩa đầy", tone: .danger)
-            } else if model.scanning {
-                StatusBadge(text: "Đang quét", tone: .info)
-            }
+            Spacer(minLength: 0)
         }
         .padding(.horizontal, 2)
         .padding(.bottom, 2)
@@ -92,29 +90,20 @@ struct MenuBarView: View {
 
     @ViewBuilder private var scanSection: some View {
         if model.scanning {
-            WidgetCard(size: .compact) {
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack {
-                        HStack(spacing: 8) {
-                            PhxSpinner(size: .small)
-                            PhxText("Đang quét…", variant: .titleSm)
-                        }
-                        Spacer()
+            let found = bytes(model.progress.measuredBytes)
+            HeroWidget(gridSize: nil) {
+                PhxWidgetHero(title: "Đang quét…", caption: "\(model.progress.found) mục · \(found)",
+                              value: model.progress.fraction.map { String(Int(($0 * 100).rounded())) } ?? "\(model.progress.found)",
+                              unit: model.progress.fraction == nil ? "mục" : "%", icon: .searchOutline)
+                    .trailing {
                         PhxButton("Dừng", variant: .secondary, size: .xsmall, leadingIcon: .stopFilled) { model.cancelScan() }
                     }
-                    PhxProgress(size: .small, value: model.progress.fraction.map { $0 * 100 })
-                    HStack {
-                        PhxText("\(model.progress.found) mục", variant: .bodySm, color: .secondary)
-                        Spacer()
-                        PhxText(bytes(model.progress.measuredBytes), variant: .bodySm, color: .secondary)
-                    }
-                    .monospacedDigit()
-                }
+                    .visual { PhxSpinner(size: .small) }
             }
         } else {
             VStack(alignment: .leading, spacing: 8) {
-                if let last = model.history.last {
-                    LastScanWidget(last: last, busy: model.busy) { model.show(); openMain() }
+                if !model.history.isEmpty {
+                    LastScanWidget(history: model.history, busy: model.busy) { model.show(); openMain() }
                 }
 
                 PhxButton("Quét máy Mac", variant: .brand, size: .small, shape: .pill,
@@ -125,18 +114,19 @@ struct MenuBarView: View {
     }
 
     private var footerSection: some View {
-        VStack(spacing: 2) {
-            PhxDivider().padding(.bottom, 2)
-            MenuActionRow(title: "Mở Deep Clean", icon: .appWindowOutline) {
-                openMain()
+        VStack(spacing: 0) {
+            PhxDivider()
+            PhxList {
+                PhxListItem("Mở Deep Clean", leading: .icon(.appWindowOutline)) { openMain() }
+                PhxListItem("Cài đặt…", leading: .icon(.settingsOutline), trailing: .text("⌘,", variant: .bodySm)) {
+                    model.requestedSidebar = .settings
+                    openMain()
+                }
+                PhxListItem("Thoát Deep Clean", leading: .icon(.powerOutline), trailing: .text("⌘Q", variant: .bodySm)) {
+                    NSApp.terminate(nil)
+                }
             }
-            MenuActionRow(title: "Cài đặt…", icon: .settingsOutline, shortcut: "⌘,") {
-                model.requestedSidebar = .settings
-                openMain()
-            }
-            MenuActionRow(title: "Thoát Deep Clean", icon: .powerOutline, shortcut: "⌘Q") {
-                NSApp.terminate(nil)
-            }
+            .padding(.vertical, 6)
         }
     }
 
@@ -146,33 +136,5 @@ struct MenuBarView: View {
         }
         openWindow(id: "main")
         NSApp.activate(ignoringOtherApps: true)
-    }
-}
-
-private struct MenuActionRow: View {
-    let title: String
-    let icon: PhxIcon
-    var shortcut: String? = nil
-    let action: () -> Void
-    @State private var hovering = false
-    @Environment(\.colorTokens) private var colors
-
-    var body: some View {
-        HStack(spacing: 10) {
-            PhxIconView(icon, size: 16, color: colors.foregroundNeutralSecondary)
-            PhxText(title, variant: .labelLg)
-            Spacer()
-            if let shortcut { PhxText(shortcut, variant: .bodySm, color: .secondary) }
-        }
-        .padding(.horizontal, 8)
-        .padding(.vertical, 7)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(hovering ? colors.surfaceNeutralSecondary : .clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-        .contentShape(Rectangle())
-        .onHover { hovering = $0 }
-        .onTapGesture(perform: action)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction { action() }
     }
 }

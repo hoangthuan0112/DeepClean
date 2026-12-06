@@ -230,7 +230,9 @@ struct DeepCleanApp: App {
                     content = page == "menubar" ? AnyView(MenuBarView()) : AnyView(ContentView(previewPage: page, catalog: catalog,
                                                   previewFocused: page == "inspector" ? model.latest?.items.first?.id : nil))
                     renderWidth = page == "menubar" ? 332 : width
-                    renderHeight = page == "menubar" ? 550 : height
+                    renderHeight = page == "menubar"
+                        ? NSHostingView(rootView: content.environmentObject(model).frame(width: 332)).fittingSize.height
+                        : height
                 }
                 let root = content.environmentObject(model)
                     .preferredColorScheme(dark ? .dark : .light)
