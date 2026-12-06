@@ -1109,7 +1109,7 @@ struct SettingsView: View {
     }
 
     private func dropdown(_ options: [PhxDropdownOption], _ value: String, onChange: @escaping (String) -> Void) -> some View {
-        PhxDropdown(options: options, selection: Binding(get: { value }, set: { if let next = $0 { onChange(next) } }), size: .small)
+        PhxDropdown(options: options, selection: Binding(get: { value }, set: { if let next = $0 { onChange(next) } }), size: .medium) // 36pt, cao bằng PhxButton .small trong cùng danh sách
             .frame(width: 250)
     }
 
