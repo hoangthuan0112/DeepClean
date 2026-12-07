@@ -48,6 +48,11 @@ sleep 1
 # Chỉ xoá đúng bản thử nghiệm do script này cài.
 if [ -d "$DEST" ]; then /bin/rm -rf -- "$DEST"; fi
 /usr/bin/ditto "$APP" "$DEST"
+# Xcode đăng ký luôn bản trong thư mục build, nên nó hiện trong Spotlight/launcher
+# cạnh bản vừa cài. Chỉ giữ đăng ký cho bản ở /Applications.
+LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister
+[ -x "$LSREGISTER" ] && "$LSREGISTER" -u "$APP" >/dev/null 2>&1 || true
+
 # Mở qua LaunchServices để macOS hỏi quyền cho chính app đó.
 open "$DEST"
 echo "Deep Clean Dev $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$DEST/Contents/Info.plist") đang chạy."

@@ -1,5 +1,8 @@
 #!/bin/bash
-# Build ứng dụng và đặt vào dist/Deep Clean.app.
+# Build ứng dụng và đặt vào dist.noindex/Deep Clean.app.
+#
+# Thư mục sản phẩm có đuôi .noindex nên Spotlight bỏ qua: các bản build không
+# lẫn vào kết quả tìm kiếm cùng bản đã cài trong /Applications.
 #
 #   bash scripts/build-macos.sh                       bản có sẵn (Photonix nếu đã checkout, nếu không thì native)
 #   DEEP_CLEAN_EDITION=native bash scripts/build-macos.sh    ép build bản native, mã nguồn mở
@@ -10,8 +13,8 @@ set -euo pipefail
 PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 NATIVE_DIR="$PROJECT_DIR/native"
 PHOTONIX_DIR="$NATIVE_DIR/PhotonixEdition"
-BUILD_DIR="${DEEP_CLEAN_BUILD_DIR:-$NATIVE_DIR/.build-xcode}"
-APP_DIR="$PROJECT_DIR/dist/Deep Clean.app"
+BUILD_DIR="${DEEP_CLEAN_BUILD_DIR:-$NATIVE_DIR/.build-xcode.noindex}"
+APP_DIR="$PROJECT_DIR/dist.noindex/Deep Clean.app"
 CONFIGURATION="${CONFIGURATION:-Release}"
 
 command -v xcodegen >/dev/null || { echo "Chưa có xcodegen (brew install xcodegen)" >&2; exit 1; }
@@ -40,7 +43,7 @@ xcodebuild -project "$SPEC_DIR/$XCODEPROJ" -scheme DeepClean \
     ${XCODEBUILD_PACKAGE_FLAGS:-} -configuration "$CONFIGURATION" -derivedDataPath "$BUILD_DIR" \
     -destination "platform=macOS,arch=$(uname -m)" CODE_SIGNING_ALLOWED=NO build
 
-mkdir -p "$PROJECT_DIR/dist"
+mkdir -p "$PROJECT_DIR/dist.noindex"
 # Replace only the generated app bundle owned by this build script.
 if [ -d "$APP_DIR" ]; then /bin/rm -rf -- "$APP_DIR"; fi
 /usr/bin/ditto "$BUILD_DIR/Build/Products/$CONFIGURATION/Deep Clean.app" "$APP_DIR"
@@ -49,4 +52,14 @@ if [ -d "$APP_DIR" ]; then /bin/rm -rf -- "$APP_DIR"; fi
 # (scripts/release.sh).
 codesign --force --deep --sign - "$APP_DIR"
 codesign --verify --deep --strict "$APP_DIR"
+
+# Xcode có bước RegisterWithLaunchServices, nên mỗi lần build là bản vừa dựng lại
+# hiện trong Spotlight/launcher cạnh bản đã cài ở /Applications. Gỡ đăng ký cả
+# hai bản sao của build này; mở bằng `open` vẫn chạy bình thường.
+LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/LaunchServices.framework/Versions/A/Support/lsregister
+if [ -x "$LSREGISTER" ]; then
+    "$LSREGISTER" -u "$BUILD_DIR/Build/Products/$CONFIGURATION/Deep Clean.app" >/dev/null 2>&1 || true
+    "$LSREGISTER" -u "$APP_DIR" >/dev/null 2>&1 || true
+fi
+
 printf '\nBuilt: %s (%s)\n' "$APP_DIR" "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP_DIR/Contents/Info.plist")"

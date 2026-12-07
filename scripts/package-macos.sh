@@ -1,19 +1,19 @@
 #!/bin/bash
 # Tạo bộ cài DMG: mở ra, kéo "Deep Clean" vào Applications.
 #   npm run package:macos                 # build rồi đóng gói
-#   SKIP_BUILD=1 npm run package:macos    # dùng dist/Deep Clean.app đã build
+#   SKIP_BUILD=1 npm run package:macos    # dùng dist.noindex/Deep Clean.app đã build
 #   SIGN_IDENTITY="Apple Development: …" npm run package:macos
 #     ký bằng chứng chỉ của bạn thay vì ad-hoc (giữ quyền macOS đã cấp qua các lần cập nhật).
 #     Muốn máy khác mở không bị cảnh báo thì cần "Developer ID Application" + notarize.
 set -euo pipefail
 PROJECT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-APP_DIR="$PROJECT_DIR/dist/Deep Clean.app"
+APP_DIR="$PROJECT_DIR/dist.noindex/Deep Clean.app"
 
 [ "${SKIP_BUILD:-0}" = 1 ] || bash "$PROJECT_DIR/scripts/build-macos.sh"
 [ -d "$APP_DIR" ] || { echo "Không thấy $APP_DIR — chạy npm run build:macos trước." >&2; exit 1; }
 
 VERSION=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$APP_DIR/Contents/Info.plist")
-DMG="$PROJECT_DIR/dist/DeepClean-$VERSION.dmg"
+DMG="$PROJECT_DIR/dist.noindex/DeepClean-$VERSION.dmg"
 
 if [ -n "${SIGN_IDENTITY:-}" ]; then
     codesign --force --deep --timestamp=none --sign "$SIGN_IDENTITY" "$APP_DIR"

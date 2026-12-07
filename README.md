@@ -55,7 +55,7 @@ npm run start:macos
 ```
 
 `npm run build` / `npm run setup` cũng build bản native; `npm start` mở ứng dụng.
-Bản `.app` nằm tại `dist/Deep Clean.app`, chạy độc lập sau khi build.
+Bản `.app` nằm tại `dist.noindex/Deep Clean.app`, chạy độc lập sau khi build.
 Xem [hướng dẫn native](native/README.md) để biết kiến trúc, kiểm thử và vị trí dữ liệu.
 
 ### Bộ cài
@@ -64,7 +64,7 @@ Xem [hướng dẫn native](native/README.md) để biết kiến trúc, kiểm 
 npm run package:macos
 ```
 
-Tạo `dist/DeepClean-<phiên bản>.dmg` (universal: Apple Silicon + Intel). Mở DMG và kéo Deep Clean vào
+Tạo `dist.noindex/DeepClean-<phiên bản>.dmg` (universal: Apple Silicon + Intel). Mở DMG và kéo Deep Clean vào
 Applications. App ký ad-hoc, chưa được Apple công chứng, nên trên máy khác (hoặc khi tải qua mạng) macOS sẽ
 chặn lần mở đầu: vào System Settings › Privacy & Security › "Open Anyway". Phát hành rộng cần chứng chỉ
 "Developer ID Application" + notarize. `SIGN_IDENTITY="<tên chứng chỉ>"` ký bằng chứng chỉ của bạn thay

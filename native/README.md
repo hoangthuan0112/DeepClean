@@ -16,7 +16,7 @@ Hoặc không dùng npm:
 
 ```bash
 bash scripts/build-macos.sh
-open "dist/Deep Clean.app"
+open "dist.noindex/Deep Clean.app"
 ```
 
 Cần Xcode được chọn bằng `xcode-select` và Swift 5.9+. Không có dependency bên ngoài:
@@ -169,7 +169,7 @@ Dữ liệu lưu tại `~/Library/Application Support/Deep Clean/`:
 
 ```bash
 swift test --package-path native
-"dist/Deep Clean.app/Contents/MacOS/DeepClean" --self-check
+"dist.noindex/Deep Clean.app/Contents/MacOS/DeepClean" --self-check
 ```
 
 52 test cho DeepCleanCore: quy tắc quét, kế hoạch dọn, gỡ ứng dụng, lịch sử (giới hạn, xóa), đơn vị dung lượng,

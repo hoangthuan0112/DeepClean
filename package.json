@@ -9,7 +9,7 @@
     "setup": "npm run build:macos",
     "build:macos": "bash scripts/build-macos.sh",
     "test:macos": "swift test --package-path native/DeepCleanCore",
-    "start:macos": "open \"dist/Deep Clean.app\"",
+    "start:macos": "open \"dist.noindex/Deep Clean.app\"",
     "package:macos": "bash scripts/package-macos.sh",
     "generate:macos": "cd native && xcodegen generate"
   }

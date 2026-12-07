@@ -6,8 +6,8 @@ native/.swiftpm/*
 !native/.swiftpm/configuration/
 native/.swiftpm/configuration/*
 !native/.swiftpm/configuration/registries.json
-dist/
-native/.build-xcode/
+dist.noindex/
+native/.build-xcode.noindex/
 native/DeepClean.xcodeproj/xcuserdata/
 /.build/
 
