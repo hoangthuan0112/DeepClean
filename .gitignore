@@ -11,8 +11,11 @@ native/.build-xcode/
 native/DeepClean.xcodeproj/xcuserdata/
 /.build/
 
+# Bản Photonix nằm ở repo riêng tư, checkout vào đây:
+#   git clone https://github.com/hoangthuan0112/DeepClean-Photonix.git native/PhotonixEdition
+native/PhotonixEdition/
+
 # Project Xcode do XcodeGen sinh (xem native/project.base.yml)
 native/DeepClean.xcodeproj/
-native/PhotonixEdition/DeepCleanPhotonix.xcodeproj/
 native/DeepCleanCore/.build/
 native/Config/Signing.local.xcconfig

@@ -9,7 +9,11 @@ Deep Clean có hai bản dùng chung một lõi:
 | Bản | Nơi chứa | Giao diện |
 |---|---|---|
 | **native** | repo này, mã nguồn mở | SwiftUI + AppKit chuẩn, không phụ thuộc framework trả phí |
-| **Photonix** | repo riêng tư, checkout vào `native/PhotonixEdition/` | dựng bằng PhotonixUI (framework mua bản quyền) |
+| **Photonix** | [repo riêng tư](https://github.com/hoangthuan0112/DeepClean-Photonix), checkout vào `native/PhotonixEdition/` | dựng bằng PhotonixUI (framework mua bản quyền) |
+
+Repo này tự nó build và chạy được: `scripts/build-macos.sh` ra bản native khi không có
+`native/PhotonixEdition/`, và ra bản Photonix khi thư mục đó được checkout vào. CI cũng build
+bản native, nên không cần giấy phép hay secret nào.
 
 Lõi quét và luật dọn dẹp nằm ở [`native/DeepCleanCore`](native/DeepCleanCore) — một Swift package
 độc lập, ai cũng clone về chạy `swift test` được, không cần giấy phép nào. Phần chung của ứng dụng
