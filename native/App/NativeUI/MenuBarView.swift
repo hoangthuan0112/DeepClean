@@ -71,6 +71,7 @@ struct MenuBarView: View {
                 if let last = model.history.last {
                     Button {
                         model.show(last)
+                        model.requestedSidebar = .smartScan
                         openMain()
                     } label: {
                         HStack {
@@ -89,6 +90,7 @@ struct MenuBarView: View {
                 }
                 Button {
                     model.scan()
+                    model.requestedSidebar = .smartScan
                     openMain()
                 } label: {
                     Label("Quét máy Mac", systemImage: "sparkle.magnifyingglass")

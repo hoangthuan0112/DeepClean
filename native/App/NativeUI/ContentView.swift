@@ -48,7 +48,9 @@ struct ContentView: View {
         .task { await runNavigationTestIfRequested() }
         .onChange(of: model.requestedSidebar, initial: true) { _, item in
             guard let item else { return }
+            // Về gốc của tab được yêu cầu: tránh giữ lại trang kết quả của lần trước.
             sidebar = item
+            path = []
             model.requestedSidebar = nil
         }
         .focusedSceneValue(\.sidebarSelection, $sidebar)
