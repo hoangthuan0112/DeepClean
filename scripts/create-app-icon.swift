@@ -19,10 +19,18 @@ let outputURL = URL(fileURLWithPath: args[args.startIndex])
 try FileManager.default.createDirectory(at: outputURL, withIntermediateDirectories: true)
 
 let scriptDir = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent()
-let artCandidates = [
-    scriptDir.appendingPathComponent("../../../photonix/native/ios/PhotonixUI/Sources/PhotonixUI/Resources/PhotonixIllustrations.xcassets/Accent/IllustrationAccentSearch.imageset/SearchDark@3x.png"),
-    scriptDir.appendingPathComponent("assets/photonix-illustration-search-accent-dark@3x.png")
-].map { $0.standardizedFileURL }
+let illustrations = "../../photonix/native/ios/PhotonixUI/Sources/PhotonixUI/Resources/PhotonixIllustrations.xcassets/Accent/IllustrationAccentSearch.imageset/"
+// Nền tối dùng bản minh hoạ cho giao diện tối; nền giấy blueprint của bản thử
+// nghiệm là mặt sáng, nên lấy bản cho giao diện sáng (nét viền đậm, tan dần ra
+// trắng) — đặt bản tối lên đó sẽ đục.
+let artCandidates = (isDevIcon
+    ? [scriptDir.appendingPathComponent(illustrations + "Search@3x.png"),
+       scriptDir.appendingPathComponent("assets/photonix-illustration-search-accent-light@3x.png"),
+       scriptDir.appendingPathComponent(illustrations + "SearchDark@3x.png"),
+       scriptDir.appendingPathComponent("assets/photonix-illustration-search-accent-dark@3x.png")]
+    : [scriptDir.appendingPathComponent(illustrations + "SearchDark@3x.png"),
+       scriptDir.appendingPathComponent("assets/photonix-illustration-search-accent-dark@3x.png")]
+).map { $0.standardizedFileURL }
 
 guard let artURL = artCandidates.first(where: { FileManager.default.fileExists(atPath: $0.path) }),
       let artwork = NSImage(contentsOf: artURL) else {
@@ -84,34 +92,57 @@ for side in [16, 32, 128, 256, 512] {
         drop.shadowOffset = NSSize(width: 0, height: -p * 0.012)
         drop.shadowBlurRadius = p * 0.028
         drop.set()
-        // Nền tile là token backgroundNeutralPrimaryInverse của Photonix
-        // (#111111) — đúng mặt nền mà bản minh hoạ tối được vẽ để đặt lên.
-        backgroundPrimaryInverse.setFill()
-        shape.fill()
+        if isDevIcon {
+            // Bản thử nghiệm: nền giấy blueprint, sáng dần từ dưới phải lên trên
+            // trái, thay cho nền tối — giống cách Mac PowerToys đánh dấu bản Dev.
+            let paper = NSGradient(colors: [hex(0x4FA0F6), hex(0x1668CE)])
+            paper?.draw(in: shape, angle: -65)
+        } else {
+            // Nền tile là token backgroundNeutralPrimaryInverse của Photonix
+            // (#111111) — đúng mặt nền mà bản minh hoạ tối được vẽ để đặt lên.
+            backgroundPrimaryInverse.setFill()
+            shape.fill()
+        }
         NSGraphicsContext.restoreGraphicsState()
 
-        // 1b. Icon bản thử nghiệm: lưới blueprint mờ trên nền tile, như cách
-        //     Apple đánh dấu các bản build nội bộ của họ.
+        // 1b. Nét vẽ kỹ thuật trên giấy blueprint: lưới ô vuông, vòng tròn đồng
+        //     tâm và hai đường chéo, đều là nét trắng rất mờ nằm DƯỚI hình minh hoạ.
         if isDevIcon && !small {
             NSGraphicsContext.saveGraphicsState()
             shape.addClip()
+            let line = max(0.75, p * 0.0022)
+
             let grid = NSBezierPath()
             let step = tile.width / 8
-            var offset = tile.minX
-            while offset <= tile.maxX + 0.5 {
+            var offset = tile.minX + step
+            while offset < tile.maxX - 0.5 {
                 grid.move(to: NSPoint(x: offset, y: tile.minY))
                 grid.line(to: NSPoint(x: offset, y: tile.maxY))
                 offset += step
             }
-            offset = tile.minY
-            while offset <= tile.maxY + 0.5 {
+            offset = tile.minY + step
+            while offset < tile.maxY - 0.5 {
                 grid.move(to: NSPoint(x: tile.minX, y: offset))
                 grid.line(to: NSPoint(x: tile.maxX, y: offset))
                 offset += step
             }
-            grid.lineWidth = max(1, p * 0.004)
-            hex(0x4C8DFF, 0.55).setStroke()
+            grid.lineWidth = line
+            NSColor.white.withAlphaComponent(0.26).setStroke()
             grid.stroke()
+
+            let guides = NSBezierPath()
+            let center = NSPoint(x: tile.midX, y: tile.midY)
+            for ratio in [0.22, 0.34, 0.46] {
+                let r = tile.width * ratio
+                guides.appendOval(in: NSRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2))
+            }
+            guides.move(to: NSPoint(x: tile.minX, y: tile.minY))
+            guides.line(to: NSPoint(x: tile.maxX, y: tile.maxY))
+            guides.move(to: NSPoint(x: tile.minX, y: tile.maxY))
+            guides.line(to: NSPoint(x: tile.maxX, y: tile.minY))
+            guides.lineWidth = line
+            NSColor.white.withAlphaComponent(0.2).setStroke()
+            guides.stroke()
             NSGraphicsContext.restoreGraphicsState()
         }
 
