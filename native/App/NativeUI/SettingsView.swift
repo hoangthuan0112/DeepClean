@@ -93,6 +93,12 @@ struct SettingsView: View {
                             copy("Deep Clean \(Self.appVersion) · macOS \(Self.systemVersion)")
                         }
                     }
+                    LabeledContent("Tác giả") {
+                        Link("Hoang Thuan", destination: Self.authorURL)
+                    }
+                    LabeledContent("Mã nguồn") {
+                        Link("GitHub", destination: Self.sourceURL)
+                    }
                 } header: {
                     Text("Về Deep Clean")
                 } footer: {
@@ -117,6 +123,10 @@ struct SettingsView: View {
             }
         }
     }
+
+    static let authorURL = URL(string: "https://www.hoangthuan.space/")!
+    /// Repo công khai: lõi và bản giao diện native (bản Photonix ở repo riêng).
+    static let sourceURL = URL(string: "https://github.com/hoangthuan0112/DeepClean")!
 
     /// Phiên bản app: "1.1.10 (10)" — số ngắn kèm build để phân biệt các bản build cùng số.
     static var appVersion: String {
