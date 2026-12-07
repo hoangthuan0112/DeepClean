@@ -10,17 +10,8 @@ import PhotonixUI
 
 // MARK: - Navigation
 
-enum SidebarItem: String, Hashable, CaseIterable, Identifiable {
-    case smartScan, applications, history, settings
-    var id: String { rawValue }
-    var title: String {
-        switch self {
-        case .smartScan: return "Smart Scan"
-        case .applications: return "Ứng dụng"
-        case .history: return "Lịch sử quét"
-        case .settings: return "Cài đặt"
-        }
-    }
+/// Icon Photonix cho từng mục sidebar (SidebarItem nằm ở App/Navigation.swift).
+extension SidebarItem {
     var icon: PhxIcon {
         switch self {
         case .smartScan: return .sparklesOutline
@@ -31,10 +22,6 @@ enum SidebarItem: String, Hashable, CaseIterable, Identifiable {
     }
 }
 
-/// Trang con của Smart Scan: danh sách kết quả theo phạm vi (nil = mọi phạm vi).
-enum ScanRoute: Hashable {
-    case results(Scope?)
-}
 
 enum ResultFilter: String, CaseIterable, Identifiable {
     case all, safe, review, skipped
@@ -74,14 +61,6 @@ extension CleanAction.Kind {
         case .guide: return "Theo hướng dẫn"
         case .unavailable: return "Chưa hỗ trợ"
         }
-    }
-}
-
-struct SidebarSelectionKey: FocusedValueKey { typealias Value = Binding<SidebarItem?> }
-extension FocusedValues {
-    var sidebarSelection: Binding<SidebarItem?>? {
-        get { self[SidebarSelectionKey.self] }
-        set { self[SidebarSelectionKey.self] = newValue }
     }
 }
 

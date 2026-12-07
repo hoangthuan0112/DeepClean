@@ -1,0 +1,152 @@
+import SwiftUI
+import ServiceManagement
+import DeepCleanCore
+
+// Trang Cài đặt: Form kiểu macOS, mỗi nhóm một Section.
+
+struct SettingsView: View {
+    @EnvironmentObject private var model: AppModel
+    @AppStorage("appearanceMode") private var appearance: AppAppearance = .system
+    @AppStorage(AppModel.reopenLastKey) private var reopenLast = false
+    @AppStorage(binarySizesKey) private var binarySizes = false
+    @AppStorage(AppModel.bounceKey) private var bounce = true
+    @AppStorage(AppModel.deepScanKey) private var deepScan = false
+    @AppStorage(AppModel.historyLimitKey) private var historyLimit = HistoryStore.defaultLimit
+    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
+    @State private var loginItemError: String?
+    @State private var confirmClear = false
+
+    var body: some View {
+        Page("Cài đặt") {
+            Form {
+                Section("Chung") {
+                    Toggle(isOn: Binding(get: { launchAtLogin },
+                                         set: { launchAtLogin = $0; setLaunchAtLogin($0) })) {
+                        Text("Mở cùng macOS")
+                        Text("Tự động chạy Deep Clean trên thanh menu khi đăng nhập.")
+                    }
+                    Picker(selection: $appearance) {
+                        ForEach(AppAppearance.allCases) { Text($0.title).tag($0) }
+                    } label: {
+                        Text("Giao diện")
+                        Text(appearance.description)
+                    }
+                    Picker("Khi mở Deep Clean", selection: $reopenLast) {
+                        Text("Màn hình bắt đầu").tag(false)
+                        Text("Kết quả quét gần nhất").tag(true)
+                    }
+                    Picker(selection: $binarySizes) {
+                        Text("Thập phân — như Finder").tag(false)
+                        Text("Nhị phân — 1 GB = 1024 MB").tag(true)
+                    } label: {
+                        Text("Đơn vị dung lượng")
+                        Text("Finder và Cài đặt hệ thống dùng thập phân (1 GB = 1000 MB).")
+                    }
+                }
+
+                Section {
+                    LabeledContent("Thanh menu", value: "Luôn hiển thị")
+                    Toggle(isOn: $bounce) {
+                        Text("Nảy biểu tượng trên Dock khi quét xong")
+                        Text("Chỉ khi bạn đang dùng ứng dụng khác.")
+                    }
+                } header: {
+                    Text("Thanh menu & thông báo")
+                } footer: {
+                    Text("Đóng cửa sổ chính sẽ ẩn ứng dụng khỏi Dock và tiếp tục giữ biểu tượng trên thanh menu.")
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+
+                Section("Quét") {
+                    Toggle(isOn: $deepScan) {
+                        Text("Quét chuyên sâu")
+                        Text("Thêm vị trí ngoài home: bản cập nhật dở dang trong $TMPDIR và bộ cài macOS.")
+                    }
+                }
+
+                Section {
+                    Picker("Giữ lại", selection: $historyLimit) {
+                        ForEach([10, 30, 100], id: \.self) { Text("\($0) lượt quét gần nhất").tag($0) }
+                    }
+                    LabeledContent("Đã lưu") {
+                        HStack {
+                            Text("\(model.history.count) lượt").foregroundStyle(.secondary)
+                            Button("Xóa lịch sử…") { confirmClear = true }
+                                .disabled(model.history.isEmpty || model.busy)
+                        }
+                    }
+                    LabeledContent("Dữ liệu ứng dụng") {
+                        Button("Hiện trong Finder") { model.reveal(model.storage.directory.path) }
+                    }
+                } header: {
+                    Text("Lịch sử & dữ liệu")
+                } footer: {
+                    Text("Lịch sử quét, script dọn dẹp và nhật ký gỡ cài đặt chỉ lưu trên máy này, trong Application Support › Deep Clean.")
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+
+                Section {
+                    LabeledContent("Phiên bản", value: Self.appVersion)
+                    LabeledContent("macOS", value: Self.systemVersion)
+                    LabeledContent("Thông tin phiên bản") {
+                        Button("Sao chép") {
+                            copy("Deep Clean \(Self.appVersion) · macOS \(Self.systemVersion)")
+                        }
+                    }
+                } header: {
+                    Text("Về Deep Clean")
+                } footer: {
+                    Text("Kèm theo dòng phiên bản này khi báo lỗi để biết đang chạy bản build nào.")
+                        .font(.callout).foregroundStyle(.secondary)
+                }
+            }
+            .formStyle(.grouped)
+            .onAppear { launchAtLogin = (SMAppService.mainApp.status == .enabled) }
+            .alert("Không thể cập nhật mục đăng nhập", isPresented: Binding(get: { loginItemError != nil },
+                                                                           set: { if !$0 { loginItemError = nil } })) {
+                Button("Mở Cài đặt hệ thống") { SMAppService.openSystemSettingsLoginItems() }
+                Button("Đóng", role: .cancel) {}
+            } message: {
+                Text(loginItemError ?? "")
+            }
+            .confirmationDialog("Xóa toàn bộ lịch sử quét?", isPresented: $confirmClear) {
+                Button("Xóa lịch sử", role: .destructive) { model.clearHistory() }
+                Button("Hủy", role: .cancel) {}
+            } message: {
+                Text("\(model.history.count) lượt quét sẽ bị xóa khỏi máy này và không thể khôi phục. Dữ liệu trên ổ đĩa không bị ảnh hưởng.")
+            }
+        }
+    }
+
+    /// Phiên bản app: "1.1.10 (10)" — số ngắn kèm build để phân biệt các bản build cùng số.
+    static var appVersion: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "—"
+        let build = info?["CFBundleVersion"] as? String
+        if let build, build != short, !build.isEmpty { return "\(short) (\(build))" }
+        return short
+    }
+
+    static var systemVersion: String {
+        let v = ProcessInfo.processInfo.operatingSystemVersion
+        return v.patchVersion > 0 ? "\(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"
+                                  : "\(v.majorVersion).\(v.minorVersion)"
+    }
+
+    private func setLaunchAtLogin(_ enabled: Bool) {
+        let current = (SMAppService.mainApp.status == .enabled)
+        guard enabled != current else { return }
+        do {
+            if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+            loginItemError = nil
+        } catch {
+            launchAtLogin = (SMAppService.mainApp.status == .enabled)
+            loginItemError = error.localizedDescription
+        }
+    }
+}
+
+func copy(_ text: String) {
+    NSPasteboard.general.clearContents()
+    NSPasteboard.general.setString(text, forType: .string)
+}
