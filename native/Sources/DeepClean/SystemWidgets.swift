@@ -58,8 +58,18 @@ struct DiskWidget: View {
         health?.status == .failing ? "Ổ báo lỗi SMART · còn \(bytes(disk.available))" : "Còn trống \(bytes(disk.available))"
     }
 
+    /// Badge nói về bản thân ổ đĩa (loại ổ, sức khỏe SMART) — mức đầy đã có ở con số lớn và micro-viz.
+    /// macOS không cho đọc nhiệt độ ổ bằng API công khai, nên dùng trạng thái SMART thay cho nhiệt độ.
     private func badge(_ disk: DiskSpace) -> (String, StatusBadge.Tone)? {
-        disk.usedFraction >= 0.9 ? ("Sắp đầy", .danger) : disk.usedFraction >= 0.8 ? ("Gần đầy", .warning) : nil
+        let kind = health?.solidState == false ? "HDD" : "SSD"
+        switch health?.status {
+        case .failing: return ("\(kind) sắp hỏng", .danger)
+        case .verified: return ("\(kind) tốt", .success)
+        case .unsupported, .unknown:
+            return disk.usedFraction >= 0.9 ? ("Sắp đầy", .danger)
+                : disk.usedFraction >= 0.8 ? ("Gần đầy", .warning) : (kind, .neutral)
+        case nil: return nil
+        }
     }
 
     private func tint(_ fraction: Double) -> Color {
