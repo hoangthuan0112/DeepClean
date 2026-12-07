@@ -2,10 +2,28 @@
 
 Ứng dụng macOS tìm cache, thư mục build và gói cài qua terminal còn sót lại từ quá trình code, rồi tạo script dọn dẹp để bạn xem lại trước khi chạy.
 
+## Hai bản
+
+Deep Clean có hai bản dùng chung một lõi:
+
+| Bản | Nơi chứa | Giao diện |
+|---|---|---|
+| **native** | repo này, mã nguồn mở | SwiftUI + AppKit chuẩn, không phụ thuộc framework trả phí |
+| **Photonix** | repo riêng tư, checkout vào `native/PhotonixEdition/` | dựng bằng PhotonixUI (framework mua bản quyền) |
+
+Lõi quét và luật dọn dẹp nằm ở [`native/DeepCleanCore`](native/DeepCleanCore) — một Swift package
+độc lập, ai cũng clone về chạy `swift test` được, không cần giấy phép nào. Phần chung của ứng dụng
+(target, ký, Info.plist, cách đánh số phiên bản) ở `native/project.base.yml`; mỗi bản chỉ thêm giao
+diện của mình. Project Xcode sinh bằng [XcodeGen](https://github.com/yonaskolb/XcodeGen)
+(`brew install xcodegen`) nên không có `.xcodeproj` nào trong git.
+
+Phiên bản không sửa tay: `scripts/set-version.sh` lấy `MAJOR.MINOR` từ tag `vMAJOR.MINOR` mới nhất,
+`PATCH` và build number từ số commit. Mở phiên bản mới bằng `git tag v1.2 && git push origin v1.2`.
+
 ## Ứng dụng macOS native
 
 Bản SwiftUI + AppKit thuần (không thư viện UI ngoài) có trong [`native/`](native/README.md).
-Yêu cầu macOS 14+ và Xcode.
+Yêu cầu macOS 14+, Xcode và XcodeGen.
 
 ```bash
 npm run build:macos

@@ -1,0 +1,13 @@
+# Deep Clean, bản native: build mã nguồn mở, giao diện dựng bằng SwiftUI chuẩn,
+# không phụ thuộc framework trả phí nào.
+#
+#   xcodegen generate && open DeepClean.xcodeproj
+#
+# Phần chung nằm ở project.base.yml.
+include:
+  - project.base.yml
+
+targets:
+  DeepClean:
+    sources:
+      - path: App/NativeUI

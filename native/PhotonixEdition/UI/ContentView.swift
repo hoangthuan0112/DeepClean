@@ -90,6 +90,12 @@ func onMain(_ work: @escaping @MainActor @Sendable () -> Void) -> @Sendable () -
     { Task { @MainActor in work() } }
 }
 
+/// Bản nhận giá trị, cho `PhxListItem(trailing: .toggle)`: hàng của Photonix gọi
+/// closure ngay trên main thread khi người dùng chạm, nên assumeIsolated là an toàn.
+func onMain<T: Sendable>(_ work: @escaping @MainActor (T) -> Void) -> @Sendable (T) -> Void {
+    { value in MainActor.assumeIsolated { work(value) } }
+}
+
 // MARK: - Root
 
 struct ContentView: View {
@@ -213,8 +219,10 @@ private struct DrawerView: View {
                 item(.smartScan, badge: marked)
                 item(.applications, badge: chosenApps)
             }
-            PhxNavGroup("Hoạt động", isCollapsible: false, hideChevron: true) { item(.history) }
-            PhxNavGroup("Deep Clean", isCollapsible: false, hideChevron: true) { item(.settings) }
+            PhxNavGroup("Hoạt động", isCollapsible: false, hideChevron: true) {
+                item(.history)
+                item(.settings)
+            }
         }
     }
 
@@ -347,6 +355,27 @@ struct InfoRow: View {
             }
             .padding(.horizontal, 16).padding(.vertical, 10)
             if divider { PhxDivider().padding(.leading, 16) }
+        }
+    }
+}
+
+/// Một nhóm cài đặt: tiêu đề nhóm trên danh sách viền, chú thích dưới cùng.
+/// Dựng bằng PhxSectionHeader + PhxList để các dòng canh theo đúng spec Photonix
+/// (icon 24pt, dòng 48/70pt) thay vì tự xếp HStack.
+struct SettingsGroup<Rows: View>: View {
+    let title: String?
+    var footer: String? = nil
+    @ViewBuilder var rows: Rows
+
+    init(_ title: String? = nil, footer: String? = nil, @ViewBuilder rows: () -> Rows) {
+        self.title = title; self.footer = footer; self.rows = rows()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: SpaceTokens._2xs) {
+            if let title { PhxSectionHeader(title, padded: false) }
+            PhxList(variant: .outlined) { rows }
+            if let footer { PhxText(footer, variant: .bodySm, color: .secondary).padding(.horizontal, 4) }
         }
     }
 }
@@ -1026,6 +1055,7 @@ func copy(_ text: String) {
 /// ⌘, và nút bánh răng trên thanh menu đều mở trang này.
 struct SettingsView: View {
     @EnvironmentObject private var model: AppModel
+    @Environment(\.colorTokens) private var colors
     @AppStorage("appearanceMode") private var appearance: AppAppearance = .system
     @AppStorage(AppModel.reopenLastKey) private var reopenLast = false
     @AppStorage(binarySizesKey) private var binarySizes = false
@@ -1039,61 +1069,79 @@ struct SettingsView: View {
     var body: some View {
         Page("Cài đặt", content: {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    SectionCard("Chung") {
-                        RowItem("Mở cùng macOS", detail: "Tự động chạy Deep Clean trên thanh menu khi đăng nhập.", trailing: {
-                            PhxSwitch(checked: launchAtLogin, size: .small) { launchAtLogin = $0; setLaunchAtLogin($0) }
-                        })
-                        RowItem("Giao diện", detail: appearance.description, trailing: {
-                            dropdown(AppAppearance.allCases.map { PhxDropdownOption(id: $0.rawValue, label: $0.title) },
-                                     appearance.rawValue) { appearance = AppAppearance(rawValue: $0) ?? .system }
-                        })
-                        RowItem("Khi mở Deep Clean", trailing: {
-                            dropdown([PhxDropdownOption(id: "start", label: "Màn hình bắt đầu"),
-                                      PhxDropdownOption(id: "last", label: "Kết quả quét gần nhất")],
-                                     reopenLast ? "last" : "start") { reopenLast = $0 == "last" }
-                        })
-                        RowItem("Đơn vị dung lượng", detail: "Finder và Cài đặt hệ thống dùng thập phân (1 GB = 1000 MB).",
-                                divider: false, trailing: {
-                            dropdown([PhxDropdownOption(id: "decimal", label: "Thập phân — như Finder"),
-                                      PhxDropdownOption(id: "binary", label: "Nhị phân — 1 GB = 1024 MB")],
-                                     binarySizes ? "binary" : "decimal") { binarySizes = $0 == "binary" }
-                        })
+                VStack(alignment: .leading, spacing: SpaceTokens.md) {
+                    SettingsGroup("Chung") {
+                        PhxListItem("Mở cùng macOS", description: "Tự động chạy Deep Clean trên thanh menu khi đăng nhập.",
+                                    leading: .icon(.powerOutline),
+                                    trailing: .toggle(isOn: launchAtLogin, onChange: onMain { (on: Bool) in
+                                        launchAtLogin = on
+                                        setLaunchAtLogin(on)
+                                    }), divider: true)
+                        PhxListItem("Giao diện", description: appearance.description, leading: .icon(.paletteOutline),
+                                    trailingContent: AnyView(dropdown(AppAppearance.allCases.map { PhxDropdownOption(id: $0.rawValue, label: $0.title) },
+                                                                      appearance.rawValue) { appearance = AppAppearance(rawValue: $0) ?? .system }),
+                                    divider: true)
+                        PhxListItem("Khi mở Deep Clean", leading: .icon(.appWindowOutline),
+                                    trailingContent: AnyView(dropdown([PhxDropdownOption(id: "start", label: "Màn hình bắt đầu"),
+                                                                       PhxDropdownOption(id: "last", label: "Kết quả quét gần nhất")],
+                                                                      reopenLast ? "last" : "start") { reopenLast = $0 == "last" }),
+                                    divider: true)
+                        PhxListItem("Đơn vị dung lượng", description: "Finder và Cài đặt hệ thống dùng thập phân (1 GB = 1000 MB).",
+                                    leading: .icon(.rulerOutline),
+                                    trailingContent: AnyView(dropdown([PhxDropdownOption(id: "decimal", label: "Thập phân — như Finder"),
+                                                                       PhxDropdownOption(id: "binary", label: "Nhị phân — 1 GB = 1024 MB")],
+                                                                      binarySizes ? "binary" : "decimal") { binarySizes = $0 == "binary" }))
                     }
-                    SectionCard("Thanh menu & thông báo",
-                                footer: "Đóng cửa sổ chính sẽ ẩn ứng dụng khỏi Dock và tiếp tục giữ biểu tượng trên thanh menu.") {
-                        InfoRow(label: "Thanh menu", value: "Luôn hiển thị")
-                        RowItem("Nảy biểu tượng trên Dock khi quét xong", detail: "Chỉ khi bạn đang dùng ứng dụng khác.",
-                                divider: false, trailing: {
-                            PhxSwitch(checked: bounce, size: .small) { bounce = $0 }
-                        })
+
+                    SettingsGroup("Thanh menu & thông báo",
+                                  footer: "Đóng cửa sổ chính sẽ ẩn ứng dụng khỏi Dock và tiếp tục giữ biểu tượng trên thanh menu.") {
+                        PhxListItem("Thanh menu", leading: .icon(.menuOutline), trailing: .text("Luôn hiển thị"), divider: true)
+                        PhxListItem("Nảy biểu tượng trên Dock khi quét xong", description: "Chỉ khi bạn đang dùng ứng dụng khác.",
+                                    leading: .icon(.bellOutline),
+                                    trailing: .toggle(isOn: bounce, onChange: onMain { (on: Bool) in bounce = on }))
                     }
-                    SectionCard("Quét") {
-                        RowItem("Quét chuyên sâu", detail: "Thêm vị trí ngoài home: bản cập nhật dở dang trong $TMPDIR và bộ cài macOS.",
-                                divider: false, trailing: {
-                            PhxSwitch(checked: deepScan, size: .small) { deepScan = $0 }
-                        })
+
+                    SettingsGroup("Quét") {
+                        PhxListItem("Quét chuyên sâu",
+                                    description: "Thêm vị trí ngoài home: bản cập nhật dở dang trong $TMPDIR và bộ cài macOS.",
+                                    leading: .icon(.folderSearchOutline),
+                                    trailing: .toggle(isOn: deepScan, onChange: onMain { (on: Bool) in deepScan = on }),
+                                    multiline: true)
                     }
-                    SectionCard("Lịch sử & dữ liệu",
-                                footer: "Lịch sử quét, script dọn dẹp và nhật ký gỡ cài đặt chỉ lưu trên máy này, trong Application Support › Deep Clean.") {
-                        RowItem("Giữ lại", trailing: {
-                            dropdown([10, 30, 100].map { PhxDropdownOption(id: "\($0)", label: "\($0) lượt quét gần nhất") },
-                                     "\(historyLimit)") { historyLimit = Int($0) ?? HistoryStore.defaultLimit }
-                        })
-                        RowItem("Đã lưu", detail: "\(model.history.count) lượt", trailing: {
-                            PhxButton("Xóa lịch sử…", variant: .secondary, size: .small, leadingIcon: .trashOutline) { confirmClear = true }
-                                .disabled(model.history.isEmpty || model.busy)
-                        })
-                        RowItem("Dữ liệu ứng dụng", divider: false, trailing: {
-                            PhxButton("Hiện trong Finder", variant: .tertiary, size: .small, leadingIcon: .folderOpenOutline) {
-                                model.reveal(model.storage.directory.path)
-                            }
-                        })
+
+                    SettingsGroup("Lịch sử & dữ liệu",
+                                  footer: "Lịch sử quét, script dọn dẹp và nhật ký gỡ cài đặt chỉ lưu trên máy này, trong Application Support › Deep Clean.") {
+                        PhxListItem("Giữ lại", leading: .icon(.historyOutline),
+                                    trailingContent: AnyView(dropdown([10, 30, 100].map { PhxDropdownOption(id: "\($0)", label: "\($0) lượt quét gần nhất") },
+                                                                      "\(historyLimit)") { historyLimit = Int($0) ?? HistoryStore.defaultLimit }),
+                                    divider: true)
+                        PhxListItem("Đã lưu", description: "\(model.history.count) lượt", leading: .icon(.databaseOutline),
+                                    trailingContent: AnyView(
+                                        PhxButton("Xóa lịch sử…", variant: .secondary, size: .small, leadingIcon: .trashOutline) { confirmClear = true }
+                                            .disabled(model.history.isEmpty || model.busy)),
+                                    divider: true)
+                        PhxListItem("Dữ liệu ứng dụng", leading: .icon(.folderOutline),
+                                    trailingContent: AnyView(
+                                        PhxButton("Hiện trong Finder", variant: .tertiary, size: .small, leadingIcon: .folderOpenOutline) {
+                                            model.reveal(model.storage.directory.path)
+                                        }))
+                    }
+
+                    SettingsGroup("Về Deep Clean",
+                                  footer: "Kèm theo dòng phiên bản này khi báo lỗi để biết đang chạy bản build nào.") {
+                        PhxListItem("Phiên bản", leading: .icon(.tagOutline), trailing: .text(Self.appVersion), divider: true)
+                        PhxListItem("macOS", leading: .icon(.appleOutline), trailing: .text(Self.systemVersion), divider: true)
+                        PhxListItem("Thông tin phiên bản", description: "Sao chép phiên bản app và macOS vào clipboard.",
+                                    leading: .icon(.copyOutline),
+                                    trailingContent: AnyView(
+                                        PhxButton("Sao chép", variant: .tertiary, size: .small, leadingIcon: .copyOutline) {
+                                            copy("Deep Clean \(Self.appVersion) · macOS \(Self.systemVersion)")
+                                        }))
                     }
                 }
-                .frame(maxWidth: 720)
-                .padding(.horizontal, 32).padding(.vertical, 16)
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: 640, alignment: .leading)
+                .padding(SpaceTokens.lg)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         })
         .onAppear { launchAtLogin = (SMAppService.mainApp.status == .enabled) }
@@ -1106,6 +1154,25 @@ struct SettingsView: View {
                                  description: "\(model.history.count) lượt quét sẽ bị xóa khỏi máy này và không thể khôi phục. Dữ liệu trên ổ đĩa không bị ảnh hưởng.",
                                  actions: [PhxDialogAction("Hủy", variant: .secondary, action: {}),
                                            PhxDialogAction("Xóa lịch sử", variant: .primary, action: onMain { [model] in model.clearHistory() })])
+    }
+
+    /// Icon dẫn đầu của một dòng cài đặt: cùng cỡ và màu với các danh sách khác trong app.
+    private func rowIcon(_ icon: PhxIcon) -> some View {
+        PhxIconView(icon, size: 20, color: colors.foregroundNeutralSecondary)
+    }
+
+    /// Phiên bản app: "1.1.0 (12)" — short version kèm build để phân biệt các bản build cùng số.
+    static var appVersion: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "—"
+        let build = info?["CFBundleVersion"] as? String
+        if let build, build != short, !build.isEmpty { return "\(short) (\(build))" }
+        return short
+    }
+
+    static var systemVersion: String {
+        let v = ProcessInfo.processInfo.operatingSystemVersion
+        return v.patchVersion > 0 ? "\(v.majorVersion).\(v.minorVersion).\(v.patchVersion)" : "\(v.majorVersion).\(v.minorVersion)"
     }
 
     private func dropdown(_ options: [PhxDropdownOption], _ value: String, onChange: @escaping (String) -> Void) -> some View {

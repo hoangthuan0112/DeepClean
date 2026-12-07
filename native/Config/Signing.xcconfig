@@ -1,0 +1,7 @@
+// Ký mã. Team ID là của từng máy nên không commit: chép
+// Config/Signing.local.xcconfig.example thành Config/Signing.local.xcconfig
+// rồi điền DEVELOPMENT_TEAM. Thiếu file đó thì build vẫn chạy với chữ ký ad-hoc
+// (đủ để dùng trên máy mình, không đủ để phát hành).
+#include? "Signing.local.xcconfig"
+
+CODE_SIGN_STYLE = Automatic

@@ -49,6 +49,8 @@ struct MenuBarView: View {
     @EnvironmentObject private var model: AppModel
     @StateObject private var monitor = SystemMonitor()
     @Environment(\.openWindow) private var openWindow
+    // Đóng panel của MenuBarExtra: kiểu .window không tự đóng khi bấm vào trong.
+    @Environment(\.dismiss) private var dismiss
 
     @Environment(\.colorTokens) private var colors
 
@@ -103,7 +105,7 @@ struct MenuBarView: View {
                               value: model.progress.fraction.map { String(Int(($0 * 100).rounded())) } ?? "\(model.progress.found)",
                               unit: model.progress.fraction == nil ? "mục" : "%", icon: .searchOutline)
                     .trailing {
-                        PhxButton("Dừng", variant: .secondary, size: .xsmall, leadingIcon: .stopFilled) { model.cancelScan() }
+                        PhxButton("Dừng", variant: .secondary, size: .xsmall, leadingIcon: .stopFilled) { dismiss(); model.cancelScan() }
                     }
                     .visual { PhxSpinner(size: .small) }
             }
@@ -130,6 +132,7 @@ struct MenuBarView: View {
                     openMain()
                 }
                 PhxListItem("Thoát Deep Clean", leading: .icon(.powerOutline), trailing: .text("⌘Q", variant: .bodySm)) {
+                    dismiss()
                     NSApp.terminate(nil)
                 }
             }
@@ -138,6 +141,7 @@ struct MenuBarView: View {
     }
 
     private func openMain() {
+        dismiss()
         if NSApp.activationPolicy() != .regular {
             NSApp.setActivationPolicy(.regular)
         }

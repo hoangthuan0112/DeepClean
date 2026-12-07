@@ -47,8 +47,11 @@ jobs:
           printf 'machine npm.photonix.dev login photonix password %s\n' "$PHOTONIX_INSTALL_TOKEN" >> ~/.netrc
           echo "XCODEBUILD_PACKAGE_FLAGS=-packageAuthorizationProvider netrc -skipPackageSignatureValidation" >> "$GITHUB_ENV"
 
+      - name: XcodeGen
+        run: brew install xcodegen
+
       - name: Unit tests (DeepCleanCore)
-        run: swift test --package-path native --parallel
+        run: swift test --package-path native/DeepCleanCore --parallel
 
       - name: Build app bundle
         timeout-minutes: 15

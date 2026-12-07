@@ -1,0 +1,4 @@
+// Chép thành Signing.local.xcconfig (bị .gitignore bỏ qua) và điền Team ID
+// của bạn: Xcode › Settings › Accounts › Manage Certificates, hoặc
+// https://developer.apple.com/account › Membership.
+DEVELOPMENT_TEAM = XXXXXXXXXX

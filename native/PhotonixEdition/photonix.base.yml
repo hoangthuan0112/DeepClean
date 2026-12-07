@@ -1,0 +1,53 @@
+# Phần chung của bản Photonix: giao diện (UI/), gói PhotonixUI và bộ chữ.
+# Tự nó không phải một project:
+#
+#   project.yml   bản phát hành ngoài App Store (DeepCleanPhotonix.xcodeproj)
+#
+# Repo này được checkout vào bên trong repo công khai, ở DeepClean/native/PhotonixEdition
+# (repo công khai bỏ qua thư mục đó). Lõi, target, ký và Info.plist đến từ repo
+# công khai (..); ở đây chỉ có giao diện, dựng hoàn toàn bằng component PhotonixUI.
+#
+# PhotonixUI là framework mua bản quyền, lấy từ registry Swift của Photonix dưới
+# tên gói `photonix.PhotonixUI`. XcodeGen không có cú pháp registry, nhưng Xcode
+# đọc "url" là một định danh registry thì hiểu đó là gói registry. Mỗi máy đăng
+# nhập một lần trước khi generate:
+#
+#   swift package-registry set --global https://npm.photonix.dev/swift
+#   swift package-registry login https://npm.photonix.dev/swift \
+#       --username photonix --password <install token>
+include:
+  - ../project.base.yml
+
+name: DeepCleanPhotonix
+
+settings:
+  base:
+    # Script phiên bản chạy git trong repo công khai.
+    DEEPCLEAN_ROOT: $(SRCROOT)/..
+    # Cộng thêm commit của repo này vào build number và PATCH, để một commit chỉ
+    # sửa giao diện cũng làm phiên bản tăng.
+    BUILD_NUMBER_EXTRA_ROOT: $(SRCROOT)
+
+packages:
+  PhotonixUI:
+    # Định danh registry, không phải URL git (xem ghi chú trên).
+    url: photonix.PhotonixUI
+    from: 4.7.0
+
+targets:
+  DeepClean:
+    # Đường dẫn trong spec tính theo thư mục này, nên trỏ lại file ký của repo công khai.
+    configFiles:
+      Debug: ../Config/Signing.xcconfig
+      Release: ../Config/Signing.xcconfig
+    sources:
+      - path: UI
+      # Bộ chữ Google Sans của Photonix, giấy phép SIL Open Font (Resources/Fonts/OFL.txt).
+      # Là folder reference để Info.plist trỏ ATSApplicationFontsPath = Fonts.
+      - path: Resources/Fonts
+        name: Fonts
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: PhotonixUI
+        product: PhotonixUI

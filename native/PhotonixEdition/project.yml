@@ -1,0 +1,8 @@
+# Deep Clean, bản Photonix: build dùng hằng ngày và phát hành ngoài App Store.
+#
+#   xcodegen generate && open DeepCleanPhotonix.xcodeproj
+#
+# Phần chung của bản này ở photonix.base.yml, phần chung của cả hai bản ở
+# ../project.base.yml (repo công khai).
+include:
+  - photonix.base.yml

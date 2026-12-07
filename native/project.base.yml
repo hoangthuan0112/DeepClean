@@ -1,0 +1,69 @@
+# Phần chung của cả hai bản Deep Clean: target ứng dụng, lõi DeepCleanCore,
+# Info.plist, ký và cách đánh số phiên bản. Tự nó không phải một project:
+#
+#   project.yml           bản native, mã nguồn mở (DeepClean.xcodeproj)
+#   PhotonixEdition/      bản Photonix, repo riêng tư, thêm giao diện của nó
+#
+# Sinh project bằng: xcodegen generate
+name: DeepClean
+options:
+  bundleIdPrefix: dev.deepclean
+  deploymentTarget:
+    macOS: "14.0"
+  developmentLanguage: vi
+  createIntermediateGroups: true
+
+settings:
+  base:
+    # Phiên bản do Scripts/set-version.sh đặt lúc build từ tag git: MAJOR.MINOR lấy
+    # từ tag vMAJOR.MINOR mới nhất, PATCH và build number từ số commit. Hai giá trị
+    # dưới đây chỉ là mốc nền khi chưa có tag, hoặc khi build không có git.
+    MARKETING_VERSION: "1.1"
+    CURRENT_PROJECT_VERSION: "1"
+    # set-version.sh chạy git và sửa Info.plist đã build.
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    # Gốc repo công khai. Project nằm ở thư mục khác (bản Photonix) ghi đè biến này
+    # để script phiên bản vẫn tìm đúng kho git.
+    DEEPCLEAN_ROOT: $(SRCROOT)
+
+packages:
+  DeepCleanCore:
+    path: DeepCleanCore
+
+targets:
+  DeepClean:
+    type: application
+    platform: macOS
+    sources:
+      # Giao diện do từng bản tự thêm vào: bản native lấy App/NativeUI,
+      # bản Photonix lấy PhotonixEdition/UI.
+      - path: App
+        excludes:
+          - NativeUI/**
+    dependencies:
+      - package: DeepCleanCore
+        product: DeepCleanCore
+    configFiles:
+      Debug: Config/Signing.xcconfig
+      Release: Config/Signing.xcconfig
+    settings:
+      base:
+        PRODUCT_NAME: Deep Clean
+        EXECUTABLE_NAME: DeepClean
+        PRODUCT_BUNDLE_IDENTIFIER: dev.deepclean.macos
+        # $(DEEPCLEAN_ROOT) để bản Photonix (project ở thư mục khác) vẫn trỏ đúng file này.
+        INFOPLIST_FILE: $(DEEPCLEAN_ROOT)/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        COMBINE_HIDPI_IMAGES: YES
+        ENABLE_APP_SANDBOX: NO
+        LD_RUNPATH_SEARCH_PATHS:
+          - $(inherited)
+          - "@executable_path/../Frameworks"
+    postBuildScripts:
+      - name: Đặt phiên bản từ git
+        script: "\"$DEEPCLEAN_ROOT/../scripts/set-version.sh\""
+        basedOnDependencyAnalysis: false
+        # Khai là input để script chạy SAU khi Xcode ghi Info.plist, nếu không
+        # bước ProcessInfoPlistFile sẽ đè lại số phiên bản vừa đặt.
+        inputFiles:
+          - $(TARGET_BUILD_DIR)/$(INFOPLIST_PATH)

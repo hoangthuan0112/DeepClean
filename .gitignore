@@ -10,3 +10,9 @@ dist/
 native/.build-xcode/
 native/DeepClean.xcodeproj/xcuserdata/
 /.build/
+
+# Project Xcode do XcodeGen sinh (xem native/project.base.yml)
+native/DeepClean.xcodeproj/
+native/PhotonixEdition/DeepCleanPhotonix.xcodeproj/
+native/DeepCleanCore/.build/
+native/Config/Signing.local.xcconfig
