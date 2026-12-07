@@ -10,8 +10,12 @@
 // native/Sources/DeepClean/PhotonixSearchArt.swift.
 import AppKit
 
-guard CommandLine.arguments.count == 2 else { fatalError("Usage: create-app-icon.swift <output.iconset>") }
-let outputURL = URL(fileURLWithPath: CommandLine.arguments[1])
+// --dev vẽ thêm lưới blueprint lên nền tile, để bản thử nghiệm cài song song
+// bản phát hành vẫn phân biệt được ngay trên Dock (xem scripts/dev.sh).
+let args = CommandLine.arguments.dropFirst().filter { $0 != "--dev" }
+let isDevIcon = CommandLine.arguments.contains("--dev")
+guard args.count == 1 else { fatalError("Usage: create-app-icon.swift <output.iconset> [--dev]") }
+let outputURL = URL(fileURLWithPath: args[args.startIndex])
 try FileManager.default.createDirectory(at: outputURL, withIntermediateDirectories: true)
 
 let scriptDir = URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent()
@@ -85,6 +89,31 @@ for side in [16, 32, 128, 256, 512] {
         backgroundPrimaryInverse.setFill()
         shape.fill()
         NSGraphicsContext.restoreGraphicsState()
+
+        // 1b. Icon bản thử nghiệm: lưới blueprint mờ trên nền tile, như cách
+        //     Apple đánh dấu các bản build nội bộ của họ.
+        if isDevIcon && !small {
+            NSGraphicsContext.saveGraphicsState()
+            shape.addClip()
+            let grid = NSBezierPath()
+            let step = tile.width / 8
+            var offset = tile.minX
+            while offset <= tile.maxX + 0.5 {
+                grid.move(to: NSPoint(x: offset, y: tile.minY))
+                grid.line(to: NSPoint(x: offset, y: tile.maxY))
+                offset += step
+            }
+            offset = tile.minY
+            while offset <= tile.maxY + 0.5 {
+                grid.move(to: NSPoint(x: tile.minX, y: offset))
+                grid.line(to: NSPoint(x: tile.maxX, y: offset))
+                offset += step
+            }
+            grid.lineWidth = max(1, p * 0.004)
+            hex(0x4C8DFF, 0.55).setStroke()
+            grid.stroke()
+            NSGraphicsContext.restoreGraphicsState()
+        }
 
         // 2. Viền trong mảnh ở mép trên: nét sáng rất nhạt để tile tối không bẹt
         //    và không chảy vào nền tối của Dock; mép dưới để nguyên.

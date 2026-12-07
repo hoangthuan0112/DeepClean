@@ -15,6 +15,7 @@ struct SettingsView: View {
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginItemError: String?
     @State private var confirmClear = false
+    @ObservedObject private var updater = AppUpdater.shared
 
     var body: some View {
         Page("Cài đặt") {
@@ -88,6 +89,25 @@ struct SettingsView: View {
                 Section {
                     LabeledContent("Phiên bản", value: Self.appVersion)
                     LabeledContent("macOS", value: Self.systemVersion)
+                    // Chỉ bản phát hành ngoài App Store mới liên kết Sparkle
+                    // (App/AppUpdater.swift); bản native dựng từ mã nguồn không
+                    // có nên cả nhóm này tự ẩn.
+                    if updater.isAvailable {
+                        if let ready = updater.readyVersion {
+                            Button("Khởi động lại để cập nhật") { updater.installAndRelaunch() }
+                            Text("Đã tải xong Deep Clean \(ready).")
+                                .font(.callout).foregroundStyle(.secondary)
+                        }
+                        Toggle("Tự động kiểm tra cập nhật", isOn: Binding(
+                            get: { updater.automaticallyChecks },
+                            set: { updater.setAutomaticallyChecks($0) }))
+                        if updater.offersBetas {
+                            Toggle("Nhận bản beta", isOn: Binding(
+                                get: { updater.receivesBetas },
+                                set: { updater.setReceivesBetas($0) }))
+                        }
+                        Button("Kiểm tra cập nhật") { updater.checkForUpdates() }
+                    }
                     LabeledContent("Thông tin phiên bản") {
                         Button("Sao chép") {
                             copy("Deep Clean \(Self.appVersion) · macOS \(Self.systemVersion)")

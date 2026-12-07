@@ -60,6 +60,13 @@ targets:
           - $(inherited)
           - "@executable_path/../Frameworks"
     postBuildScripts:
+      - name: Dựng icon ứng dụng
+        script: "\"$DEEPCLEAN_ROOT/../scripts/make-app-icon.sh\""
+        basedOnDependencyAnalysis: false
+        # Chạy ở post-build nên icon đã nằm trong bundle trước khi Xcode ký:
+        # bản archive đem công chứng cũng có icon, không phải chèn sau khi ký.
+        outputFiles:
+          - $(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/AppIcon.icns
       - name: Đặt phiên bản từ git
         script: "\"$DEEPCLEAN_ROOT/../scripts/set-version.sh\""
         basedOnDependencyAnalysis: false

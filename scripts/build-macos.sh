@@ -44,10 +44,9 @@ mkdir -p "$PROJECT_DIR/dist"
 # Replace only the generated app bundle owned by this build script.
 if [ -d "$APP_DIR" ]; then /bin/rm -rf -- "$APP_DIR"; fi
 /usr/bin/ditto "$BUILD_DIR/Build/Products/$CONFIGURATION/Deep Clean.app" "$APP_DIR"
-rm -rf "$BUILD_DIR/AppIcon.iconset"
-swift "$PROJECT_DIR/scripts/create-app-icon.swift" "$BUILD_DIR/AppIcon.iconset"
-iconutil -c icns "$BUILD_DIR/AppIcon.iconset" -o "$APP_DIR/Contents/Resources/AppIcon.icns"
-# Ad-hoc signing is for local use. Distribution needs Developer ID + notarization.
+# Icon do chính bản build dựng ra (scripts/make-app-icon.sh, chạy ở post-build).
+# Ad-hoc signing is for local use. Distribution needs Developer ID + notarization
+# (scripts/release.sh).
 codesign --force --deep --sign - "$APP_DIR"
 codesign --verify --deep --strict "$APP_DIR"
 printf '\nBuilt: %s (%s)\n' "$APP_DIR" "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$APP_DIR/Contents/Info.plist")"

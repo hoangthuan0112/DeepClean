@@ -24,6 +24,26 @@ diện của mình. Project Xcode sinh bằng [XcodeGen](https://github.com/yona
 Phiên bản không sửa tay: `scripts/set-version.sh` lấy `MAJOR.MINOR` từ tag `vMAJOR.MINOR` mới nhất,
 `PATCH` và build number từ số commit. Mở phiên bản mới bằng `git tag v1.2 && git push origin v1.2`.
 
+## Phát hành
+
+Bản phát hành chính thức là bản Photonix, ký Developer ID, Apple công chứng, đóng thành DMG và
+tự cập nhật qua [Sparkle](https://sparkle-project.org) — nguồn cập nhật là `appcast.xml` đính
+kèm release mới nhất của repo này.
+
+| Lệnh | Việc |
+|---|---|
+| `scripts/dev.sh` | build "Deep Clean Dev" và cài **song song** bản phát hành, để thử trước |
+| `scripts/release.sh` | build, ký, công chứng, đóng DMG và viết appcast — chưa phát hành |
+| `scripts/release.sh --beta` | phát hành dạng prerelease: chỉ máy bật "Nhận bản beta" mới nhận |
+| `scripts/release.sh --promote <phiên bản>` | đưa bản beta đó lên chính thức, không build lại |
+| `scripts/release.sh --publish` | phát hành thẳng, không qua beta |
+
+Bản Dev có định danh, tên và icon riêng, và không liên kết Sparkle, nên nó không tự cập nhật
+thành bản phát hành, và thiết lập của hai bản tách hẳn nhau. Bản native mã nguồn mở cũng không
+liên kết Sparkle: mọi dòng cập nhật trong Cài đặt tự ẩn đi
+([`native/App/AppUpdater.swift`](native/App/AppUpdater.swift)). Cài đặt lần đầu (Team ID,
+chứng chỉ, khoá công chứng, khoá EdDSA của Sparkle) nằm trong README của repo riêng tư.
+
 ## Ứng dụng macOS native
 
 Bản SwiftUI + AppKit thuần (không thư viện UI ngoài) có trong [`native/`](native/README.md).

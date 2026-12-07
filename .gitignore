@@ -15,6 +15,9 @@ native/DeepClean.xcodeproj/xcuserdata/
 #   git clone https://github.com/hoangthuan0112/DeepClean-Photonix.git native/PhotonixEdition
 native/PhotonixEdition/
 
+# Kết quả của scripts/release.sh: archive, DMG, appcast
+build/
+
 # Project Xcode do XcodeGen sinh (xem native/project.base.yml)
 native/DeepClean.xcodeproj/
 native/DeepCleanCore/.build/

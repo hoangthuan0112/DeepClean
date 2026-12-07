@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-    <key>CFBundleName</key><string>Deep Clean</string>
-    <key>CFBundleDisplayName</key><string>Deep Clean</string>
-    <key>CFBundleIdentifier</key><string>dev.deepclean.macos</string>
-    <key>CFBundleExecutable</key><string>DeepClean</string>
+    <!-- Tên, định danh và tên tệp chạy lấy từ build setting, để bản Dev
+         (PhotonixEdition/project.dev.yml) chỉ cần đổi setting là cài được
+         song song bản phát hành mà vẫn dùng chung tệp này. -->
+    <key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
+    <key>CFBundleDisplayName</key><string>$(PRODUCT_NAME)</string>
+    <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>1.1.0</string>
-    <key>CFBundleVersion</key><string>3</string>
+    <key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
+    <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
     <key>ATSApplicationFontsPath</key><string>Fonts</string>
     <key>NSHighResolutionCapable</key><true/>
@@ -16,4 +19,17 @@
     <key>NSDocumentsFolderUsageDescription</key><string>Deep Clean tìm cache và thư mục build trong các dự án bạn chọn.</string>
     <key>NSDesktopFolderUsageDescription</key><string>Deep Clean tìm cache và thư mục build trong các dự án trên Desktop.</string>
     <key>NSDownloadsFolderUsageDescription</key><string>Deep Clean tìm thư mục build và dependencies trong các dự án đã tải.</string>
+
+    <!-- Tự cập nhật qua Sparkle (App/AppUpdater.swift). Chỉ bản phát hành
+         Photonix đặt $(SPARKLE_PUBLIC_KEY) và liên kết Sparkle; ở bản native và
+         bản Dev các khoá này nằm im, updater tự tắt. -->
+    <key>SUFeedURL</key><string>https://github.com/hoangthuan0112/DeepClean/releases/latest/download/appcast.xml</string>
+    <!-- Kênh beta, cho máy nào bật "Nhận bản beta" trong Cài đặt: appcast của
+         prerelease "beta", nơi scripts/release.sh luôn để bản mới nhất. -->
+    <key>DCBetaFeedURL</key><string>https://github.com/hoangthuan0112/DeepClean/releases/download/beta/appcast.xml</string>
+    <key>SUPublicEDKey</key><string>$(SPARKLE_PUBLIC_KEY)</string>
+    <!-- Kiểm tra hằng ngày, không hỏi trước; người dùng tắt được trong Cài đặt. -->
+    <key>SUEnableAutomaticChecks</key><true/>
+    <!-- Tải ở chế độ nền; xong thì Cài đặt mời khởi động lại (AppUpdater.readyVersion). -->
+    <key>SUAutomaticallyUpdate</key><true/>
 </dict></plist>

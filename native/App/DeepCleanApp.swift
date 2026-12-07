@@ -182,7 +182,7 @@ struct DeepCleanApp: App {
     /// Offscreen renders of our own view hierarchy; never captures the user's screen.
     @MainActor private static func renderPreviews() throws {
         let compact = ProcessInfo.processInfo.arguments.contains("--compact")
-        let width: CGFloat = compact ? 980 : 1220, height: CGFloat = compact ? 680 : 760
+        let width: CGFloat = compact ? 980 : 1220, height: CGFloat = compact ? 680 : 2400
         let directory = URL(fileURLWithPath: "/private/tmp/deep-clean-ui-preview" + (compact ? "/compact" : ""), isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         NSApplication.shared.setActivationPolicy(.prohibited)
