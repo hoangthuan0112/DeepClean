@@ -82,7 +82,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Lịch sử & dữ liệu")
                 } footer: {
-                    Text("Lịch sử quét, script dọn dẹp và nhật ký gỡ cài đặt chỉ lưu trên máy này, trong Application Support › Deep Clean.")
+                    Text("Lịch sử quét, script dọn dẹp và nhật ký gỡ cài đặt chỉ lưu trên máy này, trong Application Support › \(AppModel.storageDirectory.lastPathComponent).")
                         .font(.callout).foregroundStyle(.secondary)
                 }
 

@@ -20,7 +20,15 @@ final class AppModel: ObservableObject {
     /// Trang sidebar cần mở từ menu lệnh hoặc thanh menu; ContentView đọc rồi đặt lại nil.
     @Published var requestedSidebar: SidebarItem?
     private var scanTask: Task<ScanResult, Error>?
-    let storage = HistoryStore()
+    let storage = HistoryStore(directory: AppModel.storageDirectory)
+    /// Thư mục dữ liệu lấy theo tên app, nên bản thử nghiệm "Deep Clean Dev" có
+    /// lịch sử quét, script và nhật ký gỡ cài đặt riêng, không ghi đè bản phát
+    /// hành. UserDefaults đã tách sẵn vì hai bản khác định danh.
+    static var storageDirectory: URL {
+        let name = (Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String) ?? "Deep Clean"
+        return FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent(name.isEmpty ? "Deep Clean" : name, isDirectory: true)
+    }
     /// Quét chuyên sâu: thêm quy tắc ngoài home ($TMPDIR, /Applications). Mặc định tắt.
     static let deepScanKey = "deepScan"
     static let historyLimitKey = "historyLimit"
