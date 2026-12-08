@@ -11,6 +11,7 @@ struct SettingsView: View {
     @AppStorage(binarySizesKey) private var binarySizes = false
     @AppStorage(AppModel.bounceKey) private var bounce = true
     @AppStorage(AppModel.deepScanKey) private var deepScan = false
+    @AppStorage(AppModel.scanPromptFoldersKey) private var scanPromptFolders = false
     @AppStorage(AppModel.historyLimitKey) private var historyLimit = HistoryStore.defaultLimit
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginItemError: String?
@@ -62,6 +63,10 @@ struct SettingsView: View {
                     Toggle(isOn: $deepScan) {
                         Text("Quét chuyên sâu")
                         Text("Thêm vị trí ngoài home: bản cập nhật dở dang trong $TMPDIR và bộ cài macOS.")
+                    }
+                    Toggle(isOn: $scanPromptFolders) {
+                        Text("Quét cả Desktop, Documents và Downloads")
+                        Text("Nơi thường để dự án. macOS sẽ hỏi quyền truy cập ở lần quét đầu tiên.")
                     }
                 }
 

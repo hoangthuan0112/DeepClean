@@ -31,6 +31,8 @@ final class AppModel: ObservableObject {
     }
     /// Quét chuyên sâu: thêm quy tắc ngoài home ($TMPDIR, /Applications). Mặc định tắt.
     static let deepScanKey = "deepScan"
+    /// Quét cả Desktop, Documents và Downloads. Mặc định tắt vì macOS sẽ hỏi quyền truy cập.
+    static let scanPromptFoldersKey = "scanPromptFolders"
     static let historyLimitKey = "historyLimit"
     static let bounceKey = "bounceWhenDone"
     static let reopenLastKey = "reopenLastResult"
@@ -68,7 +70,8 @@ final class AppModel: ObservableObject {
         guard !busy else { return }
         scanning = true; error = nil; progress = .init("Đang chuẩn bị…")
         let deep = includeGlobal && UserDefaults.standard.bool(forKey: AppModel.deepScanKey)
-        let configuration = ScanConfiguration(roots: roots, includeGlobal: includeGlobal, deepScan: deep)
+        let promptFolders = roots == nil && UserDefaults.standard.bool(forKey: AppModel.scanPromptFoldersKey)
+        let configuration = ScanConfiguration(roots: roots, includeGlobal: includeGlobal, deepScan: deep, includePromptFolders: promptFolders)
         let onProgress: @Sendable (ScanProgress) -> Void = { [weak self] progress in
             Task { @MainActor in self?.progress = progress }
         }

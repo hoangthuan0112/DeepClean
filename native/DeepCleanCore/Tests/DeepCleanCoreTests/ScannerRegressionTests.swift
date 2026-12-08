@@ -99,3 +99,77 @@ final class ScannerRegressionTests: XCTestCase {
         XCTAssertTrue(result.skipped.contains { $0.reason.contains("Còn 5 thư mục khác") })
     }
 }
+
+/// Các bản build của Xcode nằm trong thư mục dự án: DerivedData biến thể, thư mục .noindex,
+/// build/ cạnh .xcodeproj và .xcarchive.
+final class XcodeBuildScanTests: XCTestCase {
+    var root: URL!
+    let fm = FileManager.default
+    override func setUpWithError() throws {
+        root = URL(fileURLWithPath: "/private/tmp").appendingPathComponent("deep-clean-xcode-" + UUID().uuidString)
+        try fm.createDirectory(at: root, withIntermediateDirectories: true)
+        root = URL(fileURLWithPath: physicalPath(root.path))
+    }
+    override func tearDownWithError() throws { try fm.removeItem(at: root) }
+
+    /// Tạo thư mục `suffix` với một tệp 2 MB bên trong (ở `inner` nếu có).
+    @discardableResult
+    func directory(_ suffix: String, inner: String? = nil) throws -> URL {
+        let dir = root.appendingPathComponent(suffix)
+        let target = inner.map { dir.appendingPathComponent($0) } ?? dir
+        try fm.createDirectory(at: target, withIntermediateDirectories: true)
+        try Data(count: 2 * Int(mebibyte)).write(to: target.appendingPathComponent("blob"))
+        return dir
+    }
+    func file(_ suffix: String) throws {
+        let url = root.appendingPathComponent(suffix)
+        try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data().write(to: url)
+    }
+    func scan() throws -> [String: String] {
+        let result = try Scanner(configuration: .init(home: root, includeGlobal: false, minimumBytes: 0)).scan()
+        return Dictionary(uniqueKeysWithValues: result.items.map { ($0.path, $0.ruleID) })
+    }
+
+    func testDerivedDataVariantsAreFound() throws {
+        let plain = try directory("app/DerivedData")
+        let noindex = try directory("app/build/DerivedData.noindex")
+        let dev = try directory("app/build/DerivedData-Dev.noindex")
+        let found = try scan()
+        for dir in [plain, noindex, dev] { XCTAssertEqual(found[dir.path], "xcode-project-build", dir.lastPathComponent) }
+    }
+
+    /// Thư mục .noindex chỉ được nhận khi bên trong đúng là bản build của xcodebuild.
+    func testNoindexDirectoryIsOnlyMatchedWhenItLooksLikeABuild() throws {
+        let build = try directory("app/.build-xcode.noindex", inner: "SourcePackages")
+        let notes = try directory("app/notes.noindex")
+        let found = try scan()
+        XCTAssertEqual(found[build.path], "xcode-derived-noindex")
+        XCTAssertNil(found[notes.path])
+    }
+
+    func testBuildDirectoryNextToXcodeProjectIsFound() throws {
+        try file("app/MyApp.xcodeproj/project.pbxproj")
+        let build = try directory("app/build")
+        let other = try directory("plain/build")
+        let found = try scan()
+        XCTAssertEqual(found[build.path], "xcode-build-dir")
+        XCTAssertNil(found[other.path])
+    }
+
+    func testArchivesAreReportedAndNotDescendedInto() throws {
+        let archive = try directory("app/build/release/1.0/MyApp.xcarchive", inner: "Products/Applications")
+        let found = try scan()
+        XCTAssertEqual(found[archive.path], "xcode-archive")
+        XCTAssertFalse(found.keys.contains { $0.hasPrefix(archive.path + "/") }, "\(found)")
+    }
+
+    /// Bật tùy chọn thì quét cả Desktop/Documents/Downloads.
+    func testPromptFoldersAreScannedWhenEnabled() throws {
+        try file("Documents/app/MyApp.xcodeproj/project.pbxproj")
+        let build = try directory("Documents/app/build")
+        let result = try Scanner(configuration: .init(home: root, includeGlobal: false, minimumBytes: 0, includePromptFolders: true)).scan()
+        XCTAssertEqual(result.items.map(\.path), [build.path])
+        XCTAssertFalse(result.skipped.contains { $0.path == root.path + "/Documents" })
+    }
+}
