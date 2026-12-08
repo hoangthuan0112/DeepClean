@@ -38,6 +38,19 @@ final class ExternalVolumesTests: XCTestCase {
         XCTAssertFalse(ExternalVolumes.isExternal(C(path: "/Volumes/Recovery", isInternal: false, isBrowsable: false)))
     }
 
+    func testFixedMediaUSBDriveCanStillBeEjected() {
+        // Ổ cứng USB thật: macOS báo media "Fixed", ejectable/removable đều false.
+        let usbHDD = C(path: "/Volumes/Backup4T", isInternal: false, isRemovable: false, isEjectable: false,
+                       deviceProtocol: "USB")
+        XCTAssertTrue(ExternalVolumes.isExternal(usbHDD))
+        XCTAssertTrue(ExternalVolumes.canEject(usbHDD))
+    }
+
+    func testInternalCardSlotEjectsOnlyWhenRemovable() {
+        XCTAssertTrue(ExternalVolumes.canEject(C(path: "/Volumes/CARD", isInternal: true, isRemovable: true)))
+        XCTAssertFalse(ExternalVolumes.canEject(C(path: "/Volumes/Second SSD", isInternal: true)))
+    }
+
     func testReadNeverIncludesStartupDisk() {
         XCTAssertFalse(ExternalVolumes.read().contains { $0.url.path == "/" })
     }

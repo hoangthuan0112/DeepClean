@@ -56,6 +56,13 @@ public enum ExternalVolumes {
         return c.isInternal == false || c.isRemovable || c.isEjectable
     }
 
+    /// Có đẩy ra được không. Ổ cứng USB / Thunderbolt thường báo media "Fixed" nên cả
+    /// ejectable lẫn removable đều false, nhưng Finder vẫn đẩy được vì tháo cả ổ vật lý:
+    /// mọi ổ gắn ngoài đều tính là đẩy được. Ổ gắn trong (khe thẻ SD) theo hai cờ đó.
+    public static func canEject(_ c: Candidate) -> Bool {
+        c.isEjectable || c.isRemovable || c.isInternal == false
+    }
+
     private static let keys: [URLResourceKey] = [
         .volumeLocalizedNameKey, .volumeTotalCapacityKey, .volumeAvailableCapacityKey,
         .volumeAvailableCapacityForImportantUsageKey, .volumeLocalizedFormatDescriptionKey,
@@ -86,7 +93,7 @@ public enum ExternalVolumes {
                                   total: Int64(total), available: available,
                                   format: v.volumeLocalizedFormatDescription,
                                   connection: candidate.deviceProtocol,
-                                  ejectable: v.volumeIsEjectable ?? false || v.volumeIsRemovable ?? false,
+                                  ejectable: canEject(candidate),
                                   readOnly: v.volumeIsReadOnly ?? false)
         }
         .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
