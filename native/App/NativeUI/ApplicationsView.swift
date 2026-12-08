@@ -180,6 +180,8 @@ struct UninstallReviewView: View {
                 ProgressView("Đang chuyển vào Thùng rác…")
             }
             if catalog.finished && !catalog.report.isEmpty {
+                Label("Các mục đã nằm trong Thùng rác. Cho tới khi bạn dọn Thùng rác, dung lượng chưa được giải phóng và các app dọn dẹp khác vẫn có thể thấy ứng dụng như còn cài.", systemImage: "trash")
+                    .font(.callout).foregroundStyle(.secondary)
                 GroupBox("Kết quả") {
                     ScrollView {
                         Text(catalog.report.joined(separator: "\n"))

@@ -124,7 +124,7 @@ public struct UninstallPlan: Identifiable, Sendable {
             if artifact.kind != .application, !artifact.owners.isDisjoint(with: otherIDs) {
                 throw ApplicationError.sharedData(artifact.path)
             }
-            guard FileManager.default.fileExists(atPath: artifact.path) else { continue }
+            guard Self.itemExists(artifact.path) else { continue }
             try Self.validatePath(artifact.path, kind: artifact.kind, home: home)
             let identity = try Self.identity(artifact.path)
             guard identity.0 == artifact.fileNumber, identity.1 == artifact.deviceNumber else { throw ApplicationError.changedPath(artifact.path) }
@@ -146,8 +146,23 @@ public struct UninstallPlan: Identifiable, Sendable {
         guard let inode = attrs[.systemFileNumber] as? NSNumber, let device = attrs[.systemNumber] as? NSNumber else { throw ApplicationError.changedPath(path) }
         return (inode.uint64Value, device.uint64Value)
     }
+    /// Exists without following a final symlink, so a dangling link still counts.
+    static func itemExists(_ path: String) -> Bool {
+        (try? FileManager.default.attributesOfItem(atPath: path)) != nil
+    }
+    static func isSymlink(_ path: String) -> Bool {
+        (try? FileManager.default.attributesOfItem(atPath: path)[.type] as? FileAttributeType) == .typeSymbolicLink
+    }
     static func validatePath(_ path: String, kind: UninstallArtifact.Kind, home: String) throws {
-        guard path.hasPrefix("/"), !path.contains("\n"), !path.contains("\r"), physicalPath(path) == path else { throw ApplicationError.changedPath(path) }
+        guard path.hasPrefix("/"), !path.contains("\n"), !path.contains("\r") else { throw ApplicationError.changedPath(path) }
+        // Internet Plug-Ins often holds links into the app's own data; only the link itself is
+        // moved to Trash, so the final component may be a link there and nowhere else.
+        let parent = (path as NSString).deletingLastPathComponent
+        if kind != .application, parent == home + "/Library/Internet Plug-Ins", isSymlink(path) {
+            guard physicalPath(parent) == parent else { throw ApplicationError.changedPath(path) }
+        } else {
+            guard physicalPath(path) == path else { throw ApplicationError.changedPath(path) }
+        }
         if kind == .application {
             let allowed = ["/Applications", home + "/Applications"]
             guard path.hasSuffix(".app"), allowed.contains(where: { path.hasPrefix($0 + "/") }) else { throw ApplicationError.changedPath(path) }
@@ -164,7 +179,7 @@ public struct UninstallPlan: Identifiable, Sendable {
         var skipped: [SkippedPath] = []
         func add(_ path: String, title: String, kind: UninstallArtifact.Kind, owner: String, note: String) throws {
             try Task.checkCancellation()
-            guard fm.fileExists(atPath: path) else { return }
+            guard itemExists(path) else { return }
             do {
                 if kind != .sharedData { try validatePath(path, kind: kind, home: home) }
                 let identity = try identity(path)
@@ -180,6 +195,78 @@ public struct UninstallPlan: Identifiable, Sendable {
             "com.microsoft.VSCode": "Code", "com.todesktop.230313mzl4w4u92": "Cursor", "com.hnc.Discord": "discord",
             "com.tinyspeck.slackmacgap": "Slack", "com.spotify.client": "Spotify", "com.postmanlabs.mac": "Postman"
         ]
+        let keptNames = Set(allApplications.filter { !selectedPaths.contains($0.path) }
+            .flatMap { [$0.name, URL(fileURLWithPath: $0.path).deletingPathExtension().lastPathComponent] })
+        /// An identifier owned by a kept app: equal to its bundle ID or nested under it.
+        func ownedByKept(_ id: String) -> Bool { kept.contains { id == $0 || id.hasPrefix($0 + ".") } }
+        /// Data the app leaves outside its exact bundle ID: helpers and extensions it ships
+        /// (their own bundle IDs), identifiers nested under its bundle ID, crash reports and
+        /// plug-in links into its data.
+        func addLeftovers(of app: InstalledApplication, bid: String, data: [(String, String)], names: Set<String>) throws {
+            let library = home + "/Library/"
+            let embedded = embeddedBundles(in: app.path)
+            // Only helpers in the app's own vendor namespace: shared frameworks such as
+            // Sparkle ship the same XPC bundle ID inside many apps.
+            let vendor = bid.split(separator: ".").prefix(2).joined(separator: ".") + "."
+            let helperIDs = Set(embedded.compactMap(\.id)).filter { $0 != bid && $0.hasPrefix(vendor) && validBundleID($0) && !ownedByKept($0) }
+            for id in helperIDs.sorted() {
+                let note = "Khớp chính xác bundle ID \(id) của thành phần đi kèm \(app.name)."
+                for (relative, title) in data {
+                    try add(library + relative.replacingOccurrences(of: bid, with: id), title: title + " (thành phần đi kèm)", kind: .exactData, owner: bid, note: note)
+                }
+            }
+            // Identifiers nested under an owned bundle ID (extensions, helpers, widgets).
+            let owned = [bid] + helperIDs.sorted()
+            let suffixes = [".plist.lockfile", ".plist", ".savedState", ".binarycookies"]
+            for folder in ["Preferences", "Containers", "Application Scripts", "Caches", "Application Support", "Logs",
+                           "HTTPStorages", "WebKit", "Saved Application State"] {
+                for entry in (try? fm.contentsOfDirectory(atPath: library + folder)) ?? [] {
+                    var id = entry
+                    if let suffix = suffixes.first(where: { entry.hasSuffix($0) }) { id = String(entry.dropLast(suffix.count)) }
+                    guard let parent = owned.first(where: { id.hasPrefix($0 + ".") }), validBundleID(id), !ownedByKept(id) else { continue }
+                    let path = library + folder + "/" + entry
+                    if artifacts[path] == nil {
+                        try add(path, title: folder, kind: .exactData, owner: bid, note: "Nằm trong bundle ID \(parent) của \(app.name).")
+                    }
+                }
+            }
+            // Crash reports, named after the executable of the app or of a helper it ships.
+            let executables = Set(([ApplicationInventory.read(app.path)?["CFBundleExecutable"] as? String] + embedded.map(\.executable)).compactMap { $0 })
+                .filter { !$0.isEmpty && !$0.contains("/") && !$0.hasPrefix(".") && !keptNames.contains($0) }
+            let crashNote = "Báo cáo sự cố của \(app.name). Không chứa dữ liệu cá nhân của bạn."
+            let crashReporter = library + "Application Support/CrashReporter"
+            for file in (try? fm.contentsOfDirectory(atPath: crashReporter)) ?? [] where file.hasSuffix(".plist") {
+                guard let exe = executables.first(where: { file.hasPrefix($0 + "_") }) else { continue }
+                if UUID(uuidString: String(file.dropFirst(exe.count + 1).dropLast(6))) != nil {
+                    try add(crashReporter + "/" + file, title: "Báo cáo sự cố", kind: .exactData, owner: bid, note: crashNote)
+                }
+            }
+            let diagnostics = library + "Logs/DiagnosticReports"
+            for file in (try? fm.contentsOfDirectory(atPath: diagnostics)) ?? []
+            where [".ips", ".crash", ".hang", ".spin", ".diag"].contains(where: { file.hasSuffix($0) }) {
+                // "<Executable>-2026-01-02-030405.ips" or "<Executable>_2026-01-02-030405_host.crash"
+                guard executables.contains(where: { exe in
+                    (file.hasPrefix(exe + "-") || file.hasPrefix(exe + "_")) && file.dropFirst(exe.count + 1).first?.isNumber == true
+                }) else { continue }
+                try add(diagnostics + "/" + file, title: "Báo cáo sự cố", kind: .exactData, owner: bid, note: crashNote)
+            }
+            // Browser plug-ins: a bundle under the app's ID, or a link into the app or its data.
+            let plugIns = library + "Internet Plug-Ins"
+            let supportRoots = names.map { library + "Application Support/" + $0 + "/" }
+            for entry in (try? fm.contentsOfDirectory(atPath: plugIns)) ?? [] {
+                let path = plugIns + "/" + entry
+                if isSymlink(path) {
+                    guard let target = try? fm.destinationOfSymbolicLink(atPath: path), target.hasPrefix("/") else { continue }
+                    let intoApp = target.hasPrefix(app.path + "/"), intoSupport = supportRoots.contains { target.hasPrefix($0) }
+                    guard intoApp || intoSupport else { continue }
+                    // A dangling link is junk; a live link into name-matched data needs review.
+                    let kind: UninstallArtifact.Kind = intoApp || !itemExists(target) ? .exactData : .reviewData
+                    try add(path, title: "Plug-in trình duyệt", kind: kind, owner: bid, note: "Liên kết tới \(target).")
+                } else if let id = ApplicationInventory.read(path)?["CFBundleIdentifier"] as? String, id == bid || owned.contains(where: { id.hasPrefix($0 + ".") }), !ownedByKept(id) {
+                    try add(path, title: "Plug-in trình duyệt", kind: .exactData, owner: bid, note: "Plug-in có bundle ID \(id) của \(app.name).")
+                }
+            }
+        }
         for app in applications {
             try add(app.path, title: app.name, kind: .application, owner: app.bundleID ?? app.path, note: "Bundle ứng dụng")
             guard let bid = app.bundleID, validBundleID(bid) else { continue }
@@ -189,7 +276,8 @@ public struct UninstallPlan: Identifiable, Sendable {
                 ("Preferences/\(bid).plist", "Cài đặt"), ("Preferences/\(bid).plist.lockfile", "Khóa cài đặt"),
                 ("Logs/\(bid)", "Logs"), ("Saved Application State/\(bid).savedState", "Trạng thái cửa sổ"),
                 ("HTTPStorages/\(bid)", "HTTP storage"), ("HTTPStorages/\(bid).binarycookies", "Cookies"),
-                ("WebKit/\(bid)", "WebKit"), ("Containers/\(bid)", "Dữ liệu sandbox")
+                ("WebKit/\(bid)", "WebKit"), ("Containers/\(bid)", "Dữ liệu sandbox"),
+                ("Application Scripts/\(bid)", "Script ứng dụng")
             ]
             if kept.contains(bid) {
                 skipped.append(.init(path: app.path, reason: "Giữ dữ liệu liên quan vì còn bản cài khác dùng bundle ID \(bid)."))
@@ -208,6 +296,7 @@ public struct UninstallPlan: Identifiable, Sendable {
                 let path = home + "/Library/Application Support/" + support
                 if artifacts[path] == nil { try add(path, title: "Hồ sơ và dữ liệu ứng dụng", kind: .reviewData, owner: bid, note: "Hồ sơ của \(app.name), có thể chứa dữ liệu cá nhân. Chỉ chọn khi bạn muốn xóa cả hồ sơ.") }
             }
+            try addLeftovers(of: app, bid: bid, data: data, names: names)
             // ByHost preferences have an exact bundle-ID prefix followed by the host UUID.
             let byHost = home + "/Library/Preferences/ByHost"
             for file in (try? fm.contentsOfDirectory(atPath: byHost)) ?? [] where file.hasPrefix(bid + ".") && file.hasSuffix(".plist") {
@@ -221,6 +310,22 @@ public struct UninstallPlan: Identifiable, Sendable {
             if $1.kind == .application && $0.kind != .application { return false }
             return $0.path < $1.path
         }, skipped: skipped, home: home, keptBundleIDs: kept)
+    }
+    /// Bundles an app ships inside itself (login items, helpers, extensions, XPC services).
+    static func embeddedBundles(in appPath: String) -> [(id: String?, executable: String?)] {
+        let contents = URL(fileURLWithPath: appPath + "/Contents")
+        guard let walker = FileManager.default.enumerator(at: contents, includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey],
+                                                          options: [.skipsHiddenFiles]) else { return [] }
+        var found: [(String?, String?)] = []
+        for case let url as URL in walker {
+            if walker.level > 6 { walker.skipDescendants(); continue }
+            guard ["app", "appex", "xpc"].contains(url.pathExtension.lowercased()),
+                  (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) != true else { continue }
+            let info = ApplicationInventory.read(url.path)
+            found.append((info?["CFBundleIdentifier"] as? String, info?["CFBundleExecutable"] as? String))
+            if found.count >= 64 { break }
+        }
+        return found
     }
     static func validBundleID(_ id: String) -> Bool {
         let parts = id.split(separator: ".", omittingEmptySubsequences: false)
