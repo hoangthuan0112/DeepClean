@@ -15,6 +15,8 @@
 #                        nên người dùng nhận đúng bản đã thử)
 #   --notes-file FILE    ghi chú phát hành (Markdown) thay cho phần GitHub tự sinh
 #   --allow-dirty        build khi còn thay đổi chưa commit (không đi kèm --publish)
+#   --notes-preview      in ra HTML ghi chú sẽ hiện trong cửa sổ cập nhật rồi thoát
+#                        (xem thử: scripts/release.sh --notes-preview > /tmp/n.html && open /tmp/n.html)
 #
 # Các bước:
 #   1. archive bản Release (phiên bản và build number lấy từ git, scripts/set-version.sh)
@@ -43,6 +45,7 @@ BETA=false
 PROMOTE=""
 ALLOW_DIRTY=false
 NOTES_FILE=""
+NOTES_PREVIEW=false
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -52,7 +55,8 @@ while [ $# -gt 0 ]; do
         --allow-dirty) ALLOW_DIRTY=true ;;
         --notes-file) shift; NOTES_FILE="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")" ;;
         -h|--help) sed -n '2,36p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-        *) echo "Không hiểu tuỳ chọn: $1" >&2; exit 2 ;;
+            --notes-preview) NOTES_PREVIEW=true ;;
+    *) echo "Không hiểu tuỳ chọn: $1" >&2; exit 2 ;;
     esac
     shift
 done
@@ -71,6 +75,52 @@ update_beta_feed() {
     fi
     gh release upload beta "$1" --repo "$REPO" --clobber
 }
+
+# MARK: Ghi chú phát hành cho cửa sổ cập nhật
+
+# Sparkle hiện ghi chú trong một khung WebKit ngay giữa hộp thoại cập nhật.
+# Nếu item chỉ có sparkle:releaseNotesLink thì khung đó tải nguyên trang release
+# trên GitHub — logo, thanh điều hướng, nút Code/Issues — nên hộp thoại trông
+# như một trình duyệt tí hon. Vì vậy ta dựng sẵn HTML và nhúng thẳng vào
+# <description>: Sparkle ưu tiên link, nên item không còn releaseNotesLink nữa.
+release_notes_markdown() {
+    if [ -n "$NOTES_FILE" ]; then
+        cat "$NOTES_FILE"
+        return
+    fi
+    # Tag của bản đang làm chưa có (gh tạo lúc phát hành), nên tag vX.Y.Z mới
+    # nhất chính là bản trước.
+    prev=$(git -C "$ROOT" tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1)
+    # Chỉ lấy commit của repo công khai: appcast ai cũng đọc được, còn bản
+    # Photonix nằm ở repo riêng tư. Cần kể chi tiết giao diện thì --notes-file.
+    printf '## Có gì mới\n\n'
+    if [ -n "$prev" ]; then
+        git -C "$ROOT" log --no-merges --format='- %s' "$prev..HEAD"
+    else
+        git -C "$ROOT" log --no-merges --format='- %s' -20
+    fi
+}
+
+# Ghi chú dạng HTML cho khung xem: scripts/release-notes-html.py dựng kiểu chữ
+# và màu đi theo giao diện sáng/tối của app.
+release_notes_html() {
+    md=$(mktemp -t deepclean-notes)
+    release_notes_markdown >"$md"
+    if command -v python3 >/dev/null; then
+        python3 "$ROOT/scripts/release-notes-html.py" "$md"
+    else
+        # Không có python3 thì ít nhất cũng không đổ Markdown thô vào khung xem.
+        printf '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><pre>'
+        sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' "$md"
+        printf '</pre></body></html>\n'
+    fi
+    rm -f "$md"
+}
+
+if $NOTES_PREVIEW; then
+    release_notes_html
+    exit 0
+fi
 
 # MARK: Đưa một bản beta lên chính thức
 
@@ -290,6 +340,7 @@ fi
 # MARK: 5. Chữ ký Sparkle và appcast
 
 step "Viết nguồn cập nhật"
+NOTES_HTML=$(release_notes_html)
 SIGNATURE=$("$SPARKLE_BIN/sign_update" "$WORK/$DMG_NAME")
 case "$SIGNATURE" in
     *sparkle:edSignature=*) ;;
@@ -306,7 +357,10 @@ cat >"$WORK/appcast.xml" <<EOF
       <sparkle:version>$BUILD</sparkle:version>
       <sparkle:shortVersionString>$VERSION</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>$MIN_OS</sparkle:minimumSystemVersion>
-      <sparkle:releaseNotesLink>https://github.com/$REPO/releases/tag/v$VERSION</sparkle:releaseNotesLink>
+      <description><![CDATA[
+$NOTES_HTML
+]]></description>
+      <sparkle:fullReleaseNotesLink>https://github.com/$REPO/releases</sparkle:fullReleaseNotesLink>
       <enclosure url="https://github.com/$REPO/releases/download/v$VERSION/$DMG_NAME" type="application/octet-stream" $SIGNATURE />
     </item>
   </channel>
