@@ -86,6 +86,8 @@ private struct ScanStartView: View {
 struct SystemSummaryBox: View {
     let snapshot: SystemSnapshot
     var health: DiskHealth?
+    /// Chỉ thanh menu truyền vào; màn quét không hiện CPU và quạt.
+    var sensors: SensorSnapshot?
 
     var body: some View {
         GroupBox("Tình trạng máy") {
@@ -102,6 +104,17 @@ struct SystemSummaryBox: View {
                 MeterRow(title: "Swap",
                          detail: snapshot.swapUsed > 0 ? bytes(snapshot.swapUsed) : "Không dùng",
                          value: snapshot.swapFraction, systemImage: "arrow.left.arrow.right")
+                if let sensors {
+                    let temp = sensors.cpuTemperature.map { " · \(Int($0.rounded()))°C" } ?? ""
+                    MeterRow(title: "CPU",
+                             detail: (sensors.cpuUsage.map { "\(Int(($0 * 100).rounded()))%" } ?? "–") + temp,
+                             value: sensors.cpuUsage ?? 0, systemImage: "cpu")
+                    ForEach(Array(sensors.fans.enumerated()), id: \.offset) { i, fan in
+                        MeterRow(title: sensors.fans.count > 1 ? "Quạt \(i + 1)" : "Quạt",
+                                 detail: "\(Int(fan.rpm.rounded())) vòng/phút",
+                                 value: fan.fraction, systemImage: "fan")
+                    }
+                }
             }
             .padding(.vertical, 4)
         }

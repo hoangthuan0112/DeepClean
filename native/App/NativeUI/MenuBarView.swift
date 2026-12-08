@@ -8,6 +8,9 @@ import DeepCleanCore
 final class SystemMonitor: ObservableObject {
     @Published private(set) var snapshot = SystemSnapshot.read()
     @Published private(set) var health: DiskHealth?
+    /// CPU, nhiệt độ và quạt; lần đọc đầu chưa có mức dùng CPU (cần hai lần đọc).
+    @Published private(set) var sensors = SensorSnapshot()
+    private let sensorReader = SensorReader()
     private var timer: Timer?
 
     /// Chỉ làm mới khi popover đang mở để không tốn pin.
@@ -23,7 +26,7 @@ final class SystemMonitor: ObservableObject {
         }
     }
     func stop() { timer?.invalidate(); timer = nil }
-    func refresh() { snapshot = SystemSnapshot.read() }
+    func refresh() { snapshot = SystemSnapshot.read(); sensors = sensorReader.read() }
 }
 
 /// Biểu tượng trên thanh menu: đổi sang dạng đặc khi đang quét.
@@ -55,7 +58,7 @@ struct MenuBarView: View {
                 Spacer(minLength: 0)
             }
 
-            SystemSummaryBox(snapshot: monitor.snapshot, health: monitor.health)
+            SystemSummaryBox(snapshot: monitor.snapshot, health: monitor.health, sensors: monitor.sensors)
 
             ExternalDrivesBox(drives: drives)
 
