@@ -38,6 +38,7 @@ struct MenuBarLabel: View {
 struct MenuBarView: View {
     @EnvironmentObject private var model: AppModel
     @StateObject private var monitor = SystemMonitor()
+    @StateObject private var drives = ExternalDrivesMonitor()
     @Environment(\.openWindow) private var openWindow
     // Đóng panel của MenuBarExtra: kiểu .window không tự đóng khi bấm vào trong.
     @Environment(\.dismiss) private var dismiss
@@ -55,6 +56,8 @@ struct MenuBarView: View {
             }
 
             SystemSummaryBox(snapshot: monitor.snapshot, health: monitor.health)
+
+            ExternalDrivesBox(drives: drives)
 
             if model.scanning {
                 VStack(alignment: .leading, spacing: 6) {
@@ -116,8 +119,8 @@ struct MenuBarView: View {
         }
         .padding(14)
         .frame(width: 320)
-        .onAppear { monitor.start() }
-        .onDisappear { monitor.stop() }
+        .onAppear { monitor.start(); drives.start() }
+        .onDisappear { monitor.stop(); drives.stop() }
     }
 
     private func openMain() {
@@ -127,6 +130,69 @@ struct MenuBarView: View {
         }
         openWindow(id: "main")
         NSApp.activate(ignoringOtherApps: true)
+    }
+}
+
+/// Các ổ gắn ngoài đang cắm: dung lượng, cổng, định dạng; mở trong Finder hoặc đẩy ra.
+private struct ExternalDrivesBox: View {
+    @ObservedObject var drives: ExternalDrivesMonitor
+
+    var body: some View {
+        GroupBox("Ổ gắn ngoài") {
+            VStack(alignment: .leading, spacing: 10) {
+                if drives.volumes.isEmpty {
+                    Label("Chưa cắm ổ nào", systemImage: "externaldrive.badge.xmark")
+                        .font(.callout).foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    ForEach(drives.volumes) { volume in
+                        ExternalDriveRow(volume: volume, ejecting: drives.ejecting.contains(volume.id),
+                                         reveal: { drives.reveal(volume) }, eject: { drives.eject(volume) })
+                    }
+                }
+                if let error = drives.ejectError {
+                    Text(error).font(.callout).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(.vertical, 4)
+        }
+    }
+}
+
+private struct ExternalDriveRow: View {
+    let volume: ExternalVolume
+    let ejecting: Bool
+    let reveal: () -> Void
+    let eject: () -> Void
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: volume.isSDCard ? "sdcard" : "externaldrive")
+                .foregroundStyle(.secondary).frame(width: 20)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Button(volume.name, action: reveal)
+                        .buttonStyle(.plain).lineLimit(1).truncationMode(.middle)
+                        .help("Mở trong Finder")
+                    Spacer()
+                    Text("\(bytes(volume.available)) trống / \(bytes(volume.total))")
+                        .font(.callout).foregroundStyle(.secondary).monospacedDigit()
+                }
+                ProgressView(value: volume.usedFraction)
+                    .tint(volume.usedFraction > 0.9 ? .orange : nil)
+                if !volume.detail.isEmpty {
+                    Text(volume.detail).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            if volume.ejectable {
+                if ejecting {
+                    ProgressView().controlSize(.small).frame(width: 18)
+                } else {
+                    Button(action: eject) { Image(systemName: "eject.fill") }
+                        .buttonStyle(.borderless).help("Đẩy “\(volume.name)” ra")
+                }
+            }
+        }
     }
 }
 
