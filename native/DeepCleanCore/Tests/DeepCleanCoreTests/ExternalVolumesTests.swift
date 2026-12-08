@@ -51,6 +51,21 @@ final class ExternalVolumesTests: XCTestCase {
         XCTAssertFalse(ExternalVolumes.canEject(C(path: "/Volumes/Second SSD", isInternal: true)))
     }
 
+    func testShortFormatUsesFileSystemNameNotLocalizedDescription() {
+        func vol(_ fs: String?, _ format: String? = nil) -> ExternalVolume {
+            ExternalVolume(url: URL(fileURLWithPath: "/Volumes/X"), name: "X", total: 1, available: 0,
+                           format: format, fileSystem: fs)
+        }
+        XCTAssertEqual(vol("apfs").shortFormat, "APFS")
+        XCTAssertEqual(vol("exfat", "ExFAT").shortFormat, "exFAT")
+        XCTAssertEqual(vol("msdos", "MS-DOS (FAT32)").shortFormat, "FAT32")
+        XCTAssertEqual(vol("hfs", "Mac OS mở rộng (Có nhật ký)").shortFormat, "HFS+")
+        XCTAssertEqual(vol("ntfs").shortFormat, "NTFS")
+        XCTAssertEqual(vol("udf").shortFormat, "UDF")
+        XCTAssertEqual(vol(nil, "ExFAT").shortFormat, "ExFAT")
+        XCTAssertNil(vol(nil).shortFormat)
+    }
+
     func testReadNeverIncludesStartupDisk() {
         XCTAssertFalse(ExternalVolumes.read().contains { $0.url.path == "/" })
     }

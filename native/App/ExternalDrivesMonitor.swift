@@ -85,11 +85,11 @@ extension ExternalDrivesMonitor {
 
     static let mockVolumes: [ExternalVolume] = [
         ExternalVolume(url: URL(fileURLWithPath: "/Volumes/Backup"), name: "Backup", total: 2_000 * gb,
-                       available: 140 * gb, format: "APFS", connection: "Thunderbolt"),
+                       available: 140 * gb, format: "APFS", fileSystem: "apfs", connection: "Thunderbolt"),
         ExternalVolume(url: URL(fileURLWithPath: "/Volumes/CARD"), name: "CARD", total: 64 * gb,
-                       available: 10 * gb, format: "ExFAT", connection: "Secure Digital", readOnly: true),
+                       available: 10 * gb, format: "ExFAT", fileSystem: "exfat", connection: "Secure Digital", readOnly: true),
         ExternalVolume(url: URL(fileURLWithPath: "/Volumes/Samsung T7"), name: "Samsung T7", total: 1_000 * gb,
-                       available: 380 * gb, format: "APFS", connection: "USB"),
+                       available: 380 * gb, format: "APFS", fileSystem: "apfs", connection: "USB"),
     ]
 
     private func refreshMock() {
@@ -121,7 +121,7 @@ extension ExternalDrivesMonitor {
 extension ExternalVolume {
     /// Dòng phụ: cổng kết nối, định dạng, chỉ đọc.
     var detail: String {
-        [connection, format, readOnly ? "Chỉ đọc" : nil].compactMap { $0 }.joined(separator: " · ")
+        [connection, shortFormat, readOnly ? "Chỉ đọc" : nil].compactMap { $0 }.joined(separator: " · ")
     }
     var isSDCard: Bool { connection == "Secure Digital" }
 }

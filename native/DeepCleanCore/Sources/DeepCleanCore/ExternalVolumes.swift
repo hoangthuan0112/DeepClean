@@ -7,8 +7,10 @@ public struct ExternalVolume: Sendable, Equatable, Identifiable {
     public let name: String
     public let total: Int64
     public let available: Int64
-    /// Định dạng do hệ thống báo, vd. "APFS", "ExFAT", "MS-DOS (FAT32)".
+    /// Định dạng do hệ thống báo, vd. "APFS", "ExFAT", "MS-DOS (FAT32)" (theo ngôn ngữ máy).
     public let format: String?
+    /// Tên hệ thống tệp, vd. "apfs", "exfat", "msdos" — không phụ thuộc ngôn ngữ.
+    public let fileSystem: String?
     /// Cổng kết nối theo DiskArbitration, vd. "USB", "Thunderbolt", "Secure Digital".
     public let connection: String?
     public let ejectable: Bool
@@ -18,10 +20,23 @@ public struct ExternalVolume: Sendable, Equatable, Identifiable {
     public var space: DiskSpace { DiskSpace(name: name, total: total, available: available) }
     public var usedFraction: Double { space.usedFraction }
 
+    /// Tên định dạng ngắn cho badge: "APFS", "exFAT", "FAT32", "HFS+", "NTFS".
+    public var shortFormat: String? {
+        switch fileSystem?.lowercased() {
+        case "apfs": return "APFS"
+        case "exfat": return "exFAT"
+        case "msdos": return "FAT32"
+        case "hfs": return "HFS+"
+        case "ntfs": return "NTFS"
+        case let other?: return other.isEmpty ? format : other.uppercased()
+        case nil: return format
+        }
+    }
+
     public init(url: URL, name: String, total: Int64, available: Int64, format: String? = nil,
-                connection: String? = nil, ejectable: Bool = true, readOnly: Bool = false) {
+                fileSystem: String? = nil, connection: String? = nil, ejectable: Bool = true, readOnly: Bool = false) {
         self.url = url; self.name = name; self.total = total; self.available = available
-        self.format = format; self.connection = connection; self.ejectable = ejectable; self.readOnly = readOnly
+        self.format = format; self.fileSystem = fileSystem; self.connection = connection; self.ejectable = ejectable; self.readOnly = readOnly
     }
 }
 
@@ -67,7 +82,7 @@ public enum ExternalVolumes {
         .volumeLocalizedNameKey, .volumeTotalCapacityKey, .volumeAvailableCapacityKey,
         .volumeAvailableCapacityForImportantUsageKey, .volumeLocalizedFormatDescriptionKey,
         .volumeIsLocalKey, .volumeIsInternalKey, .volumeIsRemovableKey, .volumeIsEjectableKey,
-        .volumeIsBrowsableKey, .volumeIsRootFileSystemKey, .volumeIsReadOnlyKey,
+        .volumeIsBrowsableKey, .volumeIsRootFileSystemKey, .volumeIsReadOnlyKey, .volumeTypeNameKey,
     ]
 
     /// Liệt kê ổ gắn ngoài đang mount, xếp theo tên. Chỉ đọc, không cần quyền đặc biệt.
@@ -91,7 +106,7 @@ public enum ExternalVolumes {
                 ?? Int64(v.volumeAvailableCapacity ?? 0)
             return ExternalVolume(url: url, name: v.volumeLocalizedName ?? url.lastPathComponent,
                                   total: Int64(total), available: available,
-                                  format: v.volumeLocalizedFormatDescription,
+                                  format: v.volumeLocalizedFormatDescription, fileSystem: v.volumeTypeName,
                                   connection: candidate.deviceProtocol,
                                   ejectable: canEject(candidate),
                                   readOnly: v.volumeIsReadOnly ?? false)
