@@ -1371,7 +1371,56 @@
       "tool": "xcode",
       "markers": [],
       "category": "safe",
-      "impact": "Kết quả build Xcode đặt trong thư mục dự án. Build lại sẽ tạo lại."
+      "impact": "Kết quả build Xcode đặt trong thư mục dự án (gồm các biến thể như DerivedData-Dev.noindex). Build lại sẽ tạo lại.",
+      "namePrefixes": [
+        "DerivedData"
+      ]
+    },
+    {
+      "id": "xcode-derived-noindex",
+      "nameSuffixes": [
+        ".noindex"
+      ],
+      "inside": [
+        "Build",
+        "SourcePackages"
+      ],
+      "title": "Thư mục build .noindex của Xcode",
+      "tool": "xcode",
+      "category": "safe",
+      "impact": "Thư mục build của xcodebuild được đặt hậu tố .noindex để Spotlight bỏ qua. Build lại sẽ tạo lại."
+    },
+    {
+      "id": "xcode-build-dir",
+      "names": [
+        "build",
+        "Build"
+      ],
+      "markerSuffixes": [
+        ".xcodeproj",
+        ".xcworkspace"
+      ],
+      "excludeIfMarkers": [
+        "package.json",
+        "build.gradle",
+        "build.gradle.kts",
+        "pubspec.yaml",
+        "Cargo.toml"
+      ],
+      "title": "Thư mục build của dự án Xcode",
+      "tool": "xcode",
+      "category": "review",
+      "impact": "Thư mục build cạnh dự án Xcode (DerivedData, bản lưu trữ, bản xuất). Build lại sẽ tạo lại, nhưng bản đã ký để phát hành cũng nằm ở đây — hãy kiểm tra trước."
+    },
+    {
+      "id": "xcode-archive",
+      "nameSuffixes": [
+        ".xcarchive"
+      ],
+      "title": "Bản lưu trữ Xcode (.xcarchive)",
+      "tool": "xcode",
+      "category": "review",
+      "impact": "Bản lưu trữ đã build của Xcode, kèm symbol để đọc báo cáo sự cố. Xóa đi thì không còn symbolicate được crash của bản đó; muốn giữ thì để lại bản mới nhất."
     },
     {
       "id": "swift-build",
@@ -1564,7 +1613,6 @@
     ".app",
     ".bundle",
     ".framework",
-    ".xcarchive",
     ".musiclibrary",
     ".tvlibrary",
     ".photolibrary",

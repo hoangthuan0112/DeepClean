@@ -21,7 +21,7 @@ final class CoreTests: XCTestCase {
         let home = root.path + "/O'Brien"
         let catalog = try RuleCatalog.load(home: home)
         XCTAssertEqual(catalog.global.count, 78)
-        XCTAssertEqual(catalog.project.count, 36)
+        XCTAssertEqual(catalog.project.count, 39)
         XCTAssertEqual(catalog.global.first?.paths?.first, home + "/.npm/_cacache")
     }
     func testCleanupAllowsUserTmpButNothingElseOutsideHome() throws {

@@ -36,6 +36,7 @@ struct SmartScanView: View {
 private struct ScanStartView: View {
     @EnvironmentObject private var model: AppModel
     @AppStorage(AppModel.deepScanKey) private var deepScan = false
+    @AppStorage(AppModel.scanPromptFoldersKey) private var scanPromptFolders = false
     @StateObject private var monitor = SystemMonitor()
 
     var body: some View {
@@ -65,6 +66,9 @@ private struct ScanStartView: View {
                 .disabled(model.busy)
 
                 Toggle("Quét chuyên sâu (thêm $TMPDIR và bộ cài macOS)", isOn: $deepScan)
+                    .toggleStyle(.checkbox)
+
+                Toggle("Quét cả Desktop, Documents và Downloads", isOn: $scanPromptFolders)
                     .toggleStyle(.checkbox)
 
                 SystemSummaryBox(snapshot: monitor.snapshot, health: monitor.health)

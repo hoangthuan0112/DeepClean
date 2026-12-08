@@ -15,11 +15,14 @@ public struct ScanConfiguration: Sendable {
     public var temporaryDirectory: String?
     /// Quét chuyên sâu: thêm các quy tắc ngoài home ($TMPDIR, /Applications). Mặc định tắt.
     public var deepScan: Bool
+    /// Quét cả Desktop, Documents và Downloads khi quét từ home. Mặc định tắt vì macOS sẽ hỏi quyền.
+    public var includePromptFolders: Bool
     public init(home: URL = FileManager.default.homeDirectoryForCurrentUser, roots: [URL]? = nil, includeGlobal: Bool = true, minimumBytes: Int64 = mebibyte, maxDepth: Int = 14, nvmDirectory: String? = nil,
-                tools: ToolEnvironment = .system, installedMinimumBytes: Int64? = nil, temporaryDirectory: String? = nil, deepScan: Bool = false) {
+                tools: ToolEnvironment = .system, installedMinimumBytes: Int64? = nil, temporaryDirectory: String? = nil, deepScan: Bool = false,
+                includePromptFolders: Bool = false) {
         self.home = URL(fileURLWithPath: physicalPath(home.path)); self.roots = (roots ?? [home]).map { URL(fileURLWithPath: physicalPath($0.path)) }; self.includeGlobal = includeGlobal; self.minimumBytes = minimumBytes
         self.maxDepth = maxDepth; self.nvmDirectory = nvmDirectory; self.tools = tools; self.installedMinimumBytes = installedMinimumBytes
-        self.temporaryDirectory = temporaryDirectory; self.deepScan = deepScan
+        self.temporaryDirectory = temporaryDirectory; self.deepScan = deepScan; self.includePromptFolders = includePromptFolders
     }
 }
 
@@ -79,6 +82,11 @@ public final class Scanner {
         return dirs.flatMap { dir in inner.map { dir + "/" + $0 } }
     }
     func has(_ directory: String, _ names: [String]) -> Bool { names.contains { exists(directory + "/" + $0) } }
+    /// Thư mục cha có tệp nào kết thúc bằng một trong các hậu tố không (vd `.xcodeproj`).
+    func hasSuffix(_ directory: String, _ suffixes: [String]) -> Bool {
+        let entries = (try? fm.contentsOfDirectory(atPath: directory)) ?? []
+        return entries.contains { entry in suffixes.contains { entry.hasSuffix($0) } }
+    }
     func projectHas(_ parent: String, _ names: [String]) -> Bool {
         var d = parent
         for _ in 0..<6 {
@@ -132,9 +140,10 @@ public final class Scanner {
                         impact: impact, clean: clean(rule, path, parent: parent))
     }
     func evaluate(_ url: URL, parent: URL) -> ScanItem? {
-        for rule in catalog.project where rule.names?.contains(url.lastPathComponent) == true {
-            if let inside = rule.inside { if !has(url.path, inside) { continue } }
-            else if let markers = rule.markers, !markers.isEmpty, !has(parent.path, markers) { continue }
+        for rule in catalog.project where rule.matches(name: url.lastPathComponent) {
+            if let inside = rule.inside, !has(url.path, inside) { continue }
+            if let markers = rule.markers, !markers.isEmpty, !has(parent.path, markers) { continue }
+            if let suffixes = rule.markerSuffixes, !suffixes.isEmpty, !hasSuffix(parent.path, suffixes) { continue }
             if let exclusions = rule.excludeIfMarkers, has(parent.path, exclusions) { continue }
             return item(rule, path: url.path, parent: parent.path)
         }
@@ -157,9 +166,11 @@ public final class Scanner {
             try collectUnknownLarge()
         }
         let names = Set(catalog.project.flatMap { $0.names ?? [] })
+        let patterned = catalog.project.filter { $0.namePrefixes?.isEmpty == false || $0.nameSuffixes?.isEmpty == false }
+        func named(_ name: String) -> Bool { names.contains(name) || patterned.contains { $0.matches(name: name) } }
         let blocked = Set(catalog.neverDescend)
         let forbiddenNames = Set(catalog.neverNames)
-        let promptPaths = Set(Self.promptFolders.map { config.home.path + "/" + $0 })
+        let promptPaths = config.includePromptFolders ? [] : Set(Self.promptFolders.map { config.home.path + "/" + $0 })
         func walk(_ dir: URL, depth: Int, volume: String?) throws {
             try Task.checkCancellation()
             guard depth <= config.maxDepth else {
@@ -184,10 +195,10 @@ public final class Scanner {
                 if blocked.contains(child.path) || forbiddenNames.contains(name) || catalog.neverSuffix.contains(where: name.hasSuffix) { continue }
                 if dir.path == config.home.path && name.hasPrefix(".") { continue }
                 if promptPaths.contains(child.path) {
-                    skipped.append(.init(path: child.path, reason: "macOS sẽ hỏi quyền truy cập thư mục này — đã bỏ qua. Dùng \"Chọn thư mục\" để quét dự án bên trong."))
+                    skipped.append(.init(path: child.path, reason: "macOS sẽ hỏi quyền truy cập thư mục này — đã bỏ qua. Bật \"Quét cả Desktop, Documents và Downloads\" trong Cài đặt, hoặc dùng \"Chọn thư mục\" để quét dự án bên trong."))
                     continue
                 }
-                if names.contains(name) {
+                if named(name) {
                     if let found = evaluate(child, parent: dir) { add(found); continue }
                     if name == "node_modules" || name.hasPrefix(".") { continue }
                 }

@@ -123,6 +123,10 @@ struct OfficialRule: Codable, Sendable {
 struct Rule: Codable, Sendable {
     var id: String; var title: String; var tool: String
     var paths: [String]?; var names: [String]?; var markers: [String]?; var inside: [String]?
+    /// Khớp tên thư mục theo tiền tố/hậu tố, cho các biến thể như `DerivedData-Dev.noindex`.
+    var namePrefixes: [String]?; var nameSuffixes: [String]?
+    /// Như `markers` nhưng khớp theo hậu tố tên tệp trong thư mục cha (vd `.xcodeproj`).
+    var markerSuffixes: [String]?
     var excludeIfMarkers: [String]?
     /// Quy tắc ngoài home: chỉ chạy khi bật "Quét chuyên sâu".
     var deep: Bool?
@@ -130,6 +134,12 @@ struct Rule: Codable, Sendable {
     var category: Category; var impact: String
     var lockedCategory: Category?; var lockedImpact: String?
     var official: OfficialRule?; var manualAllowed: Bool?; var guide: String?; var prelude: String?
+    /// Tên thư mục có thuộc quy tắc này không (tên chính xác, hoặc tiền tố/hậu tố).
+    func matches(name: String) -> Bool {
+        if names?.contains(name) == true { return true }
+        if namePrefixes?.contains(where: name.hasPrefix) == true { return true }
+        return nameSuffixes?.contains(where: name.hasSuffix) == true
+    }
 }
 struct RuleCatalog: Codable, Sendable {
     var global: [Rule]; var project: [Rule]
