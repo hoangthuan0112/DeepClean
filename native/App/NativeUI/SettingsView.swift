@@ -62,7 +62,7 @@ struct SettingsView: View {
                 Section("Quét") {
                     Toggle(isOn: $deepScan) {
                         Text("Quét chuyên sâu")
-                        Text("Thêm vị trí ngoài home: bản cập nhật dở dang trong $TMPDIR và bộ cài macOS.")
+                        Text("Thêm vị trí ngoài home ($TMPDIR, cache và bản sao ứng dụng trong /var/folders, bộ cài macOS) và cache của app sandbox. macOS có thể hỏi quyền truy cập dữ liệu ứng dụng khác.")
                     }
                     Toggle(isOn: $scanPromptFolders) {
                         Text("Quét cả Desktop, Documents và Downloads")

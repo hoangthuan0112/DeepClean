@@ -33,6 +33,7 @@ kèm release mới nhất của repo này.
 | Lệnh | Việc |
 |---|---|
 | `scripts/dev.sh` | build "Deep Clean Dev" và cài **song song** bản phát hành, để thử trước |
+| `scripts/update-cask-leftovers.py` | tải danh mục Homebrew Cask và sinh lại `cask-leftovers.json` cho bộ gỡ |
 | `scripts/release.sh` | build, ký, công chứng, đóng DMG và viết appcast — chưa phát hành |
 | `scripts/release.sh --beta` | phát hành dạng prerelease: chỉ máy bật "Nhận bản beta" mới nhận |
 | `scripts/release.sh --promote <phiên bản>` | đưa bản beta đó lên chính thức, không build lại |

@@ -24,6 +24,31 @@ final class ScannerRegressionTests: XCTestCase {
         try Scanner(configuration: .init(home: root, roots: roots, includeGlobal: false, minimumBytes: 0, maxDepth: maxDepth)).scan()
     }
 
+    func testUnityDotNetAndSmallToolCachesNeedTheirProjectMarkers() throws {
+        func make(_ path: String) throws {
+            let url = root.appendingPathComponent(path)
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data(count: 4096).write(to: url)
+        }
+        try make("Code/game/ProjectSettings/ProjectVersion.txt"); try make("Code/game/Assets/a.png")
+        try make("Code/game/Library/Artifacts/f"); try make("Code/game/Temp/f"); try make("Code/game/Logs/f")
+        try make("Code/api/Api.csproj"); try make("Code/api/bin/Debug/f"); try make("Code/api/obj/f")
+        try make("Code/py/pkg/__pycache__/m.pyc")
+        try make("Code/web/package.json"); try make("Code/web/.vite/deps/f"); try make("Code/web/.vercel/output/f")
+        try make("Code/android/settings.gradle"); try make("Code/android/.kotlin/sessions/f")
+        // Cùng tên nhưng không phải dự án: không được báo.
+        try make("Code/notes/Library/f"); try make("Code/notes/Logs/f"); try make("Code/notes/bin/f"); try make("Code/notes/obj/f"); try make("Code/notes/.vite/f")
+        let found = Dictionary(grouping: try scan().items, by: \.ruleID).mapValues { $0.map { String($0.path.dropFirst(root.path.count + 6)) }.sorted() }
+        XCTAssertEqual(found["unity-library"], ["game/Library"])
+        XCTAssertEqual(found["unity-temp"], ["game/Logs", "game/Temp"])
+        XCTAssertEqual(found["dotnet-build"], ["api/bin", "api/obj"])
+        XCTAssertEqual(found["python-tool-cache"], ["py/pkg/__pycache__"])
+        XCTAssertEqual(found["vite-cache"], ["web/.vite"])
+        XCTAssertEqual(found["vercel-output"], ["web/.vercel"])
+        XCTAssertEqual(found["kotlin-cache"], ["android/.kotlin"])
+        XCTAssertFalse(try scan().items.contains { $0.path.contains("/notes/") })
+    }
+
     // Lỗi 1: quét từ home không được đi vào Desktop/Documents/Downloads (macOS sẽ hỏi quyền).
     func testPromptFoldersAreSkippedFromHomeButScannedWhenChosen() throws {
         for folder in Scanner.promptFolders { try project(folder + "/app") }

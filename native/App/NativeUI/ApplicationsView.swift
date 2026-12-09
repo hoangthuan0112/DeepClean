@@ -29,6 +29,9 @@ struct ApplicationsView: View {
         Page("Ứng dụng") {
             Button("Làm mới", systemImage: "arrow.clockwise") { catalog.refresh() }
                 .disabled(catalog.loading || catalog.uninstalling)
+            Button("Tìm phần sót lại…", systemImage: "sparkle.magnifyingglass") { catalog.findOrphans(coordinator: model) }
+                .help("Tìm dữ liệu của những ứng dụng đã gỡ từ trước")
+                .disabled(model.busy || catalog.preparing || catalog.loading || catalog.uninstalling)
             Button {
                 catalog.prepare(coordinator: model)
             } label: {
@@ -136,18 +139,15 @@ struct UninstallReviewView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Gỡ \(plan.applications.count) ứng dụng").font(.title3).bold()
-            Text("Mọi thứ được chuyển vào Thùng rác, không xóa thẳng. Bỏ chọn những mục bạn muốn giữ.")
+            Text(plan.applications.isEmpty ? "Phần sót lại của ứng dụng đã gỡ" : "Gỡ \(plan.applications.count) ứng dụng").font(.title3).bold()
+            Text("Mọi thứ được chuyển vào Thùng rác; riêng mục cần mật khẩu quản trị sẽ bị xóa hẳn. Bỏ chọn những mục bạn muốn giữ.")
                 .foregroundStyle(.secondary)
 
             if !running.isEmpty {
                 GroupBox {
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
                         Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text("Đang chạy: \(running.joined(separator: ", "))")
-                            Button("Yêu cầu thoát") { catalog.requestQuit() }
-                        }
+                        Text("Đang chạy: \(running.joined(separator: ", ")). Sẽ bị buộc đóng khi gỡ.")
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -165,6 +165,8 @@ struct UninstallReviewView: View {
                             .disabled(!artifact.selectable || catalog.uninstalling)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(artifact.title)
+                            Text(displayPath(artifact.path)).font(.callout.monospaced()).foregroundStyle(.secondary)
+                                .lineLimit(1).truncationMode(.middle)
                             Text(artifact.note).font(.callout).foregroundStyle(.secondary)
                                 .lineLimit(2)
                         }
@@ -172,6 +174,7 @@ struct UninstallReviewView: View {
                         Text(artifact.size.map(bytes) ?? "—").monospacedDigit().foregroundStyle(.secondary)
                     }
                     .padding(.vertical, 2)
+                    .help(artifact.path + "\n" + artifact.note)
                 }
             }
             .frame(minHeight: 220)
@@ -180,7 +183,7 @@ struct UninstallReviewView: View {
                 ProgressView("Đang chuyển vào Thùng rác…")
             }
             if catalog.finished && !catalog.report.isEmpty {
-                Label("Các mục đã nằm trong Thùng rác. Cho tới khi bạn dọn Thùng rác, dung lượng chưa được giải phóng và các app dọn dẹp khác vẫn có thể thấy ứng dụng như còn cài.", systemImage: "trash")
+Label(!catalog.changedAnything ? "Chưa có gì bị gỡ hay chuyển vào Thùng rác." : "Các mục đã nằm trong Thùng rác, trừ những dòng ghi “Đã xóa (quyền quản trị)” là đã xóa hẳn. Cho tới khi bạn dọn Thùng rác, dung lượng chưa được giải phóng và các app dọn dẹp khác vẫn có thể thấy ứng dụng như còn cài.", systemImage: "trash")
                     .font(.callout).foregroundStyle(.secondary)
                 GroupBox("Kết quả") {
                     ScrollView {
@@ -193,8 +196,14 @@ struct UninstallReviewView: View {
             }
 
             HStack {
-                Text("Thu hồi khoảng \(bytes(plan.estimatedBytes(selected: catalog.selectedArtifacts)))")
-                    .foregroundStyle(.secondary).monospacedDigit()
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Thu hồi khoảng \(bytes(plan.estimatedBytes(selected: catalog.selectedArtifacts)))")
+                        .foregroundStyle(.secondary).monospacedDigit()
+                    if catalog.permanentCount(in: plan) > 0 {
+                        Text("\(catalog.permanentCount(in: plan)) mục cấp hệ thống sẽ bị xóa hẳn, không khôi phục được")
+                            .font(.callout).foregroundStyle(.red)
+                    }
+                }
                 Spacer()
                 Button("Đóng") { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("Chuyển vào Thùng rác") { catalog.execute(coordinator: model) }

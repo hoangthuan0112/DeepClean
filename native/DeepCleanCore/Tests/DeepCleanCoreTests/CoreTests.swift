@@ -20,9 +20,13 @@ final class CoreTests: XCTestCase {
     func testCatalogPreservesAllRulesAndPortableHome() throws {
         let home = root.path + "/O'Brien"
         let catalog = try RuleCatalog.load(home: home)
-        XCTAssertEqual(catalog.global.count, 78)
-        XCTAssertEqual(catalog.project.count, 39)
+        XCTAssertEqual(catalog.global.count, 79)
+        XCTAssertEqual(catalog.project.count, 47)
         XCTAssertEqual(catalog.global.first?.paths?.first, home + "/.npm/_cacache")
+        // "Có thể tạo lại" và "không tạo lại được" không bao giờ đi cùng nhau.
+        let permanent = (catalog.global + catalog.project).filter { $0.permanent == true }
+        XCTAssertEqual(permanent.count, 9)
+        XCTAssertTrue(permanent.allSatisfy { $0.category == .review }, permanent.map(\.id).joined(separator: ", "))
     }
     func testCleanupAllowsUserTmpButNothingElseOutsideHome() throws {
         let home = try mkdir("home").path, tmp = try mkdir("tmp").path

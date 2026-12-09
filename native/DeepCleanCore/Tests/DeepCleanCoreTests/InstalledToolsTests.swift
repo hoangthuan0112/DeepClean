@@ -43,9 +43,9 @@ final class InstalledToolsTests: XCTestCase {
         XCTAssertEqual(items(result, "firefox-cache").map(\.path), [home + "/Library/Caches/Firefox"])
         XCTAssertEqual(items(result, "claude-desktop-cache").map(\.path), [home + "/Library/Application Support/Claude/Cache"])
         XCTAssertEqual(items(result, "codex-cli-cache").map(\.path), [home + "/.codex/cache"])
-        // Không mục nào chứa hồ sơ, cookie, cấu hình hay phiên làm việc.
+        // Không mục nào xóa được lại chứa hồ sơ, cookie, cấu hình hay phiên làm việc.
         for protected in ["/Library/Application Support/Google", "/Library/Application Support/Claude/claude_desktop_config.json", "/.codex/sessions"] {
-            XCTAssertFalse(result.items.contains { (home + protected).hasPrefix($0.path + "/") || $0.path == home + protected || $0.path.hasPrefix(home + protected + "/") }, protected)
+            XCTAssertFalse(result.items.filter(\.selectable).contains { (home + protected).hasPrefix($0.path + "/") || $0.path == home + protected || $0.path.hasPrefix(home + protected + "/") }, protected)
         }
     }
 
@@ -236,5 +236,58 @@ final class InstalledToolsTests: XCTestCase {
         XCTAssertTrue(unknown[0].title.hasPrefix("Gemini CLI"))
         XCTAssertTrue(unknown[0].clean.command.contains("npm uninstall -g @google/gemini-cli"))
         XCTAssertThrowsError(try CleanupPlan(items: unknown, home: home))   // không thể đưa vào script
+    }
+
+    // MARK: Cache chưa có quy tắc, lịch sử phiên AI, thư mục tạm hệ thống
+
+    func testUnknownCachesAreFoundByLocationAndStructure() throws {
+        try file("Library/Application Support/Chatty/Code Cache/js/f")
+        try file("Library/Application Support/Chatty/Cache.noindex/Cache_Data/f")
+        try file("Library/Application Support/Chatty/Cache/photo-saved-by-the-app.jpg") // "Cache" do app tự dùng, không phải của Chromium
+        try file("Library/Application Support/Chatty/Local Storage/leveldb/f")
+        try file("Library/Application Support/Notes/Cache/f") // không phải app Chromium
+        try file("Library/Application Support/Claude/Code Cache/f")
+        try file("Library/Caches/org.example.unknown/f")
+        try file("Library/Caches/com.apple.Safari.SafeBrowsing/f")
+        try file("Library/Caches/pnpm/metadata/f")
+        try file("Library/Containers/org.example.boxed/Data/Library/Caches/f")
+        try file("Library/Containers/org.example.boxed/Data/Documents/f")
+        try file("var/T/keep")
+        try file("var/C/clang/ModuleCache/f")
+        try file("var/C/org.example.other/f")
+        try file("var/X/org.example.app.code_sign_clone/f")
+        func scan(deep: Bool) throws -> ScanResult {
+            try Scanner(configuration: .init(home: root, roots: [], includeGlobal: true, minimumBytes: 0, nvmDirectory: home + "/.nvm", tools: tools(),
+                                             installedMinimumBytes: 0, temporaryDirectory: home + "/var/T/", deepScan: deep)).scan()
+        }
+        let normal = try scan(deep: false)
+        XCTAssertEqual(items(normal, "chromium-cache").map(\.path), [home + "/Library/Application Support/Chatty/Cache.noindex", home + "/Library/Application Support/Chatty/Code Cache"])
+        XCTAssertEqual(items(normal, "library-cache").map(\.path), [home + "/Library/Caches/org.example.unknown"])
+        XCTAssertEqual(items(normal, "pnpm-metadata").map(\.path), [home + "/Library/Caches/pnpm"])
+        XCTAssertEqual(items(normal, "claude-desktop-cache").map(\.path), [home + "/Library/Application Support/Claude/Code Cache"])
+        for rule in ["sandbox-cache", "clang-module-cache", "code-sign-clone"] { XCTAssertTrue(items(normal, rule).isEmpty, rule) }
+        let deep = try scan(deep: true)
+        XCTAssertEqual(items(deep, "sandbox-cache").map(\.path), [home + "/Library/Containers/org.example.boxed/Data/Library/Caches"])
+        XCTAssertEqual(items(deep, "clang-module-cache").map(\.path), [home + "/var/C/clang"])
+        XCTAssertEqual(items(deep, "code-sign-clone").map(\.path), [home + "/var/X/org.example.app.code_sign_clone"])
+        // Script dọn chấp nhận C và X cạnh $TMPDIR, nhưng không chấp nhận chỗ khác ngoài home.
+        let plan = try CleanupPlan(items: items(deep, "clang-module-cache") + items(deep, "code-sign-clone"), home: home + "/Library", temporaryDirectory: home + "/var/T/")
+        XCTAssertEqual(plan.items.count, 2)
+        var stray = try XCTUnwrap(items(deep, "clang-module-cache").first)
+        stray.path = home + "/var/Z/clang"
+        XCTAssertThrowsError(try CleanupPlan(items: [stray], home: home + "/Library", temporaryDirectory: home + "/var/T/"))
+    }
+    func testAISessionHistoryIsReportedButNeverSelectable() throws {
+        let project = ".claude/projects/" + home.replacingOccurrences(of: "/", with: "-") + "-Code-app"
+        try file(project + "/s.jsonl"); try file(project + "/memory/MEMORY.md")
+        try file(".codex/sessions/s.jsonl")
+        try file(".gemini/antigravity/conversations/c.pb")
+        let result = try scan(tools())
+        let claude = try XCTUnwrap(items(result, "ai-sessions-claude").first)
+        XCTAssertTrue(claude.title.hasSuffix("~/Code-app"), claude.title)
+        XCTAssertEqual(items(result, "ai-sessions").map(\.path), [home + "/.codex/sessions", home + "/.gemini/antigravity/conversations"])
+        XCTAssertFalse((items(result, "ai-sessions") + [claude]).contains(where: \.selectable))
+        XCTAssertTrue((items(result, "ai-sessions") + [claude]).allSatisfy { $0.permanentLoss && $0.category == .review })
+        XCTAssertTrue(items(result, "unknown-data").filter { $0.path.hasSuffix("/.claude") || $0.path.hasSuffix("/.gemini") }.isEmpty)
     }
 }

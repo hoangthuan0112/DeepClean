@@ -135,9 +135,11 @@ public final class Scanner {
         if locked, let parent, !projectHas(parent, ["pnpm-lock.yaml"]) {
             impact = impact.components(separatedBy: " Dự án dùng pnpm:").first ?? impact
         }
-        return ScanItem(ruleID: rule.id, title: rule.title, tool: rule.tool, path: path,
-                        scope: parent == nil ? .global : .project, category: locked ? rule.lockedCategory ?? rule.category : rule.category,
-                        impact: impact, clean: clean(rule, path, parent: parent))
+        var found = ScanItem(ruleID: rule.id, title: rule.title, tool: rule.tool, path: path,
+                             scope: parent == nil ? .global : .project, category: locked ? rule.lockedCategory ?? rule.category : rule.category,
+                             impact: impact, clean: clean(rule, path, parent: parent))
+        found.permanent = rule.permanent
+        return found
     }
     func evaluate(_ url: URL, parent: URL) -> ScanItem? {
         for rule in catalog.project where rule.matches(name: url.lastPathComponent) {
@@ -163,6 +165,9 @@ public final class Scanner {
             report("Kiểm tra model AI và công cụ CLI", phase: .installed)
             try collectAIModels()
             try collectToolInstalls()
+            report("Kiểm tra cache chưa có quy tắc và lịch sử phiên AI", phase: .installed)
+            try collectOtherCaches()
+            try collectAISessions()
             try collectUnknownLarge()
         }
         let names = Set(catalog.project.flatMap { $0.names ?? [] })

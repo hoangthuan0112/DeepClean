@@ -58,6 +58,9 @@ public struct ScanItem: Identifiable, Codable, Sendable {
     public var isNew: Bool = false
     /// true: du không đọc được toàn bộ thư mục, `size` là mức tối thiểu. Optional để đọc được lịch sử cũ.
     public var partialSize: Bool?
+    /// true: chứa dữ liệu không tạo lại được (bản lưu trữ, máy ảo, lịch sử). Optional để đọc được lịch sử cũ.
+    public var permanent: Bool?
+    public var permanentLoss: Bool { permanent == true }
     public var delta: Int64 { size - (previousSize ?? size) }
     /// "≥ 1,2 GB" khi chỉ đo được một phần thư mục.
     public var sizeText: String { (partialSize == true ? "≥ " : "") + bytes(size) }
@@ -130,6 +133,8 @@ struct Rule: Codable, Sendable {
     var excludeIfMarkers: [String]?
     /// Quy tắc ngoài home: chỉ chạy khi bật "Quét chuyên sâu".
     var deep: Bool?
+    /// Xóa là mất hẳn dữ liệu không tạo lại được. Chỉ đi cùng category "review".
+    var permanent: Bool?
     var subdirsOf: String?; var subdirPrefix: String?; var subdirPattern: String?; var subdirVersion: String?; var subdirInner: [String]?
     var category: Category; var impact: String
     var lockedCategory: Category?; var lockedImpact: String?
