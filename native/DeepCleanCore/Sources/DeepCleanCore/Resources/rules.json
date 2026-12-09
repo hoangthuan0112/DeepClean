@@ -42,6 +42,16 @@
       }
     },
     {
+      "id": "pnpm-metadata",
+      "title": "pnpm metadata cache",
+      "tool": "pnpm",
+      "paths": [
+        "__DC_HOME__/Library/Caches/pnpm"
+      ],
+      "category": "safe",
+      "impact": "Thông tin phiên bản gói mà pnpm đã tra từ registry. Lần `pnpm install` sau sẽ tải lại."
+    },
+    {
       "id": "yarn-cache",
       "title": "Yarn cache",
       "tool": "yarn",
@@ -308,7 +318,8 @@
         "__DC_HOME__/Library/Developer/Xcode/Archives"
       ],
       "category": "review",
-      "impact": "Các bản archive đã build để phát hành. Chứa file dSYM cần để đọc crash log của bản đã phát hành — mất là không symbolicate được crash nữa."
+      "impact": "Các bản archive đã build để phát hành. Chứa file dSYM cần để đọc crash log của bản đã phát hành — mất là không symbolicate được crash nữa.",
+      "permanent": true
     },
     {
       "id": "xcode-device-logs",
@@ -318,7 +329,7 @@
         "__DC_HOME__/Library/Developer/Xcode/iOS Device Logs"
       ],
       "category": "safe",
-      "impact": "Log cũ lấy từ thiết bị. Không ảnh hưởng gì."
+      "impact": "Log cũ lấy từ thiết bị. Không tạo lại được, nhưng chỉ cần khi đang điều tra một lỗi cũ trên thiết bị."
     },
     {
       "id": "xcode-sim-caches",
@@ -343,7 +354,8 @@
       "official": {
         "requires": "xcrun",
         "cmd": "xcrun simctl delete unavailable"
-      }
+      },
+      "permanent": true
     },
     {
       "id": "xcode-cache",
@@ -489,7 +501,8 @@
       "manualAllowed": false,
       "guide": "avdmanager list avd   # rồi: avdmanager delete avd -n <tên> (hoặc Android Studio › Device Manager)",
       "category": "review",
-      "impact": "Máy ảo Android cùng dữ liệu bên trong. Nên xóa từng máy trong Android Studio › Device Manager thay vì xóa cả thư mục."
+      "impact": "Máy ảo Android cùng dữ liệu bên trong. Nên xóa từng máy trong Android Studio › Device Manager thay vì xóa cả thư mục.",
+      "permanent": true
     },
     {
       "id": "android-build-cache",
@@ -600,7 +613,8 @@
         "__DC_HOME__/Library/Application Support/Cursor/User/workspaceStorage"
       ],
       "category": "review",
-      "impact": "Trạng thái theo từng workspace (tab đang mở, lịch sử, dữ liệu extension như chat AI cục bộ). Xóa sẽ mất các trạng thái đó."
+      "impact": "Trạng thái theo từng workspace (tab đang mở, lịch sử, dữ liệu extension như chat AI cục bộ). Xóa sẽ mất các trạng thái đó.",
+      "permanent": true
     },
     {
       "id": "chrome-cache",
@@ -779,7 +793,8 @@
       "subdirPrefix": "v",
       "subdirVersion": "older",
       "category": "review",
-      "impact": "Hồ sơ của phiên bản Figma cũ, đã được chuyển sang hồ sơ mới nhất. Figma hiện tại không dùng nữa. Chỉ xóa khi Figma đang chạy bình thường và không còn bản nháp offline chưa đồng bộ."
+      "impact": "Hồ sơ của phiên bản Figma cũ, đã được chuyển sang hồ sơ mới nhất. Figma hiện tại không dùng nữa. Chỉ xóa khi Figma đang chạy bình thường và không còn bản nháp offline chưa đồng bộ.",
+      "permanent": true
     },
     {
       "id": "adobe-media-cache",
@@ -850,7 +865,8 @@
       "manualAllowed": false,
       "guide": "docker system df   # rồi: docker builder prune (hoặc docker system prune)",
       "category": "review",
-      "impact": "Ổ đĩa ảo chứa toàn bộ Docker images, containers và volumes. Không xóa thẳng thư mục vì sẽ mất cả container và volume dữ liệu; hãy dùng lệnh Docker để dọn phần không dùng."
+      "impact": "Ổ đĩa ảo chứa toàn bộ Docker images, containers và volumes. Không xóa thẳng thư mục vì sẽ mất cả container và volume dữ liệu; hãy dùng lệnh Docker để dọn phần không dùng.",
+      "permanent": true
     },
     {
       "id": "orbstack-data",
@@ -863,7 +879,8 @@
       "manualAllowed": false,
       "guide": "docker system prune   # hoặc: orb delete <tên-máy>",
       "category": "review",
-      "impact": "Dữ liệu container, image và máy ảo Linux của OrbStack. Không xóa thẳng thư mục để tránh mất dữ liệu volume; hãy dọn bằng lệnh orb hoặc docker."
+      "impact": "Dữ liệu container, image và máy ảo Linux của OrbStack. Không xóa thẳng thư mục để tránh mất dữ liệu volume; hãy dọn bằng lệnh orb hoặc docker.",
+      "permanent": true
     },
     {
       "id": "electron-collab-cache",
@@ -898,7 +915,7 @@
         "__DC_HOME__/Library/Logs"
       ],
       "category": "safe",
-      "impact": "File log và báo cáo crash của các ứng dụng/công cụ dev. Xóa không ảnh hưởng hoạt động của app."
+      "impact": "File log và báo cáo crash của các ứng dụng/công cụ dev. Không tạo lại được, nhưng chỉ dùng để chẩn đoán lỗi đã xảy ra; xóa không ảnh hưởng hoạt động của app."
     },
     {
       "id": "updater-shipit",
@@ -1158,7 +1175,8 @@
         "package.json"
       ],
       "category": "review",
-      "impact": "Dữ liệu giả lập cục bộ của Cloudflare Workers (KV, D1, R2 local). Xóa sẽ mất dữ liệu test cục bộ."
+      "impact": "Dữ liệu giả lập cục bộ của Cloudflare Workers (KV, D1, R2 local). Xóa sẽ mất dữ liệu test cục bộ.",
+      "permanent": true
     },
     {
       "id": "storybook-static",
@@ -1420,7 +1438,8 @@
       "title": "Bản lưu trữ Xcode (.xcarchive)",
       "tool": "xcode",
       "category": "review",
-      "impact": "Bản lưu trữ đã build của Xcode, kèm symbol để đọc báo cáo sự cố. Xóa đi thì không còn symbolicate được crash của bản đó; muốn giữ thì để lại bản mới nhất."
+      "impact": "Bản lưu trữ đã build của Xcode, kèm symbol để đọc báo cáo sự cố. Xóa đi thì không còn symbolicate được crash của bản đó; muốn giữ thì để lại bản mới nhất.",
+      "permanent": true
     },
     {
       "id": "swift-build",
@@ -1477,13 +1496,15 @@
         ".pytest_cache",
         ".mypy_cache",
         ".ruff_cache",
-        ".hypothesis"
+        ".hypothesis",
+        "__pycache__",
+        ".ipynb_checkpoints"
       ],
       "title": "Python tool cache",
       "tool": "python",
       "markers": [],
       "category": "safe",
-      "impact": "Cache của pytest/mypy/ruff. Lần chạy sau tạo lại."
+      "impact": "Cache của pytest/mypy/ruff, bytecode Python (__pycache__) và bản lưu tạm của Jupyter. Lần chạy sau tạo lại."
     },
     {
       "id": "tox",
@@ -1587,6 +1608,125 @@
       ],
       "category": "review",
       "impact": "Gói PHP của dự án. `composer install` sẽ khôi phục nếu có composer.lock."
+    },
+    {
+      "id": "unity-library",
+      "names": [
+        "Library"
+      ],
+      "title": "Unity Library/",
+      "tool": "unity",
+      "markers": [
+        "ProjectSettings/ProjectVersion.txt"
+      ],
+      "category": "review",
+      "impact": "Kết quả import asset, cache shader và gói của dự án Unity. Unity tạo lại khi mở dự án, nhưng dự án lớn có thể mất hàng chục phút đến vài giờ để import lại. Đóng Unity trước khi xóa."
+    },
+    {
+      "id": "unity-temp",
+      "names": [
+        "Temp",
+        "Logs",
+        "obj"
+      ],
+      "title": "Unity Temp/Logs/obj",
+      "tool": "unity",
+      "markers": [
+        "ProjectSettings/ProjectVersion.txt"
+      ],
+      "category": "safe",
+      "impact": "Tệp tạm và kết quả biên dịch trung gian Unity tạo lại khi cần. Log cũ trong Logs/ thì không tạo lại được, nhưng chỉ dùng để chẩn đoán. Đóng Unity trước khi xóa."
+    },
+    {
+      "id": "dotnet-build",
+      "names": [
+        "bin",
+        "obj"
+      ],
+      "title": ".NET bin/obj",
+      "tool": "dotnet",
+      "markerSuffixes": [
+        ".csproj",
+        ".fsproj",
+        ".vbproj"
+      ],
+      "excludeIfMarkers": [
+        "package.json"
+      ],
+      "category": "review",
+      "impact": "Kết quả build và tệp trung gian của dự án .NET. `dotnet build` tạo lại. Kiểm tra trước nếu bạn tự đặt tệp vào bin/."
+    },
+    {
+      "id": "kotlin-cache",
+      "names": [
+        ".kotlin"
+      ],
+      "title": "Kotlin compiler cache",
+      "tool": "gradle",
+      "markers": [
+        "build.gradle",
+        "build.gradle.kts",
+        "settings.gradle",
+        "settings.gradle.kts",
+        "gradlew"
+      ],
+      "category": "safe",
+      "impact": "Cache và phiên làm việc của trình biên dịch Kotlin. Lần build sau tạo lại."
+    },
+    {
+      "id": "vite-cache",
+      "names": [
+        ".vite"
+      ],
+      "title": "Vite cache",
+      "tool": "vite",
+      "markers": [
+        "package.json"
+      ],
+      "category": "safe",
+      "impact": "Phụ thuộc đã được Vite đóng gói sẵn. Lần chạy dev server sau tạo lại."
+    },
+    {
+      "id": "vercel-output",
+      "names": [
+        ".vercel"
+      ],
+      "title": ".vercel/",
+      "tool": "vercel",
+      "markers": [
+        "package.json",
+        "vercel.json"
+      ],
+      "category": "review",
+      "impact": "Kết quả build của Vercel CLI và liên kết dự án (project.json). Xóa thì lần `vercel` sau sẽ hỏi lại dự án cần liên kết."
+    },
+    {
+      "id": "cdk-out",
+      "names": [
+        "cdk.out"
+      ],
+      "title": "AWS CDK output",
+      "tool": "cdk",
+      "markers": [
+        "cdk.json"
+      ],
+      "category": "safe",
+      "impact": "Template và asset mà `cdk synth` sinh ra. Lần synth sau tạo lại."
+    },
+    {
+      "id": "serverless-output",
+      "names": [
+        ".serverless"
+      ],
+      "title": "Serverless Framework output",
+      "tool": "serverless",
+      "markers": [
+        "serverless.yml",
+        "serverless.yaml",
+        "serverless.ts"
+      ],
+      "category": "safe",
+      "impact": "Gói triển khai mà Serverless Framework sinh ra. Lần deploy sau tạo lại."
     }
   ],
   "neverDescend": [

@@ -109,11 +109,18 @@ lệnh gỡ chính thức nếu công cụ có:
 
 Thư mục ẩn trong home (và `~/.local/share/*`) lớn hơn 200 MB mà chưa có quy tắc được báo kèm hướng dẫn
 gỡ (vd `~/.gemini` → Gemini CLI), nhưng không bao giờ được đưa vào script dọn.
+
+Cache chưa có quy tắc riêng được nhận diện theo vị trí và cấu trúc (`ExtraCaches.swift`): thư mục cache của
+mọi app Electron/Chromium trong `Application Support` (nhận ra nhờ `Code Cache` hoặc `GPUCache`), và mọi
+thư mục con đủ lớn của `~/Library/Caches`. Quét chuyên sâu thêm cache của app sandbox
+(`Containers/*/Data/Library/Caches`), module cache của clang và bản sao ứng dụng `*.code_sign_clone`
+trong `/var/folders`. Lịch sử phiên của các trợ lý AI (Claude Code, Codex, Antigravity) chỉ được báo dung
+lượng kèm hướng dẫn: không tái tạo được nên không bao giờ nằm trong script dọn.
 Test dùng `ToolEnvironment` giả nên không gọi CLI thật trên máy.
 
 Scanner chạy ngoài main actor, không theo symlink và không đi sang volume khác.
-Bỏ qua Library ngoài các đường dẫn đã liệt kê trong quy tắc, Photos, iCloud,
-media và app sandbox. Có thể dừng quét sau tác vụ hiện tại; một lệnh đo `du`
+Bỏ qua Library ngoài các đường dẫn đã liệt kê trong quy tắc và các vị trí cache nêu trên, Photos, iCloud
+và media. Có thể dừng quét sau tác vụ hiện tại; một lệnh đo `du`
 có timeout tối đa 10 phút. Quét thư mục chỉ quét thư mục đã chọn trong home,
 không bổ sung cache toàn cục.
 
@@ -130,15 +137,35 @@ cache và dữ liệu trong Library. Lỗi đo hiển thị “Không đo đư�
 Ứng dụng hệ thống và Deep Clean đang dùng được bảo vệ.
 
 **Rà dữ liệu liên quan** tạo danh sách bundle, preferences, cache, logs, saved state,
-HTTP storage, WebKit và sandbox container khớp chính xác bundle ID trong Library của người dùng.
-Các thư mục chỉ khớp tên hoặc hồ sơ ứng dụng cần chọn thủ công. Nếu còn bản cài dùng cùng
-bundle ID, dữ liệu liên quan được giữ lại. Không xóa Group Containers, Keychain, dữ liệu
-của người dùng khác, helper đặc quyền hay system extension; các mục này cần trình gỡ của nhà phát triển.
+HTTP storage, WebKit và sandbox container khớp chính xác bundle ID trong Library của người dùng,
+rồi mở rộng sang:
+
+- tác vụ nền trong `~/Library/LaunchAgents`, `/Library/LaunchAgents` và `/Library/LaunchDaemons` mang bundle ID
+  của app hoặc chạy chương trình bên trong app (được `launchctl bootout` trước khi gỡ);
+- Group Containers mà app khai báo trong chữ ký (`codesign --entitlements`); nhóm còn app khác dùng thì giữ;
+- thư mục cache, tạm và bản sao chữ ký của người dùng trong `/var/folders` mang đúng bundle ID;
+- helper trong `/Library/PrivilegedHelperTools`, dữ liệu `/Library/...` khớp bundle ID, liên kết trong
+  `/usr/local/bin` trỏ vào app và biên nhận gói cài (`pkgutil --forget`);
+- những gì Homebrew Cask ghi nhận app để lại (`Resources/cask-leftovers.json`, sinh bằng
+  `scripts/update-cask-leftovers.py`; chỉ lấy đường dẫn, nhãn launchd và mã gói, không bao giờ chạy lệnh
+  từ danh mục).
+
+Các mục chỉ khớp tên, hồ sơ ứng dụng, thư mục ẩn `~/.<tên app>` và mục trong danh mục không mang bundle ID
+cần chọn thủ công. Nếu còn bản cài dùng cùng bundle ID, dữ liệu liên quan được giữ lại. Mục ngoài home chỉ
+được nhận khi là con trực tiếp của một thư mục hệ thống trong danh sách cho phép; chúng gom vào một script
+chạy qua hộp thoại mật khẩu quản trị của macOS và bị xóa hẳn, không vào Thùng rác. Không đụng tới Keychain,
+dữ liệu của người dùng khác hay system extension. Sau khi gỡ, quyền riêng tư của app được đặt lại bằng
+`tccutil reset All`.
+
+**Tìm phần sót lại** liệt kê dữ liệu mang bundle ID mà không ứng dụng nào còn dùng — kể cả app nằm ngoài
+`/Applications` mà Spotlight biết. Chỉ sandbox container, Application Scripts, saved state và tác vụ nền
+trỏ tới chương trình không còn tồn tại được chọn sẵn, và chỉ khi không còn app nào cùng nhà phát triển;
+phần còn lại cần xem trước. Dùng chung màn hình xem trước và các bước kiểm tra của việc gỡ.
 
 Sau khi duyệt và xác nhận, ứng dụng phải đóng trước khi gỡ. App kiểm tra lại bundle ID,
 inode và đường dẫn thật; dùng `NSWorkspace.recycle` chuyển bundle vào Thùng rác trước,
 chỉ tiếp tục gỡ dữ liệu khi bundle tương ứng đã chuyển thành công. Lỗi từng phần được ghi
-trong kết quả; file không đủ quyền được giữ lại, không tự nâng quyền. Có thể khôi phục thủ công
+trong kết quả; ngoài script quản trị nêu trên, file không đủ quyền được giữ lại. Có thể khôi phục thủ công
 từ Thùng rác. Dung lượng chỉ được giải phóng khi người dùng dọn Thùng rác.
 Nhật ký và ánh xạ vị trí Thùng rác lưu tại `uninstalls/uninstall-UUID.json` trong thư mục dữ liệu app.
 

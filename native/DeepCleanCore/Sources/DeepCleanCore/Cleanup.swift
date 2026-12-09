@@ -17,6 +17,8 @@ public struct CleanupPlan: Identifiable, Sendable {
     public let home: String
     /// $TMPDIR của người dùng: chỗ duy nhất ngoài home được xóa (mục của "Quét chuyên sâu").
     public let temporaryDirectory: String
+    /// Mọi gốc ngoài home được phép xóa: $TMPDIR cùng thư mục cache (C) và bản sao chữ ký (X) cạnh nó.
+    public let systemRoots: [String]
     public var total: Int64 { uniqueBytes(items) }
 
     public static func validate(_ path: String, home: String, mustBeInsideHome: Bool = true, extraRoots: [String] = []) throws {
@@ -32,6 +34,7 @@ public struct CleanupPlan: Identifiable, Sendable {
                 temporaryDirectory: String = NSTemporaryDirectory()) throws {
         self.home = physicalPath(home)
         self.temporaryDirectory = userTemporaryDirectory(temporaryDirectory)
+        systemRoots = Array(Set([self.temporaryDirectory] + UninstallPlan.userRoots(temporaryDirectory))).sorted()
         id = UUID()
         // Keep commands needing local node_modules before removing those dependencies,
         // and run store/brew pruning last so they reclaim space freed by earlier steps.
@@ -46,7 +49,7 @@ public struct CleanupPlan: Identifiable, Sendable {
         let chosen = items.filter(\.selectable).sorted { rank($0) < rank($1) }
         guard !chosen.isEmpty else { throw CleanupError.noSelection }
         for item in chosen {
-            try Self.validate(item.path, home: self.home, mustBeInsideHome: item.clean.kind == .manual, extraRoots: [self.temporaryDirectory])
+            try Self.validate(item.path, home: self.home, mustBeInsideHome: item.clean.kind == .manual, extraRoots: systemRoots)
             if let cwd = item.clean.cwd { try Self.validate(cwd, home: self.home) }
         }
         // A selected parent directory subsumes a manual child deletion.
@@ -61,6 +64,8 @@ public struct CleanupPlan: Identifiable, Sendable {
             else if let i = groups.firstIndex(where: { $0[0].clean == item.clean }) { groups[i].append(item) }
         }
         steps = groups.count
+        let tempRoot = self.temporaryDirectory
+        let otherRoots = systemRoots.filter { $0 != tempRoot }.map { "|" + shellQuote($0) + "/?*" }.joined()
         var lines = [
             "#!/bin/bash", "# Deep Clean — xem lại trước khi chạy. Không thể hoàn tác dữ liệu đã xóa.",
             "# Ước tính là dữ liệu tìm thấy, không cam kết dung lượng giải phóng.",
@@ -68,7 +73,7 @@ public struct CleanupPlan: Identifiable, Sendable {
             "export PATH=\(shellQuote(ProcessRunner.environment["PATH"] ?? "/usr/bin:/bin"))",
             "CLEAN_HOME=\(shellQuote(self.home))", "CLEAN_TMP=\(shellQuote(self.temporaryDirectory))", "OK=0; FAIL=0; SKIP=0",
             "safe_rm() {",
-            "  case \"$1\" in \"$CLEAN_HOME\"/?*|\"$CLEAN_TMP\"/?*) ;; *) echo 'Từ chối đường dẫn ngoài home/$TMPDIR'; return 1 ;; esac",
+            "  case \"$1\" in \"$CLEAN_HOME\"/?*|\"$CLEAN_TMP\"/?*\(otherRoots)) ;; *) echo 'Từ chối đường dẫn ngoài home/$TMPDIR'; return 1 ;; esac",
             "  [ ! -L \"$1\" ] || { echo 'Từ chối symlink'; return 1; }",
             "  local parent real_parent",
             "  parent=$(/usr/bin/dirname -- \"$1\") || return 1",
@@ -105,7 +110,7 @@ public struct CleanupPlan: Identifiable, Sendable {
     }
     public func run(in directory: URL, onOutput: @escaping @Sendable (String) -> Void) throws -> CommandResult {
         for item in items {
-            try Self.validate(item.path, home: home, mustBeInsideHome: item.clean.kind == .manual, extraRoots: [temporaryDirectory])
+            try Self.validate(item.path, home: home, mustBeInsideHome: item.clean.kind == .manual, extraRoots: systemRoots)
             if let cwd = item.clean.cwd { try Self.validate(cwd, home: home) }
         }
         let file = try save(to: directory)

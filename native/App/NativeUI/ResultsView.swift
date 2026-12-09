@@ -138,7 +138,11 @@ private struct ItemRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(item.title)
-                    if item.category == .review {
+                    if item.permanentLoss {
+                        Text("Không tạo lại được").font(.caption)
+                            .padding(.horizontal, 6).padding(.vertical, 1)
+                            .background(.red.opacity(0.2), in: Capsule())
+                    } else if item.category == .review {
                         Text("Cần xem lại").font(.caption)
                             .padding(.horizontal, 6).padding(.vertical, 1)
                             .background(.orange.opacity(0.18), in: Capsule())
