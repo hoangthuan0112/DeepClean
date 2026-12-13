@@ -94,6 +94,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 @MainActor enum AppSession {
     static let model = AppModel()
     static let applications = ApplicationsModel()
+    static let memory = MemoryModel()
 }
 
 @main
@@ -208,8 +209,9 @@ struct DeepCleanApp: App {
             .init(ruleID: "preview", title: "Preview cache", tool: "preview", path: cache.path, scope: .global, category: .safe,
                   impact: "Fixture kiểm tra UI.", clean: .init(kind: .manual, command: "rm -rf -- " + shellQuote(cache.path)), size: 8192)
         ], home: fixture.path)
+        let pages = ["idle", "start", "smartScan", "progress", "results", "inspector", "applications", "memory", "history", "settings", "menubar", "script", "uninstall"]
         for dark in [false, true] {
-            for page in ["idle", "start", "smartScan", "progress", "results", "inspector", "applications", "history", "settings", "menubar", "script", "uninstall"] {
+            for page in pages {
                 let model = AppModel()
                 model.loadPreview()
                 if page == "idle" { model.history = []; model.resetScan() }
@@ -231,9 +233,11 @@ struct DeepCleanApp: App {
                 } else {
                     content = page == "menubar" ? AnyView(MenuBarView()) : AnyView(ContentView(previewPage: page, catalog: catalog,
                                                   previewFocused: page == "inspector" ? model.latest?.items.first?.id : nil))
-                    renderWidth = page == "menubar" ? 332 : width
+                    // Popover tự quyết bề rộng (bản Photonix nở thêm cột khi có ổ gắn ngoài).
+                    let fitting = NSHostingView(rootView: content.environmentObject(model)).fittingSize
+                    renderWidth = page == "menubar" ? max(332, fitting.width) : width
                     renderHeight = page == "menubar"
-                        ? NSHostingView(rootView: content.environmentObject(model).frame(width: 332)).fittingSize.height
+                        ? NSHostingView(rootView: content.environmentObject(model).frame(width: renderWidth)).fittingSize.height
                         : height
                 }
                 let root = content.environmentObject(model)
@@ -258,7 +262,7 @@ struct DeepCleanApp: App {
                 window.close()
             }
         }
-        print("PASS: rendered 20 native UI previews to \(directory.path)")
+        print("PASS: rendered \(pages.count * 2) native UI previews to \(directory.path)")
     }
     var body: some Scene {
         Window("Deep Clean", id: "main") {
