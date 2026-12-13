@@ -40,9 +40,11 @@ if ! echo "${base}" | grep -Eq '^[0-9]+\.[0-9]+$'; then
     exit 1
 fi
 
-# Commit của repo phụ (bản Photonix) cũng làm phiên bản tăng.
+# Commit của repo phụ (bản Photonix) cũng làm phiên bản tăng. Ở bản checkout
+# thường .git là thư mục, còn trong git worktree nó là một file trỏ về repo gốc:
+# chấp nhận cả hai, nếu không commit của repo phụ bị bỏ qua và phiên bản tụt.
 extra="${BUILD_NUMBER_EXTRA_ROOT:-}"
-if [ -n "${extra}" ] && [ -d "${extra}/.git" ]; then
+if [ -n "${extra}" ] && [ -e "${extra}/.git" ]; then
     if extra_build=$(git -C "${extra}" rev-list --count HEAD 2>/dev/null); then
         build=$((build + extra_build))
         if [ -n "${tag_time}" ]; then
