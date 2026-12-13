@@ -28,8 +28,10 @@
          prerelease "beta", nơi scripts/release.sh luôn để bản mới nhất. -->
     <key>DCBetaFeedURL</key><string>https://github.com/hoangthuan0112/DeepClean/releases/download/beta/appcast.xml</string>
     <key>SUPublicEDKey</key><string>$(SPARKLE_PUBLIC_KEY)</string>
-    <!-- Kiểm tra hằng ngày, không hỏi trước; người dùng tắt được trong Cài đặt. -->
+    <!-- Tự kiểm tra 12 giờ một lần (43200 giây; mặc định của Sparkle là 24 giờ),
+         không hỏi trước; người dùng tắt được trong Cài đặt. -->
     <key>SUEnableAutomaticChecks</key><true/>
+    <key>SUScheduledCheckInterval</key><integer>43200</integer>
     <!-- Tải ở chế độ nền; xong thì Cài đặt mời khởi động lại (AppUpdater.readyVersion). -->
     <key>SUAutomaticallyUpdate</key><true/>
 </dict></plist>
