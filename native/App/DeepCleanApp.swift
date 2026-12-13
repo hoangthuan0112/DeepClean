@@ -40,6 +40,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let stored = UserDefaults.standard.string(forKey: "appearanceMode").flatMap(AppAppearance.init(rawValue:)) ?? .system
         stored.applyToApplication()
         NSApp.activate(ignoringOtherApps: true)
+        // Khởi động Sparkle ngay lúc mở app và báo bằng bong bóng khi tải xong bản mới.
+        UpdateCallout.shared.start()
 
         let center = NotificationCenter.default
         windowObservers.append(

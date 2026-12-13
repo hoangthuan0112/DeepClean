@@ -1,3 +1,4 @@
+import AppKit
 import Combine
 import Foundation
 #if canImport(Sparkle)
@@ -16,7 +17,8 @@ import Sparkle
 ///
 /// Bản cập nhật tải sẵn ở chế độ nền (`SUAutomaticallyUpdate`). Sparkle sẽ cài
 /// lúc thoát app, nhưng Deep Clean thường nằm im trên thanh menu, nên khi tải
-/// xong Cài đặt hiện dòng "Khởi động lại để cập nhật" (`readyVersion`) và
+/// xong menu và Cài đặt hiện dòng "Khởi động lại để cập nhật" (`readyVersion`),
+/// UpdateCallout trỏ bong bóng vào biểu tượng trên thanh menu, và
 /// `installAndRelaunch()` cài ngay.
 @MainActor
 final class AppUpdater: NSObject, ObservableObject {
@@ -55,14 +57,50 @@ final class AppUpdater: NSObject, ObservableObject {
         }
         automaticallyChecks = controller.updater.automaticallyChecksForUpdates
         #endif
+        #if DEV_BUILD
+        simulateDownloadedUpdate()
+        #endif
     }
+
+    #if DEV_BUILD
+    /// Bản Dev không có Sparkle. Muốn thử luồng cập nhật trong đó:
+    ///   defaults write dev.deepclean.macos.dev DCSimulateUpdate 9.9.9
+    /// Vài giây sau khi mở app, phiên bản đó được coi như đã tải xong; "Cập nhật
+    /// ngay" mở lại app như thể đã cài, và việc giả lập kết thúc.
+    private static let simulateKey = "DCSimulateUpdate"
+
+    private static var simulating: Bool {
+        UserDefaults.standard.string(forKey: simulateKey) != nil
+    }
+
+    private func simulateDownloadedUpdate() {
+        guard let version = UserDefaults.standard.string(forKey: Self.simulateKey) else { return }
+        UserDefaults.standard.removeObject(forKey: UpdateCallout.shownKey)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
+            self?.readyVersion = version
+        }
+    }
+
+    private func finishSimulatedUpdate() {
+        UserDefaults.standard.removeObject(forKey: Self.simulateKey)
+        readyVersion = nil
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/bin/sh")
+        process.arguments = ["-c", "sleep 1; /usr/bin/open \"$0\"", Bundle.main.bundlePath]
+        try? process.run()
+        NSApplication.shared.terminate(nil)
+    }
+    #endif
 
     /// Bản build này có tự cập nhật được không.
     var isAvailable: Bool {
+        #if DEV_BUILD
+        if Self.simulating { return true }
+        #endif
         #if canImport(Sparkle)
-        controller != nil
+        return controller != nil
         #else
-        false
+        return false
         #endif
     }
 
@@ -106,6 +144,9 @@ final class AppUpdater: NSObject, ObservableObject {
 
     /// Cài bản đã tải và mở lại app.
     func installAndRelaunch() {
+        #if DEV_BUILD
+        if Self.simulating { return finishSimulatedUpdate() }
+        #endif
         #if canImport(Sparkle)
         guard let installNow else { return }
         self.installNow = nil
