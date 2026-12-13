@@ -743,16 +743,6 @@
         }
       }
     },
-    "Giải phóng RAM & swap…" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Free Up RAM & Swap…"
-          }
-        }
-      }
-    },
     "Giải phóng RAM: xả bộ nhớ đệm đĩa (cần mật khẩu quản trị)" : {
       "localizations" : {
         "en" : {
