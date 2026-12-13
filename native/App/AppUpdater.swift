@@ -24,7 +24,7 @@ import Sparkle
 final class AppUpdater: NSObject, ObservableObject {
     static let shared = AppUpdater()
 
-    /// Tự kiểm tra cập nhật hằng ngày.
+    /// Tự kiểm tra cập nhật 12 giờ một lần (`SUScheduledCheckInterval`).
     @Published private(set) var automaticallyChecks = false
     /// Máy này có nhận cả bản beta không (`DCBetaFeedURL`) — thiết lập riêng của app.
     @Published private(set) var receivesBetas = UserDefaults.standard.bool(forKey: AppUpdater.betaKey)
