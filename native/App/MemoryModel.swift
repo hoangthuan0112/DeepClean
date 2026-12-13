@@ -102,13 +102,13 @@ final class MemoryModel: ObservableObject {
                 try? await Task.sleep(for: .seconds(1))
                 let after = SystemSnapshot.read()
                 let report = MemoryReclaimReport(before: before, after: after)
-                notice = Self.notice(title: "Đã xả bộ nhớ đệm", report: report)
-                showQuickResult(report.memoryFreed > 0 ? "Đã giải phóng \(memory(report.memoryFreed))" : "RAM đã gọn, không còn gì để xả")
+                notice = Self.notice(title: String(localized: "Đã xả bộ nhớ đệm"), report: report)
+                showQuickResult(report.memoryFreed > 0 ? String(localized: "Đã giải phóng \(memory(report.memoryFreed))") : String(localized: "RAM đã gọn, không còn gì để xả"))
             case .cancelled:
                 break
             case .failed(let message):
-                notice = Notice(title: "Không giải phóng được RAM", detail: message, isError: true)
-                showQuickResult("Không giải phóng được RAM", failed: true)
+                notice = Notice(title: String(localized: "Không giải phóng được RAM"), detail: message, isError: true)
+                showQuickResult(String(localized: "Không giải phóng được RAM"), failed: true)
             }
             activity = nil
             refresh()
@@ -159,15 +159,15 @@ final class MemoryModel: ObservableObject {
             let report = MemoryReclaimReport(before: before, after: SystemSnapshot.read())
             selected.subtract(closed.map(\.id))
             if closed.isEmpty {
-                notice = Notice(title: "Chưa thoát được ứng dụng nào",
-                                detail: "Các ứng dụng có thể đang hỏi lưu tài liệu. Hãy xử lý trong cửa sổ của chúng rồi thử lại.",
+                notice = Notice(title: String(localized: "Chưa thoát được ứng dụng nào"),
+                                detail: String(localized: "Các ứng dụng có thể đang hỏi lưu tài liệu. Hãy xử lý trong cửa sổ của chúng rồi thử lại."),
                                 isError: true)
             } else {
-                var result = Self.notice(title: reopen ? "Đã khởi động lại \(closed.count) ứng dụng" : "Đã thoát \(closed.count) ứng dụng",
+                var result = Self.notice(title: reopen ? String(localized: "Đã khởi động lại \(closed.count) ứng dụng") : String(localized: "Đã thoát \(closed.count) ứng dụng"),
                                          report: report)
                 if !stillOpen.isEmpty {
                     result = Notice(title: result.title,
-                                    detail: result.detail + " Còn mở: " + stillOpen.map(\.name).joined(separator: ", ") + " (có thể đang hỏi lưu tài liệu).")
+                                    detail: result.detail + " " + String(localized: "Còn mở: \(stillOpen.map(\.name).joined(separator: ", ")) (có thể đang hỏi lưu tài liệu)."))
                 }
                 notice = result
             }
@@ -177,12 +177,11 @@ final class MemoryModel: ObservableObject {
     }
 
     private static func notice(title: String, report: MemoryReclaimReport) -> Notice {
-        func change(_ value: Int64, _ label: String) -> String {
-            value > 0 ? "\(label) giảm \(memory(value))" : "\(label) không đổi"
-        }
-        var detail = change(report.memoryFreed, "RAM đang dùng") + ", " + change(report.swapFreed, "swap") + "."
+        let ram = report.memoryFreed > 0 ? String(localized: "RAM đang dùng giảm \(memory(report.memoryFreed))") : String(localized: "RAM đang dùng không đổi")
+        let swap = report.swapFreed > 0 ? String(localized: "swap giảm \(memory(report.swapFreed))") : String(localized: "swap không đổi")
+        var detail = ram + ", " + swap + "."
         if report.swapFreed <= 0 {
-            detail += " Swap thường giảm dần trong vài phút khi macOS đọc lại các trang đã ghi ra ổ đĩa."
+            detail += " " + String(localized: "Swap thường giảm dần trong vài phút khi macOS đọc lại các trang đã ghi ra ổ đĩa.")
         }
         return Notice(title: title, detail: detail)
     }

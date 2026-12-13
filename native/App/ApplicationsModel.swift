@@ -99,7 +99,7 @@ final class ApplicationsModel: ObservableObject {
     }
     func sizeLabel(for app: InstalledApplication) -> String {
         if let size = bundleSizes[app.id] { return bytes(size) }
-        return unmeasured.contains(app.id) ? "Không đo được" : "Đang đo…"
+        return unmeasured.contains(app.id) ? String(localized: "Không đo được") : String(localized: "Đang đo…")
     }
     func prepare(coordinator: AppModel) {
         guard !coordinator.busy, !preparing, !loading, !chosen.isEmpty else { return }
@@ -129,7 +129,7 @@ final class ApplicationsModel: ObservableObject {
                     let fresh = try ApplicationInventory.scan(ownBundleID: ownID, ownPath: ownPath)
                     return try UninstallPlan.orphans(allApplications: fresh.applications)
                 }.value
-                guard !next.artifacts.isEmpty else { error = "Không tìm thấy phần sót lại nào của ứng dụng đã gỡ."; return }
+                guard !next.artifacts.isEmpty else { error = String(localized: "Không tìm thấy phần sót lại nào của ứng dụng đã gỡ."); return }
                 selectedArtifacts = Set(next.artifacts.filter(\.selectedByDefault).map(\.id))
                 report = []; finished = false; plan = next
             } catch { self.error = error.localizedDescription }
@@ -140,7 +140,7 @@ final class ApplicationsModel: ObservableObject {
         plan.artifacts.filter { $0.needsAdmin && selectedArtifacts.contains($0.id) }.count
     }
     func runningNames(for plan: UninstallPlan) -> [String] {
-        runningApplications(for: plan).map { $0.localizedName ?? $0.bundleIdentifier ?? "Ứng dụng" }
+        runningApplications(for: plan).map { $0.localizedName ?? $0.bundleIdentifier ?? String(localized: "Ứng dụng") }
     }
     private func runningApplications(for plan: UninstallPlan) -> [NSRunningApplication] {
         NSWorkspace.shared.runningApplications.filter { running in
@@ -183,10 +183,10 @@ final class ApplicationsModel: ObservableObject {
             let closing = runningNames(for: plan)
             let stuck = await quitRunning(for: plan)
             guard stuck.isEmpty else {
-                error = "Không đóng được: " + stuck.joined(separator: ", ") + ". Hãy đóng thủ công rồi thử lại."
+                error = String(localized: "Không đóng được: \(stuck.joined(separator: ", ")). Hãy đóng thủ công rồi thử lại.")
                 return
             }
-            if !closing.isEmpty { report.append("✓ Đã đóng: " + closing.joined(separator: ", ")) }
+            if !closing.isEmpty { report.append(String(localized: "✓ Đã đóng: \(closing.joined(separator: ", "))")) }
             do {
                 targets = try await Task.detached(priority: .userInitiated) {
                     let fresh = try ApplicationInventory.scan(ownBundleID: ownID, ownPath: ownPath)
@@ -197,7 +197,7 @@ final class ApplicationsModel: ObservableObject {
                 let appTargets = targets.filter { $0.kind == .application }
                 let appResult = await recycle(appTargets.map(\.path))
                 moved.merge(appResult.0, uniquingKeysWith: { a, _ in a })
-                if let error = appResult.1 { report.append("Không chuyển được một số ứng dụng: " + error) }
+                if let error = appResult.1 { report.append(String(localized: "Không chuyển được một số ứng dụng: \(error)")) }
                 let fresh = try await Task.detached(priority: .userInitiated) {
                     try ApplicationInventory.scan(ownBundleID: ownID, ownPath: ownPath)
                 }.value
@@ -221,11 +221,11 @@ final class ApplicationsModel: ObservableObject {
                 let labels = dataTargets.compactMap(plan.launchAgentLabel)
                 if !labels.isEmpty {
                     await Task.detached(priority: .userInitiated) { labels.forEach(UninstallPlan.stopLaunchAgent) }.value
-                    report.append("✓ Đã dừng tác vụ nền: " + labels.joined(separator: ", "))
+                    report.append(String(localized: "✓ Đã dừng tác vụ nền: \(labels.joined(separator: ", "))"))
                 }
                 let dataResult = await recycle(roots)
                 moved.merge(dataResult.0, uniquingKeysWith: { a, _ in a })
-                if let error = dataResult.1 { report.append("Không chuyển được một số dữ liệu: " + error) }
+                if let error = dataResult.1 { report.append(String(localized: "Không chuyển được một số dữ liệu: \(error)")) }
                 // Phần cấp hệ thống: một script, một lần hỏi mật khẩu.
                 if !adminTargets.isEmpty {
                     let script = try plan.adminScript(adminTargets)
@@ -234,24 +234,24 @@ final class ApplicationsModel: ObservableObject {
                             if line.hasPrefix("OK ") { removed.insert(String(line.dropFirst(3))) }
                         }
                     } else {
-                        report.append("– Chưa gỡ phần cấp hệ thống: bạn đã hủy hộp thoại mật khẩu hoặc lệnh không chạy được.")
+                        report.append(String(localized: "– Chưa gỡ phần cấp hệ thống: bạn đã hủy hộp thoại mật khẩu hoặc lệnh không chạy được."))
                     }
                 }
                 // Permissions belong to the bundle ID: forget them once no copy of the app remains.
                 let gone = owners.subtracting(remainingIDs).sorted()
                 let reset = await Task.detached(priority: .userInitiated) { gone.filter(UninstallPlan.resetPrivacy) }.value
-                if !reset.isEmpty { report.append("✓ Đã đặt lại quyền riêng tư của: " + reset.joined(separator: ", ")) }
+                if !reset.isEmpty { report.append(String(localized: "✓ Đã đặt lại quyền riêng tư của: \(reset.joined(separator: ", "))")) }
             } catch { self.error = error.localizedDescription; report.append(error.localizedDescription) }
             for target in targets {
-                if removed.contains(target.path) { report.append("✓ Đã xóa (quyền quản trị): " + target.path); continue }
+                if removed.contains(target.path) { report.append(String(localized: "✓ Đã xóa (quyền quản trị): \(target.path)")); continue }
                 let success = moved[target.path] != nil || moved.keys.contains { target.path.hasPrefix($0 + "/") }
-                report.append((success ? "✓ Đã chuyển vào Thùng rác: " : "– Giữ lại / không gỡ được: ") + target.path)
+                report.append(success ? String(localized: "✓ Đã chuyển vào Thùng rác: \(target.path)") : String(localized: "– Giữ lại / không gỡ được: \(target.path)"))
             }
             // Mục đã chọn nhưng bị bỏ qua vì thay đổi sau khi xem trước.
             let targeted = Set(targets.map(\.path))
             for artifact in plan.artifacts where selected.contains(artifact.id) && !targeted.contains(artifact.path)
                 && UninstallPlan.itemExists(artifact.path) && !targets.isEmpty {
-                report.append("– Giữ lại (đã thay đổi sau khi xem trước): " + artifact.path)
+                report.append(String(localized: "– Giữ lại (đã thay đổi sau khi xem trước): \(artifact.path)"))
             }
             changedAnything = !moved.isEmpty || !removed.isEmpty
             do {
@@ -259,7 +259,7 @@ final class ApplicationsModel: ObservableObject {
                 try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
                 let record: [String: Any] = ["date": ISO8601DateFormatter().string(from: Date()), "applications": plan.applications.map(\.path), "movedToTrash": moved, "removedAsAdmin": removed.sorted(), "log": report]
                 try JSONSerialization.data(withJSONObject: record, options: [.prettyPrinted, .sortedKeys]).write(to: directory.appendingPathComponent("uninstall-\(plan.id.uuidString).json"), options: .atomic)
-            } catch { self.error = "Không lưu được nhật ký: " + error.localizedDescription }
+            } catch { self.error = String(localized: "Không lưu được nhật ký: \(error.localizedDescription)") }
             finished = true
             applications.removeAll { moved[$0.path] != nil }
             self.selected.subtract(Set(moved.keys))

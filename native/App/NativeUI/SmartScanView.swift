@@ -96,17 +96,17 @@ struct SystemSummaryBox: View {
             VStack(spacing: 10) {
                 if let disk = snapshot.disk {
                     MeterRow(title: disk.name,
-                             detail: "\(bytes(disk.available)) trống trên \(bytes(disk.total))"
+                             detail: String(localized: "\(bytes(disk.available)) trống trên \(bytes(disk.total))")
                                 + (health.map { " · \($0.title)" } ?? ""),
                              value: disk.usedFraction, systemImage: "internaldrive")
                 }
-                MeterRow(title: "Bộ nhớ",
+                MeterRow(title: String(localized: "Bộ nhớ"),
                          detail: "\(bytes(snapshot.memoryUsed)) / \(bytes(snapshot.memoryTotal))",
                          value: snapshot.memoryFraction, systemImage: "memorychip") {
                     QuickFreeMemoryButton(memoryModel: AppSession.memory)
                 }
                 MeterRow(title: "Swap",
-                         detail: snapshot.swapUsed > 0 ? bytes(snapshot.swapUsed) : "Không dùng",
+                         detail: snapshot.swapUsed > 0 ? bytes(snapshot.swapUsed) : String(localized: "Không dùng"),
                          value: snapshot.swapFraction, systemImage: "arrow.left.arrow.right") {
                     if let openMemory {
                         Button(action: openMemory) { Image(systemName: "arrow.up.right.circle") }
@@ -120,8 +120,8 @@ struct SystemSummaryBox: View {
                              detail: (sensors.cpuUsage.map { "\(Int(($0 * 100).rounded()))%" } ?? "–") + temp,
                              value: sensors.cpuUsage ?? 0, systemImage: "cpu")
                     ForEach(Array(sensors.fans.enumerated()), id: \.offset) { i, fan in
-                        MeterRow(title: sensors.fans.count > 1 ? "Quạt \(i + 1)" : "Quạt",
-                                 detail: "\(Int(fan.rpm.rounded())) vòng/phút",
+                        MeterRow(title: sensors.fans.count > 1 ? String(localized: "Quạt \(i + 1)") : String(localized: "Quạt"),
+                                 detail: String(localized: "\(Int(fan.rpm.rounded())) vòng/phút"),
                                  value: fan.fraction, systemImage: "fan")
                     }
                 }
@@ -175,7 +175,7 @@ struct QuickFreeMemoryButton: View {
                 Button { memoryModel.freeMemory() } label: { Image(systemName: "wand.and.sparkles") }
                     .buttonStyle(.borderless)
                     .disabled(memoryModel.working)
-                    .help(memoryModel.quickResult ?? "Giải phóng RAM: xả bộ nhớ đệm đĩa (cần mật khẩu quản trị)")
+                    .help(memoryModel.quickResult ?? String(localized: "Giải phóng RAM: xả bộ nhớ đệm đĩa (cần mật khẩu quản trị)"))
             }
         }
     }

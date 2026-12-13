@@ -90,17 +90,17 @@ public struct DiskHealth: Sendable, Equatable {
     }
     public var title: String {
         switch status {
-        case .verified: return "Tốt"
-        case .failing: return "Sắp hỏng — sao lưu ngay"
-        case .unsupported: return "Không hỗ trợ SMART"
-        case .unknown: return "Không rõ"
+        case .verified: return localized("Tốt")
+        case .failing: return localized("Sắp hỏng — sao lưu ngay")
+        case .unsupported: return localized("Không hỗ trợ SMART")
+        case .unknown: return localized("Không rõ")
         }
     }
 
     /// Ghép thông tin volume / physical store / ổ vật lý. Ổ APFS giữ tên và SMART ở ổ vật lý (vd. disk0).
     public static func from(volume: [String: Any], device: [String: Any]?) -> DiskHealth {
         let source = device ?? volume
-        let model = (source["MediaName"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "Ổ khởi động"
+        let model = (source["MediaName"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? localized("Ổ khởi động")
         let smart = source["SMARTStatus"] as? String ?? volume["SMARTStatus"] as? String ?? ""
         return DiskHealth(model: model, smart: smart, solidState: source["SolidState"] as? Bool ?? true)
     }

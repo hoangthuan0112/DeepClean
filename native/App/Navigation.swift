@@ -10,10 +10,10 @@ enum SidebarItem: String, Hashable, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .smartScan: return "Smart Scan"
-        case .applications: return "Ứng dụng"
-        case .memory: return "Bộ nhớ"
-        case .history: return "Lịch sử quét"
-        case .settings: return "Cài đặt"
+        case .applications: return String(localized: "Ứng dụng")
+        case .memory: return String(localized: "Bộ nhớ")
+        case .history: return String(localized: "Lịch sử quét")
+        case .settings: return String(localized: "Cài đặt")
         }
     }
     /// Icon SF Symbols cho bản native; bản Photonix có icon riêng của nó.

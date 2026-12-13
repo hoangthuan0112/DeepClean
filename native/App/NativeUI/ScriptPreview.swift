@@ -28,7 +28,7 @@ struct ScriptPreview: View {
             if model.running || model.finished {
                 GroupBox("Kết quả") {
                     ScrollView {
-                        Text(model.output.isEmpty ? "Đang chạy…" : model.output)
+                        Text(model.output.isEmpty ? String(localized: "Đang chạy…") : model.output)
                             .font(.callout.monospaced())
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }

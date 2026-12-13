@@ -119,7 +119,7 @@ extension UninstallPlan {
     /// Runs the script as root behind the standard macOS password dialog. Nil when the user cancels.
     public static func runAsAdmin(_ script: String) -> CommandResult? {
         let encoded = Data(script.utf8).base64EncodedString()
-        let source = "do shell script \"/bin/echo \(encoded) | /usr/bin/base64 -D | /bin/bash\" with prompt \"Deep Clean cần quyền quản trị để gỡ các thành phần cấp hệ thống của ứng dụng.\" with administrator privileges"
+        let source = "do shell script \"/bin/echo \(encoded) | /usr/bin/base64 -D | /bin/bash\" with prompt \(appleScriptQuote(localized("Deep Clean cần quyền quản trị để gỡ các thành phần cấp hệ thống của ứng dụng."))) with administrator privileges"
         guard let result = try? ProcessRunner.run("/usr/bin/osascript", ["-e", source], timeout: 300) else { return nil }
         return result.code == 0 && !result.timedOut ? result : nil
     }
@@ -198,24 +198,24 @@ extension UninstallPlan {
                 let size = result.code == 0 ? result.output.split(whereSeparator: \.isWhitespace).first.flatMap { Int64($0) }.map { $0 * 1024 } : nil
                 let needsAdmin = system && !fm.isWritableFile(atPath: (path as NSString).deletingLastPathComponent)
                 artifacts[path] = .init(path: path, title: title, kind: kind, owners: [owner], size: size,
-                                        note: note + (needsAdmin ? " Cần mật khẩu quản trị; sẽ bị xóa hẳn, không vào Thùng rác." : ""),
+                                        note: note + (needsAdmin ? localized(" Cần mật khẩu quản trị; sẽ bị xóa hẳn, không vào Thùng rác.") : ""),
                                         fileNumber: identity.0, deviceNumber: identity.1, system: system, needsAdmin: needsAdmin)
             } catch is CancellationError { throw CancellationError() }
             catch { skipped.append(.init(path: path, reason: error.localizedDescription)) }
         }
         // Sandbox data exists only for one app: without that app it is dead weight.
-        let certain = ["Containers": "Dữ liệu sandbox", "Application Scripts": "Script ứng dụng", "Saved Application State": "Trạng thái cửa sổ"]
-        let likely = ["Caches": "Cache", "HTTPStorages": "HTTP storage", "WebKit": "WebKit", "Preferences": "Cài đặt", "Application Support": "Dữ liệu hỗ trợ", "Logs": "Logs"]
+        let certain = ["Containers": localized("Dữ liệu sandbox"), "Application Scripts": localized("Script ứng dụng"), "Saved Application State": localized("Trạng thái cửa sổ")]
+        let likely = ["Caches": "Cache", "HTTPStorages": "HTTP storage", "WebKit": "WebKit", "Preferences": localized("Cài đặt"), "Application Support": localized("Dữ liệu hỗ trợ"), "Logs": "Logs"]
         for (folder, title) in certain.merging(likely, uniquingKeysWith: { a, _ in a }).sorted(by: { $0.key < $1.key }) {
             for entry in ((try? fm.contentsOfDirectory(atPath: library + folder)) ?? []).sorted() {
                 let id = identifier(of: entry)
                 guard orphan(id) else { continue }
                 let preselect = certain[folder] != nil && sure(id)
                 try add(library + folder + "/" + entry, title: title, kind: preselect ? .exactData : .reviewData, owner: id,
-                        note: "Không còn ứng dụng nào trên máy có bundle ID \(id)."
-                              + (folder == "Containers" ? " Có thể còn tài liệu hoặc dữ liệu cá nhân của ứng dụng đó; khôi phục được từ Thùng rác cho tới khi bạn dọn Thùng rác." : "")
-                              + (preselect ? "" : certain[folder] != nil ? " Vẫn còn ứng dụng cùng nhà phát triển; hãy kiểm tra trước khi chọn."
-                                                                         : " Có thể thuộc một công cụ không phải ứng dụng; mặc định không chọn."))
+                        note: localized("Không còn ứng dụng nào trên máy có bundle ID \(id).")
+                              + (folder == "Containers" ? localized(" Có thể còn tài liệu hoặc dữ liệu cá nhân của ứng dụng đó; khôi phục được từ Thùng rác cho tới khi bạn dọn Thùng rác.") : "")
+                              + (preselect ? "" : certain[folder] != nil ? localized(" Vẫn còn ứng dụng cùng nhà phát triển; hãy kiểm tra trước khi chọn.")
+                                                                         : localized(" Có thể thuộc một công cụ không phải ứng dụng; mặc định không chọn.")))
             }
         }
         // Only the cache (C) and code-sign clone (X) folders: the temp folder holds lock and log files in use.
@@ -223,7 +223,7 @@ extension UninstallPlan {
             for entry in ((try? fm.contentsOfDirectory(atPath: root)) ?? []).sorted() where orphan(entry) && !isSymlink(root + "/" + entry) {
                 var isDirectory: ObjCBool = false
                 guard fm.fileExists(atPath: root + "/" + entry, isDirectory: &isDirectory), isDirectory.boolValue else { continue }
-                try add(root + "/" + entry, title: "Cache của hệ thống", kind: sure(entry) ? .exactData : .reviewData, owner: entry, note: "Thư mục tạm macOS tạo riêng cho \(entry), ứng dụng không còn trên máy.")
+                try add(root + "/" + entry, title: localized("Cache của hệ thống"), kind: sure(entry) ? .exactData : .reviewData, owner: entry, note: localized("Thư mục tạm macOS tạo riêng cho \(entry), ứng dụng không còn trên máy."))
             }
         }
         // App groups: orphaned only when no installed app declares the group or shares its team.
@@ -245,24 +245,25 @@ extension UninstallPlan {
                 if rest.hasPrefix("group.") { rest = String(rest.dropFirst(6)) }
                 // Without a team prefix the rest must be a bundle ID nobody owns.
                 guard hasTeam ? !owned(rest) : orphan(rest) else { continue }
-                try add(groupRoot + "/" + group, title: "Dữ liệu nhóm ứng dụng", kind: .reviewData, owner: group,
-                        note: "Không ứng dụng nào đang cài khai báo nhóm \(group)" + (hasTeam ? " hay cùng nhà phát triển \(first)." : ".")
-                              + " Có thể còn tài liệu hoặc dữ liệu cá nhân của ứng dụng đã gỡ.")
+                try add(groupRoot + "/" + group, title: localized("Dữ liệu nhóm ứng dụng"), kind: .reviewData, owner: group,
+                        note: (hasTeam ? localized("Không ứng dụng nào đang cài khai báo nhóm \(group) hay cùng nhà phát triển \(first).")
+                                       : localized("Không ứng dụng nào đang cài khai báo nhóm \(group)."))
+                              + localized(" Có thể còn tài liệu hoặc dữ liệu cá nhân của ứng dụng đã gỡ."))
             }
         }
         // Jobs whose program no longer exists, and command links that point nowhere.
         for (folder, system) in [(library + "LaunchAgents", false), (systemRoot + "/Library/LaunchAgents", true), (systemRoot + "/Library/LaunchDaemons", true)] {
             for file in ((try? fm.contentsOfDirectory(atPath: folder)) ?? []).sorted() {
                 guard let job = job(folder + "/" + file), !apple(job.label), !job.programs.isEmpty, job.programs.allSatisfy({ !itemExists($0) }) else { continue }
-                try add(folder + "/" + file, title: system ? "Tác vụ nền cấp hệ thống" : "Tác vụ nền khi đăng nhập", kind: .exactData, owner: job.label,
-                        note: "Tác vụ \(job.label) trỏ tới \(job.programs[0]), tệp này không còn tồn tại.", system: system)
+                try add(folder + "/" + file, title: system ? localized("Tác vụ nền cấp hệ thống") : localized("Tác vụ nền khi đăng nhập"), kind: .exactData, owner: job.label,
+                        note: localized("Tác vụ \(job.label) trỏ tới \(job.programs[0]), tệp này không còn tồn tại."), system: system)
             }
         }
         let bin = systemRoot + "/usr/local/bin"
         for link in ((try? fm.contentsOfDirectory(atPath: bin)) ?? []).sorted() where isSymlink(bin + "/" + link) {
             guard let target = try? fm.destinationOfSymbolicLink(atPath: bin + "/" + link), target.hasPrefix("/Applications/") || target.hasPrefix(home + "/Applications/"),
                   !itemExists(target) else { continue }
-            try add(bin + "/" + link, title: "Lệnh dòng lệnh", kind: .exactData, owner: link, note: "Liên kết tới \(target), ứng dụng không còn trên máy.", system: true)
+            try add(bin + "/" + link, title: localized("Lệnh dòng lệnh"), kind: .exactData, owner: link, note: localized("Liên kết tới \(target), ứng dụng không còn trên máy."), system: true)
         }
         return .init(applications: [], artifacts: artifacts.values.sorted { ($0.selectedByDefault ? 0 : 1, $0.path) < ($1.selectedByDefault ? 0 : 1, $1.path) }, skipped: skipped, home: home,
                      keptBundleIDs: Set(allApplications.compactMap(\.bundleID)), userRoots: userRoots, systemRoot: systemRoot)

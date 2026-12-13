@@ -120,8 +120,8 @@ public final class Scanner {
             }
         }
         if rule.manualAllowed == false {
-            if let guide = rule.guide { return .init(kind: .guide, command: guide) }
-            return .init(kind: .unavailable, command: "Cần cài \(rule.official?.requires ?? rule.tool) để dọn bằng lệnh chính thức.")
+            if let guide = rule.guide { return .init(kind: .guide, command: localizedRule(guide)) }
+            return .init(kind: .unavailable, command: localized("Cần cài \(rule.official?.requires ?? rule.tool) để dọn bằng lệnh chính thức."))
         }
         return .init(kind: .manual, command: "rm -rf -- " + shellQuote(path), prelude: rule.prelude)
     }
@@ -135,9 +135,10 @@ public final class Scanner {
         if locked, let parent, !projectHas(parent, ["pnpm-lock.yaml"]) {
             impact = impact.components(separatedBy: " Dự án dùng pnpm:").first ?? impact
         }
-        var found = ScanItem(ruleID: rule.id, title: rule.title, tool: rule.tool, path: path,
+        // Dịch sau khi cắt: bảng Rules có cả bản đầy đủ lẫn phần trước " Dự án dùng pnpm:".
+        var found = ScanItem(ruleID: rule.id, title: localizedRule(rule.title), tool: rule.tool, path: path,
                              scope: parent == nil ? .global : .project, category: locked ? rule.lockedCategory ?? rule.category : rule.category,
-                             impact: impact, clean: clean(rule, path, parent: parent))
+                             impact: localizedRule(impact), clean: clean(rule, path, parent: parent))
         found.permanent = rule.permanent
         return found
     }
@@ -153,19 +154,19 @@ public final class Scanner {
     }
     public func scan() throws -> ScanResult {
         try Task.checkCancellation()
-        skipped = catalog.skipped
+        skipped = catalog.skipped.map { .init(path: $0.path, reason: localizedRule($0.reason)) }
         if config.includeGlobal {
-            report("Kiểm tra cache toàn cục", phase: .global)
+            report(localized("Kiểm tra cache toàn cục"), phase: .global)
             for rule in catalog.global where rule.deep != true || config.deepScan {
                 try Task.checkCancellation()
                 for path in (rule.paths ?? []) + subdirPaths(rule) where directory(URL(fileURLWithPath: path)) { add(item(rule, path: path)) }
             }
-            report("Kiểm tra gói và phiên bản đã cài", phase: .installed)
+            report(localized("Kiểm tra gói và phiên bản đã cài"), phase: .installed)
             try collectInstalled()
-            report("Kiểm tra model AI và công cụ CLI", phase: .installed)
+            report(localized("Kiểm tra model AI và công cụ CLI"), phase: .installed)
             try collectAIModels()
             try collectToolInstalls()
-            report("Kiểm tra cache chưa có quy tắc và lịch sử phiên AI", phase: .installed)
+            report(localized("Kiểm tra cache chưa có quy tắc và lịch sử phiên AI"), phase: .installed)
             try collectOtherCaches()
             try collectAISessions()
             try collectUnknownLarge()
@@ -188,7 +189,7 @@ public final class Scanner {
             do {
                 children = try fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey, .volumeIdentifierKey])
             } catch {
-                skipped.append(.init(path: dir.path, reason: "Không đọc được thư mục: " + error.localizedDescription)); return
+                skipped.append(.init(path: dir.path, reason: localized("Không đọc được thư mục: \(error.localizedDescription)"))); return
             }
             visited += 1
             if visited % 100 == 0 { report(displayPath(dir.path, home: config.home.path), phase: .projects) }
@@ -200,7 +201,7 @@ public final class Scanner {
                 if blocked.contains(child.path) || forbiddenNames.contains(name) || catalog.neverSuffix.contains(where: name.hasSuffix) { continue }
                 if dir.path == config.home.path && name.hasPrefix(".") { continue }
                 if promptPaths.contains(child.path) {
-                    skipped.append(.init(path: child.path, reason: "macOS sẽ hỏi quyền truy cập thư mục này — đã bỏ qua. Bật \"Quét cả Desktop, Documents và Downloads\" trong Cài đặt, hoặc dùng \"Chọn thư mục\" để quét dự án bên trong."))
+                    skipped.append(.init(path: child.path, reason: localized("macOS sẽ hỏi quyền truy cập thư mục này — đã bỏ qua. Bật \"Quét cả Desktop, Documents và Downloads\" trong Cài đặt, hoặc dùng \"Chọn thư mục\" để quét dự án bên trong.")))
                     continue
                 }
                 if named(name) {
@@ -210,33 +211,33 @@ public final class Scanner {
                 try walk(child, depth: depth + 1, volume: volume)
             }
         }
-        report("Tìm thư mục dự án", phase: .projects)
+        report(localized("Tìm thư mục dự án"), phase: .projects)
         for root in config.roots {
             guard directory(root) else { continue }
             guard root.path == config.home.path || root.path.hasPrefix(config.home.path + "/"),
                   !blocked.contains(where: { root.path == $0 || root.path.hasPrefix($0 + "/") }) else {
-                skipped.append(.init(path: root.path, reason: "Ngoài phạm vi home hoặc thuộc thư mục được bỏ qua.")); continue
+                skipped.append(.init(path: root.path, reason: localized("Ngoài phạm vi home hoặc thuộc thư mục được bỏ qua."))); continue
             }
             try walk(root, depth: 0, volume: values(root)?.volumeIdentifier.map { String(describing: $0) })
         }
         for path in tooDeep {
-            skipped.append(.init(path: path, reason: "Sâu hơn \(config.maxDepth) cấp thư mục — không quét tiếp bên trong."))
+            skipped.append(.init(path: path, reason: localized("Sâu hơn \(config.maxDepth) cấp thư mục — không quét tiếp bên trong.")))
         }
         if tooDeepCount > tooDeep.count {
-            skipped.append(.init(path: config.home.path, reason: "Còn \(tooDeepCount - tooDeep.count) thư mục khác sâu hơn \(config.maxDepth) cấp không được quét."))
+            skipped.append(.init(path: config.home.path, reason: localized("Còn \(tooDeepCount - tooDeep.count) thư mục khác sâu hơn \(config.maxDepth) cấp không được quét.")))
         }
         var sized: [ScanItem] = []
         let list = Array(candidates.values)
         for (index, var item) in list.enumerated() {
             try Task.checkCancellation()
-            report("Đo " + displayPath(item.path, home: config.home.path), phase: .sizing, fraction: Double(index) / Double(max(1, list.count)), measuredBytes: uniqueBytes(sized))
+            report(localized("Đo \(displayPath(item.path, home: config.home.path))"), phase: .sizing, fraction: Double(index) / Double(max(1, list.count)), measuredBytes: uniqueBytes(sized))
             if presized.contains(item.id) {
                 item.modifiedAt = values(URL(fileURLWithPath: item.path))?.contentModificationDate
                 if item.size >= (thresholds[item.id] ?? config.minimumBytes) { sized.append(item) }
                 continue
             }
             guard let measured = try Self.measure(item.path) else {
-                skipped.append(.init(path: item.path, reason: "Không đo được dung lượng (quyền truy cập hoặc hết thời gian).")); continue
+                skipped.append(.init(path: item.path, reason: localized("Không đo được dung lượng (quyền truy cập hoặc hết thời gian)."))); continue
             }
             item.size = measured.bytes
             // du vẫn in tổng phần đọc được khi gặp thư mục con bị chặn: giữ mục, đánh dấu "ít nhất".
@@ -245,7 +246,7 @@ public final class Scanner {
             if item.size >= (thresholds[item.id] ?? config.minimumBytes) { sized.append(item) }
         }
         try Task.checkCancellation()
-        report("Đã đo xong dung lượng", phase: .sizing, fraction: 1, measuredBytes: uniqueBytes(sized))
+        report(localized("Đã đo xong dung lượng"), phase: .sizing, fraction: 1, measuredBytes: uniqueBytes(sized))
         return ScanResult(items: sized.sorted { $0.size > $1.size }, skipped: skipped, visited: visited)
     }
     /// Dung lượng thật trên đĩa bằng `du -skx`. `complete == false` khi du báo lỗi
@@ -283,8 +284,8 @@ public final class Scanner {
             if !keep.contains(name) {
                 let available = exists(nvm + "/nvm.sh")
                 add(.init(ruleID: "nvm-version", title: "Node \(name) (nvm)", tool: "nvm", path: version.path, scope: .installed, category: .review,
-                          impact: "Gỡ phiên bản Node cùng các gói global của phiên bản này. Dự án dùng phiên bản này cần nvm install lại.",
-                          clean: .init(kind: available ? .official : .unavailable, command: available ? "export NVM_DIR=\(shellQuote(nvm)); . \"$NVM_DIR/nvm.sh\" && nvm uninstall \(shellQuote(name))" : "Không tìm thấy nvm.sh")), minimum: 30 * mebibyte)
+                          impact: localized("Gỡ phiên bản Node cùng các gói global của phiên bản này. Dự án dùng phiên bản này cần nvm install lại."),
+                          clean: .init(kind: available ? .official : .unavailable, command: available ? "export NVM_DIR=\(shellQuote(nvm)); . \"$NVM_DIR/nvm.sh\" && nvm uninstall \(shellQuote(name))" : localized("Không tìm thấy nvm.sh"))), minimum: 30 * mebibyte)
             }
         }
         let prefixes = versions.map(\.path) + ["/opt/homebrew", "/usr/local"]
@@ -301,8 +302,8 @@ public final class Scanner {
                 let bin = prefix + "/bin/npm"
                 let canRun = fm.isExecutableFile(atPath: bin)
                 add(.init(ruleID: "npm-global", title: "\(name) (npm -g)", tool: "npm", path: package.path, scope: .installed, category: .review,
-                          impact: "CLI cài toàn cục tại \(displayPath(prefix)). Gỡ đi thì lệnh của gói không còn dùng được.",
-                          clean: .init(kind: canRun ? .official : .unavailable, command: canRun ? "PATH=\(shellQuote(prefix + "/bin")):\"$PATH\" \(shellQuote(bin)) uninstall -g --prefix \(shellQuote(prefix)) \(shellQuote(name))" : "Không tìm thấy npm của phiên bản này.")), minimum: 30 * mebibyte)
+                          impact: localized("CLI cài toàn cục tại \(displayPath(prefix)). Gỡ đi thì lệnh của gói không còn dùng được."),
+                          clean: .init(kind: canRun ? .official : .unavailable, command: canRun ? "PATH=\(shellQuote(prefix + "/bin")):\"$PATH\" \(shellQuote(bin)) uninstall -g --prefix \(shellQuote(prefix)) \(shellQuote(name))" : localized("Không tìm thấy npm của phiên bản này."))), minimum: 30 * mebibyte)
             }
         }
         if let brew = config.tools.which("brew"), let prefix = config.tools.capture("brew", ["--prefix"]) {
@@ -311,26 +312,26 @@ public final class Scanner {
                 try Task.checkCancellation()
                 let name = dir.lastPathComponent, leaf = leaves.contains(dir.lastPathComponent)
                 add(.init(ruleID: "brew-formula", title: "\(name) (Homebrew)", tool: "brew", path: dir.path, scope: .installed, category: .review,
-                          impact: leaf ? "Gói Homebrew không được formula khác tham chiếu. Gỡ đi có thể ảnh hưởng dự án đang dùng lệnh này." : "Đang là phụ thuộc của formula khác; không tự gỡ.",
-                          clean: .init(kind: leaf ? .official : .unavailable, command: leaf ? "\(shellQuote(brew)) uninstall \(shellQuote(name))" : "Đang là phụ thuộc của gói khác.")), minimum: 100 * mebibyte)
+                          impact: leaf ? localized("Gói Homebrew không được formula khác tham chiếu. Gỡ đi có thể ảnh hưởng dự án đang dùng lệnh này.") : localized("Đang là phụ thuộc của formula khác; không tự gỡ."),
+                          clean: .init(kind: leaf ? .official : .unavailable, command: leaf ? "\(shellQuote(brew)) uninstall \(shellQuote(name))" : localized("Đang là phụ thuộc của gói khác."))), minimum: 100 * mebibyte)
             }
         }
         for base in ["iOS", "watchOS", "tvOS", "visionOS"] {
             for dir in subdirs(home + "/Library/Developer/Xcode/\(base) DeviceSupport") {
                 add(.init(ruleID: "xcode-device-support", title: "\(base) DeviceSupport \(dir.lastPathComponent)", tool: "xcode", path: dir.path, scope: .global, category: .safe,
-                          impact: "Symbol từ thiết bị thật. Xcode sẽ copy lại khi kết nối thiết bị cùng phiên bản.", clean: .init(kind: .manual, command: "rm -rf -- " + shellQuote(dir.path))), minimum: 30 * mebibyte)
+                          impact: localized("Symbol từ thiết bị thật. Xcode sẽ copy lại khi kết nối thiết bị cùng phiên bản."), clean: .init(kind: .manual, command: "rm -rf -- " + shellQuote(dir.path))), minimum: 30 * mebibyte)
             }
         }
         for dir in subdirs(home + "/.pyenv/versions") {
             let name = dir.lastPathComponent, bin = config.tools.which("pyenv")
             add(.init(ruleID: "pyenv-version", title: "Python \(name) (pyenv)", tool: "pyenv", path: dir.path, scope: .installed, category: .review,
-                      impact: "Gỡ Python cùng các gói cài trong phiên bản này; cần cài lại để dùng.",
-                      clean: .init(kind: bin == nil ? .unavailable : .official, command: bin.map { shellQuote($0) + " uninstall -f " + shellQuote(name) } ?? "Cần cài pyenv.")), minimum: 30 * mebibyte)
+                      impact: localized("Gỡ Python cùng các gói cài trong phiên bản này; cần cài lại để dùng."),
+                      clean: .init(kind: bin == nil ? .unavailable : .official, command: bin.map { shellQuote($0) + " uninstall -f " + shellQuote(name) } ?? localized("Cần cài pyenv."))), minimum: 30 * mebibyte)
         }
         let known = Set(catalog.global.flatMap { $0.paths ?? [] })
         for dir in subdirs(home + "/.cache") where !known.contains(dir.path) && !["node", "lm-studio"].contains(dir.lastPathComponent) {
             add(.init(ruleID: "xdg-cache", title: "~/.cache/" + dir.lastPathComponent, tool: "cache", path: dir.path, scope: .global, category: .review,
-                      impact: "Cache chưa có quy tắc riêng. Kiểm tra công cụ tạo ra trước khi xóa.", clean: .init(kind: .manual, command: "rm -rf -- " + shellQuote(dir.path))), minimum: 50 * mebibyte)
+                      impact: localized("Cache chưa có quy tắc riêng. Kiểm tra công cụ tạo ra trước khi xóa."), clean: .init(kind: .manual, command: "rm -rf -- " + shellQuote(dir.path))), minimum: 50 * mebibyte)
         }
     }
 }

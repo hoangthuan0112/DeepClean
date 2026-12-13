@@ -207,7 +207,7 @@ private struct ExternalDriveRow: View {
 }
 
 private struct MenuBarRow: View {
-    let title: String
+    let title: LocalizedStringKey
     let systemImage: String
     var shortcut: String? = nil
     let action: () -> Void

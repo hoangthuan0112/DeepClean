@@ -68,7 +68,7 @@ final class ExternalDrivesMonitor: ObservableObject {
                 catch { return error.localizedDescription }
             }.value
             ejecting.remove(volume.id)
-            if let failure { ejectError = "Không đẩy được “\(volume.name)”: \(failure)"; failedID = volume.id }
+            if let failure { ejectError = String(localized: "Không đẩy được “\(volume.name)”: \(failure)"); failedID = volume.id }
             refresh()
         }
     }
@@ -107,7 +107,7 @@ extension ExternalDrivesMonitor {
             ejecting.remove(volume.id)
             if volume.name == "Backup", !Self.mockBusyShown {
                 Self.mockBusyShown = true
-                ejectError = "Không đẩy được “\(volume.name)”: ổ đang được một ứng dụng khác sử dụng."
+                ejectError = String(localized: "Không đẩy được “\(volume.name)”: ổ đang được một ứng dụng khác sử dụng.")
                 failedID = volume.id
             } else {
                 Self.mockEjected.insert(volume.id)
@@ -121,7 +121,7 @@ extension ExternalDrivesMonitor {
 extension ExternalVolume {
     /// Dòng phụ: cổng kết nối, định dạng, chỉ đọc.
     var detail: String {
-        [connection, shortFormat, readOnly ? "Chỉ đọc" : nil].compactMap { $0 }.joined(separator: " · ")
+        [connection, shortFormat, readOnly ? String(localized: "Chỉ đọc") : nil].compactMap { $0 }.joined(separator: " · ")
     }
     var isSDCard: Bool { connection == "Secure Digital" }
 }

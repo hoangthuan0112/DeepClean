@@ -15,12 +15,12 @@ final class UpdateCallout {
 
     static let shownKey = "DCUpdateCalloutShownVersion"
 
-    static let title = "Có bản cập nhật mới"
+    static var title: String { String(localized: "Có bản cập nhật mới") }
     static func message(_ version: String) -> String {
-        "Deep Clean \(version) đã tải xong. Cài xong, app sẽ tự mở lại."
+        String(localized: "Deep Clean \(version) đã tải xong. Cài xong, app sẽ tự mở lại.")
     }
-    static let laterLabel = "Để sau"
-    static let restartLabel = "Cập nhật ngay"
+    static var laterLabel: String { String(localized: "Để sau") }
+    static var restartLabel: String { String(localized: "Cập nhật ngay") }
 
     private var readyVersion: AnyCancellable?
 

@@ -48,11 +48,11 @@ public struct ApplicationInventory: Sendable {
                 let bid = info?["CFBundleIdentifier"] as? String
                 let name = (info?["CFBundleDisplayName"] as? String) ?? (info?["CFBundleName"] as? String) ?? url.deletingPathExtension().lastPathComponent
                 let reason: String?
-                if bid == ownBundleID || url.path == ownPath { reason = "Ứng dụng Deep Clean đang dùng" }
-                else if url.path.hasPrefix("/System/") { reason = "Ứng dụng hệ thống macOS" }
-                else if values?.isSymbolicLink == true || physicalPath(url.path) != url.path { reason = "Liên kết đến ứng dụng ở vị trí khác" }
-                else if !removableRoots.contains(where: { url.path.hasPrefix($0 + "/") }) { reason = "Ngoài thư mục cài ứng dụng được hỗ trợ" }
-                else if info == nil { reason = "Không xác thực được bundle ứng dụng" }
+                if bid == ownBundleID || url.path == ownPath { reason = localized("Ứng dụng Deep Clean đang dùng") }
+                else if url.path.hasPrefix("/System/") { reason = localized("Ứng dụng hệ thống macOS") }
+                else if values?.isSymbolicLink == true || physicalPath(url.path) != url.path { reason = localized("Liên kết đến ứng dụng ở vị trí khác") }
+                else if !removableRoots.contains(where: { url.path.hasPrefix($0 + "/") }) { reason = localized("Ngoài thư mục cài ứng dụng được hỗ trợ") }
+                else if info == nil { reason = localized("Không xác thực được bundle ứng dụng") }
                 else { reason = nil }
                 apps[url.path] = InstalledApplication(path: url.path, name: name, bundleID: bid,
                     version: info?["CFBundleShortVersionString"] as? String ?? info?["CFBundleVersion"] as? String ?? "—", protectedReason: reason)
@@ -242,7 +242,7 @@ public struct UninstallPlan: Identifiable, Sendable {
                 let size = result.code == 0 ? result.output.split(whereSeparator: \.isWhitespace).first.flatMap { Int64($0) }.map { $0 * 1024 } : nil
                 let needsAdmin = system && !fm.isWritableFile(atPath: (path as NSString).deletingLastPathComponent)
                 artifacts[path] = .init(path: path, title: title, kind: kind, owners: owners, size: size,
-                                        note: note + (needsAdmin ? " Cần mật khẩu quản trị; sẽ bị xóa hẳn, không vào Thùng rác." : ""),
+                                        note: note + (needsAdmin ? localized(" Cần mật khẩu quản trị; sẽ bị xóa hẳn, không vào Thùng rác.") : ""),
                                         fileNumber: identity.0, deviceNumber: identity.1, system: system, needsAdmin: needsAdmin)
             } catch { skipped.append(.init(path: path, reason: error.localizedDescription)) }
         }
@@ -280,9 +280,9 @@ public struct UninstallPlan: Identifiable, Sendable {
             let vendor = bid.split(separator: ".").prefix(2).joined(separator: ".") + "."
             let helperIDs = Set(embedded.compactMap(\.id)).filter { $0 != bid && $0.hasPrefix(vendor) && validBundleID($0) && !ownedByKept($0) }
             for id in helperIDs.sorted() {
-                let note = "Khớp chính xác bundle ID \(id) của thành phần đi kèm \(app.name)."
+                let note = localized("Khớp chính xác bundle ID \(id) của thành phần đi kèm \(app.name).")
                 for (relative, title) in data {
-                    try add(library + relative.replacingOccurrences(of: bid, with: id), title: title + " (thành phần đi kèm)", kind: .exactData, owner: bid, note: note)
+                    try add(library + relative.replacingOccurrences(of: bid, with: id), title: localized("\(title) (thành phần đi kèm)"), kind: .exactData, owner: bid, note: note)
                 }
             }
             // Identifiers nested under an owned bundle ID (extensions, helpers, widgets).
@@ -296,7 +296,7 @@ public struct UninstallPlan: Identifiable, Sendable {
                     guard let parent = owned.first(where: { id.hasPrefix($0 + ".") }), validBundleID(id), !ownedByKept(id) else { continue }
                     let path = library + folder + "/" + entry
                     if artifacts[path] == nil {
-                        try add(path, title: folder, kind: .exactData, owner: bid, note: "Nằm trong bundle ID \(parent) của \(app.name).")
+                        try add(path, title: folder, kind: .exactData, owner: bid, note: localized("Nằm trong bundle ID \(parent) của \(app.name)."))
                     }
                 }
             }
@@ -304,8 +304,8 @@ public struct UninstallPlan: Identifiable, Sendable {
             for root in userRoots {
                 for entry in (try? fm.contentsOfDirectory(atPath: root)) ?? [] {
                     guard owned.contains(where: { entry == $0 || entry.hasPrefix($0 + ".") }), validBundleID(entry), !ownedByKept(entry) else { continue }
-                    try add(root + "/" + entry, title: "Cache và tệp tạm của hệ thống", kind: .exactData, owner: bid,
-                            note: "Thư mục tạm macOS tạo riêng cho \(entry). Sẽ được tạo lại nếu cài lại ứng dụng.")
+                    try add(root + "/" + entry, title: localized("Cache và tệp tạm của hệ thống"), kind: .exactData, owner: bid,
+                            note: localized("Thư mục tạm macOS tạo riêng cho \(entry). Sẽ được tạo lại nếu cài lại ứng dụng."))
                 }
             }
             // Background jobs that launchd starts: the user's own, then the system-wide ones.
@@ -326,9 +326,9 @@ public struct UninstallPlan: Identifiable, Sendable {
                     // Certain when the job runs the app itself, or carries its ID and runs nothing else that still exists.
                     let certain = intoApp || (byID && programs.allSatisfy { $0.hasPrefix(app.path + "/") || !itemExists($0) || tools.contains($0) })
                     if certain { helperTools.formUnion(tools) }
-                    try add(path, title: system ? "Tác vụ nền cấp hệ thống" : "Tác vụ nền khi đăng nhập", kind: certain ? .exactData : .reviewData, owner: bid,
-                            note: "Tác vụ \(label)" + (programs.first.map { " chạy \($0)" } ?? "") + ". Sẽ được dừng trước khi gỡ."
-                                  + (certain ? "" : " Chỉ khớp qua tên hoặc thư mục dữ liệu; hãy kiểm tra trước khi chọn."), system: system)
+                    try add(path, title: system ? localized("Tác vụ nền cấp hệ thống") : localized("Tác vụ nền khi đăng nhập"), kind: certain ? .exactData : .reviewData, owner: bid,
+                            note: (programs.first.map { localized("Tác vụ \(label) chạy \($0). Sẽ được dừng trước khi gỡ.") } ?? localized("Tác vụ \(label). Sẽ được dừng trước khi gỡ."))
+                                  + (certain ? "" : localized(" Chỉ khớp qua tên hoặc thư mục dữ liệu; hãy kiểm tra trước khi chọn.")), system: system)
                 }
             }
             // Privileged helpers: named after an owned ID, or run by one of the app's own jobs.
@@ -336,20 +336,20 @@ public struct UninstallPlan: Identifiable, Sendable {
             for tool in (try? fm.contentsOfDirectory(atPath: helpers)) ?? [] {
                 let named = owned.contains { tool == $0 || tool.hasPrefix($0 + ".") } && !ownedByKept(tool)
                 guard named || helperTools.contains(helpers + "/" + tool) else { continue }
-                try add(helpers + "/" + tool, title: "Công cụ trợ giúp đặc quyền", kind: .exactData, owner: bid, note: "Chạy với quyền root thay cho \(app.name).", system: true)
+                try add(helpers + "/" + tool, title: localized("Công cụ trợ giúp đặc quyền"), kind: .exactData, owner: bid, note: localized("Chạy với quyền root thay cho \(app.name)."), system: true)
             }
             // System-wide data under the exact bundle ID.
             for id in owned {
                 for (folder, suffix) in [("Application Support", ""), ("Caches", ""), ("Logs", ""), ("Preferences", ".plist")] {
-                    try add(systemRoot + "/Library/" + folder + "/" + id + suffix, title: folder + " (toàn máy)", kind: .exactData, owner: bid,
-                            note: "Khớp chính xác bundle ID \(id), dùng chung cho mọi tài khoản trên máy.", system: true)
+                    try add(systemRoot + "/Library/" + folder + "/" + id + suffix, title: localized("\(folder) (toàn máy)"), kind: .exactData, owner: bid,
+                            note: localized("Khớp chính xác bundle ID \(id), dùng chung cho mọi tài khoản trên máy."), system: true)
                 }
             }
             // Command-line links that point into the app.
             let bin = systemRoot + "/usr/local/bin"
             for link in (try? fm.contentsOfDirectory(atPath: bin)) ?? [] where isSymlink(bin + "/" + link) {
                 guard let target = try? fm.destinationOfSymbolicLink(atPath: bin + "/" + link), target.hasPrefix(app.path + "/") else { continue }
-                try add(bin + "/" + link, title: "Lệnh dòng lệnh", kind: .exactData, owner: bid, note: "Liên kết tới \(target).", system: true)
+                try add(bin + "/" + link, title: localized("Lệnh dòng lệnh"), kind: .exactData, owner: bid, note: localized("Liên kết tới \(target)."), system: true)
             }
             // Installer receipts: the app's own package IDs and those the catalog records.
             let receipts = systemRoot + "/private/var/db/receipts"
@@ -358,7 +358,7 @@ public struct UninstallPlan: Identifiable, Sendable {
                 let id = String(file.dropLast(6))
                 guard validBundleID(id), !ownedByKept(id),
                       owned.contains(where: { id == $0 || id.hasPrefix($0 + ".") }) || packages.contains(where: { fnmatch($0, id, 0) == 0 }) else { continue }
-                try add(receipts + "/" + file, title: "Biên nhận gói cài", kind: .exactData, owner: bid, note: "macOS ghi nhận gói \(id) đã cài. Sẽ được xóa bằng pkgutil --forget.", system: true)
+                try add(receipts + "/" + file, title: localized("Biên nhận gói cài"), kind: .exactData, owner: bid, note: localized("macOS ghi nhận gói \(id) đã cài. Sẽ được xóa bằng pkgutil --forget."), system: true)
             }
             // What Homebrew Cask records this app as leaving behind.
             for pattern in entry?.p ?? [] {
@@ -370,22 +370,22 @@ public struct UninstallPlan: Identifiable, Sendable {
                     let id = identifier(of: name).lowercased()
                     let exact = owned.contains { id == $0.lowercased() || id.hasPrefix($0.lowercased() + ".") } && !kept.contains { id == $0.lowercased() || id.hasPrefix($0.lowercased() + ".") }
                     let shared = keptPatterns.contains(pattern)
-                    try add(path, title: "Theo danh mục Homebrew Cask", kind: shared ? .sharedData : exact ? .exactData : .reviewData, owner: bid,
-                            note: shared ? "Danh mục ghi nhận ứng dụng khác đang cài cũng dùng mục này; giữ nguyên."
-                                         : exact ? "Mang bundle ID của \(app.name) và có trong danh mục Homebrew Cask."
-                                                 : "Homebrew Cask ghi nhận \(app.name) để lại mục này. Có thể chứa tài khoản, hồ sơ hoặc dữ liệu cá nhân; mặc định không chọn.",
+                    try add(path, title: localized("Theo danh mục Homebrew Cask"), kind: shared ? .sharedData : exact ? .exactData : .reviewData, owner: bid,
+                            note: shared ? localized("Danh mục ghi nhận ứng dụng khác đang cài cũng dùng mục này; giữ nguyên.")
+                                         : exact ? localized("Mang bundle ID của \(app.name) và có trong danh mục Homebrew Cask.")
+                                                 : localized("Homebrew Cask ghi nhận \(app.name) để lại mục này. Có thể chứa tài khoản, hồ sơ hoặc dữ liệu cá nhân; mặc định không chọn."),
                             system: system)
                 }
             }
             // Crash reports, named after the executable of the app or of a helper it ships.
             let executables = Set(([ApplicationInventory.read(app.path)?["CFBundleExecutable"] as? String] + embedded.map(\.executable)).compactMap { $0 })
                 .filter { !$0.isEmpty && !$0.contains("/") && !$0.hasPrefix(".") && !keptNames.contains($0) }
-            let crashNote = "Báo cáo sự cố của \(app.name). Không chứa dữ liệu cá nhân của bạn."
+            let crashNote = localized("Báo cáo sự cố của \(app.name). Không chứa dữ liệu cá nhân của bạn.")
             let crashReporter = library + "Application Support/CrashReporter"
             for file in (try? fm.contentsOfDirectory(atPath: crashReporter)) ?? [] where file.hasSuffix(".plist") {
                 guard let exe = executables.first(where: { file.hasPrefix($0 + "_") }) else { continue }
                 if UUID(uuidString: String(file.dropFirst(exe.count + 1).dropLast(6))) != nil {
-                    try add(crashReporter + "/" + file, title: "Báo cáo sự cố", kind: .exactData, owner: bid, note: crashNote)
+                    try add(crashReporter + "/" + file, title: localized("Báo cáo sự cố"), kind: .exactData, owner: bid, note: crashNote)
                 }
             }
             let diagnostics = library + "Logs/DiagnosticReports"
@@ -395,7 +395,7 @@ public struct UninstallPlan: Identifiable, Sendable {
                 guard executables.contains(where: { exe in
                     (file.hasPrefix(exe + "-") || file.hasPrefix(exe + "_")) && file.dropFirst(exe.count + 1).first?.isNumber == true
                 }) else { continue }
-                try add(diagnostics + "/" + file, title: "Báo cáo sự cố", kind: .exactData, owner: bid, note: crashNote)
+                try add(diagnostics + "/" + file, title: localized("Báo cáo sự cố"), kind: .exactData, owner: bid, note: crashNote)
             }
             // Browser plug-ins: a bundle under the app's ID, or a link into the app or its data.
             let plugIns = library + "Internet Plug-Ins"
@@ -407,26 +407,26 @@ public struct UninstallPlan: Identifiable, Sendable {
                     guard intoApp || intoSupport else { continue }
                     // A dangling link is junk; a live link into name-matched data needs review.
                     let kind: UninstallArtifact.Kind = intoApp || !itemExists(target) ? .exactData : .reviewData
-                    try add(path, title: "Plug-in trình duyệt", kind: kind, owner: bid, note: "Liên kết tới \(target).")
+                    try add(path, title: localized("Plug-in trình duyệt"), kind: kind, owner: bid, note: localized("Liên kết tới \(target)."))
                 } else if let id = ApplicationInventory.read(path)?["CFBundleIdentifier"] as? String, id == bid || owned.contains(where: { id.hasPrefix($0 + ".") }), !ownedByKept(id) {
-                    try add(path, title: "Plug-in trình duyệt", kind: .exactData, owner: bid, note: "Plug-in có bundle ID \(id) của \(app.name).")
+                    try add(path, title: localized("Plug-in trình duyệt"), kind: .exactData, owner: bid, note: localized("Plug-in có bundle ID \(id) của \(app.name)."))
                 }
             }
         }
         for app in applications {
-            try add(app.path, title: app.name, kind: .application, owner: app.bundleID ?? app.path, note: "Bundle ứng dụng")
+            try add(app.path, title: app.name, kind: .application, owner: app.bundleID ?? app.path, note: localized("Bundle ứng dụng"))
             guard let bid = app.bundleID, validBundleID(bid) else { continue }
-            let note = "Khớp chính xác bundle ID \(bid). Có thể chứa tài khoản, cấu hình hoặc dữ liệu cá nhân."
+            let note = localized("Khớp chính xác bundle ID \(bid). Có thể chứa tài khoản, cấu hình hoặc dữ liệu cá nhân.")
             let data: [(String, String)] = [
-                ("Caches/\(bid)", "Cache"), ("Application Support/\(bid)", "Dữ liệu hỗ trợ"),
-                ("Preferences/\(bid).plist", "Cài đặt"), ("Preferences/\(bid).plist.lockfile", "Khóa cài đặt"),
-                ("Logs/\(bid)", "Logs"), ("Saved Application State/\(bid).savedState", "Trạng thái cửa sổ"),
+                ("Caches/\(bid)", "Cache"), ("Application Support/\(bid)", localized("Dữ liệu hỗ trợ")),
+                ("Preferences/\(bid).plist", localized("Cài đặt")), ("Preferences/\(bid).plist.lockfile", localized("Khóa cài đặt")),
+                ("Logs/\(bid)", "Logs"), ("Saved Application State/\(bid).savedState", localized("Trạng thái cửa sổ")),
                 ("HTTPStorages/\(bid)", "HTTP storage"), ("HTTPStorages/\(bid).binarycookies", "Cookies"),
-                ("WebKit/\(bid)", "WebKit"), ("Containers/\(bid)", "Dữ liệu sandbox"),
-                ("Application Scripts/\(bid)", "Script ứng dụng")
+                ("WebKit/\(bid)", "WebKit"), ("Containers/\(bid)", localized("Dữ liệu sandbox")),
+                ("Application Scripts/\(bid)", localized("Script ứng dụng"))
             ]
             if kept.contains(bid) {
-                skipped.append(.init(path: app.path, reason: "Giữ dữ liệu liên quan vì còn bản cài khác dùng bundle ID \(bid)."))
+                skipped.append(.init(path: app.path, reason: localized("Giữ dữ liệu liên quan vì còn bản cài khác dùng bundle ID \(bid).")))
                 continue
             }
             for (relative, title) in data { try add(home + "/Library/" + relative, title: title, kind: .exactData, owner: bid, note: note) }
@@ -435,34 +435,34 @@ public struct UninstallPlan: Identifiable, Sendable {
             for name in names {
                 for base in ["Application Support", "Caches", "Logs"] {
                     let path = home + "/Library/" + base + "/" + name
-                    if artifacts[path] == nil { try add(path, title: base, kind: .reviewData, owner: bid, note: "Chỉ khớp tên ứng dụng; có thể dùng chung. Mặc định không chọn.") }
+                    if artifacts[path] == nil { try add(path, title: base, kind: .reviewData, owner: bid, note: localized("Chỉ khớp tên ứng dụng; có thể dùng chung. Mặc định không chọn.")) }
                 }
             }
             if let support = knownSupport[bid] {
                 let path = home + "/Library/Application Support/" + support
-                if artifacts[path] == nil { try add(path, title: "Hồ sơ và dữ liệu ứng dụng", kind: .reviewData, owner: bid, note: "Hồ sơ của \(app.name), có thể chứa dữ liệu cá nhân. Chỉ chọn khi bạn muốn xóa cả hồ sơ.") }
+                if artifacts[path] == nil { try add(path, title: localized("Hồ sơ và dữ liệu ứng dụng"), kind: .reviewData, owner: bid, note: localized("Hồ sơ của \(app.name), có thể chứa dữ liệu cá nhân. Chỉ chọn khi bạn muốn xóa cả hồ sơ.")) }
             }
             // Tool folders in the home named after the app (~/.editor, ~/.config/editor).
             for name in Set(names.flatMap(Self.dotNames)).subtracting(keptDotNames).sorted() {
                 for path in [home + "/." + name, home + "/.config/" + name] where artifacts[path] == nil {
-                    try add(path, title: "Thư mục ẩn trong thư mục nhà", kind: .reviewData, owner: bid,
-                            note: "Chỉ khớp tên ứng dụng. Có thể thuộc một công cụ dòng lệnh cùng tên và chứa lịch sử, cấu hình. Mặc định không chọn.")
+                    try add(path, title: localized("Thư mục ẩn trong thư mục nhà"), kind: .reviewData, owner: bid,
+                            note: localized("Chỉ khớp tên ứng dụng. Có thể thuộc một công cụ dòng lệnh cùng tên và chứa lịch sử, cấu hình. Mặc định không chọn."))
                 }
             }
             // Group containers the app declares in its own code signature.
             let groupRoot = home + "/Library/Group Containers/"
             for group in Set(groups(app.path)).filter({ validGroupID($0) && itemExists(groupRoot + $0) }).sorted() {
                 let shared = keptGroups().contains(group) || kept.contains { group.contains($0) }
-                try add(groupRoot + group, title: "Dữ liệu nhóm ứng dụng", kind: shared ? .sharedData : .exactData, owner: bid,
-                        note: shared ? "Nhóm \(group) còn được ứng dụng khác đang cài dùng chung; giữ nguyên."
-                                     : "\(app.name) khai báo nhóm \(group) trong chữ ký; không còn ứng dụng nào khác dùng nhóm này. Có thể chứa tài khoản, tài liệu hoặc dữ liệu cá nhân của ứng dụng.")
+                try add(groupRoot + group, title: localized("Dữ liệu nhóm ứng dụng"), kind: shared ? .sharedData : .exactData, owner: bid,
+                        note: shared ? localized("Nhóm \(group) còn được ứng dụng khác đang cài dùng chung; giữ nguyên.")
+                                     : localized("\(app.name) khai báo nhóm \(group) trong chữ ký; không còn ứng dụng nào khác dùng nhóm này. Có thể chứa tài khoản, tài liệu hoặc dữ liệu cá nhân của ứng dụng."))
             }
             try addLeftovers(of: app, bid: bid, data: data, names: names)
             // ByHost preferences have an exact bundle-ID prefix followed by the host UUID.
             let byHost = home + "/Library/Preferences/ByHost"
             for file in (try? fm.contentsOfDirectory(atPath: byHost)) ?? [] where file.hasPrefix(bid + ".") && file.hasSuffix(".plist") {
                 let suffix = String(file.dropFirst(bid.count + 1).dropLast(6))
-                if UUID(uuidString: suffix) != nil { try add(byHost + "/" + file, title: "Cài đặt theo máy", kind: .exactData, owner: bid, note: note) }
+                if UUID(uuidString: suffix) != nil { try add(byHost + "/" + file, title: localized("Cài đặt theo máy"), kind: .exactData, owner: bid, note: note) }
             }
         }
         guard applications.allSatisfy({ artifacts[$0.path] != nil }) else { throw ApplicationError.invalidSelection }
@@ -544,10 +544,10 @@ public enum ApplicationError: LocalizedError {
     case protectedApplication, invalidSelection, changedPath(String), sharedData(String)
     public var errorDescription: String? {
         switch self {
-        case .protectedApplication: return "Không thể gỡ ứng dụng hệ thống hoặc Deep Clean đang dùng."
-        case .invalidSelection: return "Lựa chọn gỡ không hợp lệ. Hãy rà lại dữ liệu liên quan."
-        case .changedPath(let path): return "Đường dẫn đã thay đổi, là symlink hoặc ngoài phạm vi được phép: \(path)"
-        case .sharedData(let path): return "Còn ứng dụng dùng chung dữ liệu này, đã từ chối gỡ: \(path)"
+        case .protectedApplication: return localized("Không thể gỡ ứng dụng hệ thống hoặc Deep Clean đang dùng.")
+        case .invalidSelection: return localized("Lựa chọn gỡ không hợp lệ. Hãy rà lại dữ liệu liên quan.")
+        case .changedPath(let path): return localized("Đường dẫn đã thay đổi, là symlink hoặc ngoài phạm vi được phép: \(path)")
+        case .sharedData(let path): return localized("Còn ứng dụng dùng chung dữ liệu này, đã từ chối gỡ: \(path)")
         }
     }
 }

@@ -5,6 +5,8 @@ import PackageDescription
 // hay framework trả phí nào, nên ai cũng clone về chạy `swift test` được.
 let package = Package(
     name: "DeepCleanCore",
+    // Chuỗi gốc viết bằng tiếng Việt; bản dịch nằm trong Resources/*.xcstrings.
+    defaultLocalization: "vi",
     platforms: [.macOS(.v14)],
     products: [
         .library(name: "DeepCleanCore", targets: ["DeepCleanCore"])

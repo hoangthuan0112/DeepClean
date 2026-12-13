@@ -111,7 +111,7 @@ private struct MemoryOverview: View {
 
     var body: some View {
         let s = snapshot
-        let pressure = s.pressure >= 4 ? ("Cao", Color.red) : s.pressure >= 2 ? ("Vừa", Color.orange) : ("Thấp", Color.green)
+        let pressure: (LocalizedStringKey, Color) = s.pressure >= 4 ? ("Cao", Color.red) : s.pressure >= 2 ? ("Vừa", Color.orange) : ("Thấp", Color.green)
         GroupBox {
             HStack(alignment: .top, spacing: 24) {
                 VStack(alignment: .leading, spacing: 6) {

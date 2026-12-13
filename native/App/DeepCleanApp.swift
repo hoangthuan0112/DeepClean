@@ -6,13 +6,13 @@ enum AppAppearance: String, CaseIterable, Identifiable {
     case light, dark, system
     var id: String { rawValue }
     var title: String {
-        switch self { case .light: return "Sáng"; case .dark: return "Tối"; case .system: return "Hệ thống" }
+        switch self { case .light: return String(localized: "Sáng"); case .dark: return String(localized: "Tối"); case .system: return String(localized: "Hệ thống") }
     }
     var description: String {
         switch self {
-        case .light: return "Luôn dùng giao diện sáng."
-        case .dark: return "Luôn dùng giao diện tối."
-        case .system: return "Tự thay đổi theo giao diện macOS."
+        case .light: return String(localized: "Luôn dùng giao diện sáng.")
+        case .dark: return String(localized: "Luôn dùng giao diện tối.")
+        case .system: return String(localized: "Tự thay đổi theo giao diện macOS.")
         }
     }
     @MainActor func applyToApplication() {
@@ -84,9 +84,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard AppSession.model.running || AppSession.model.managingApplications else { return .terminateNow }
         let alert = NSAlert()
-        alert.messageText = AppSession.model.managingApplications ? "Đang xử lý ứng dụng" : "Đang chạy dọn dẹp"
-        alert.informativeText = "Hãy đợi tác vụ hoàn tất trước khi thoát để lưu đầy đủ kết quả."
-        alert.addButton(withTitle: "Tiếp tục đợi")
+        alert.messageText = AppSession.model.managingApplications ? String(localized: "Đang xử lý ứng dụng") : String(localized: "Đang chạy dọn dẹp")
+        alert.informativeText = String(localized: "Hãy đợi tác vụ hoàn tất trước khi thoát để lưu đầy đủ kết quả.")
+        alert.addButton(withTitle: String(localized: "Tiếp tục đợi"))
         alert.runModal()
         return .terminateCancel
     }
@@ -103,6 +103,7 @@ struct DeepCleanApp: App {
     @StateObject private var model = AppSession.model
     @AppStorage("appearanceMode") private var appearance: AppAppearance = .system
     init() {
+        AppLanguage.prepare()
         if ProcessInfo.processInfo.arguments.contains("--render-preview") {
             do { try Self.renderPreviews(); exit(0) }
             catch { fputs("Preview render failed: \(error.localizedDescription)\n", stderr); exit(1) }
