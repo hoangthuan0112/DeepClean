@@ -58,7 +58,10 @@ struct MenuBarView: View {
                 Spacer(minLength: 0)
             }
 
-            SystemSummaryBox(snapshot: monitor.snapshot, health: monitor.health, sensors: monitor.sensors)
+            SystemSummaryBox(snapshot: monitor.snapshot, health: monitor.health, sensors: monitor.sensors) {
+                model.requestedSidebar = .memory
+                openMain()
+            }
 
             ExternalDrivesBox(drives: drives)
 
@@ -110,6 +113,10 @@ struct MenuBarView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 MenuBarRow(title: "Mở Deep Clean", systemImage: "macwindow", action: openMain)
+                MenuBarRow(title: "Giải phóng RAM & swap…", systemImage: "memorychip") {
+                    model.requestedSidebar = .memory
+                    openMain()
+                }
                 MenuBarRow(title: "Cài đặt…", systemImage: "gearshape", shortcut: "⌘,") {
                     model.requestedSidebar = .settings
                     openMain()

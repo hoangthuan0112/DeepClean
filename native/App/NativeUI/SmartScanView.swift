@@ -71,7 +71,7 @@ private struct ScanStartView: View {
                 Toggle("Quét cả Desktop, Documents và Downloads", isOn: $scanPromptFolders)
                     .toggleStyle(.checkbox)
 
-                SystemSummaryBox(snapshot: monitor.snapshot, health: monitor.health)
+                SystemSummaryBox(snapshot: monitor.snapshot, health: monitor.health) { model.requestedSidebar = .memory }
                     .frame(maxWidth: 560)
             }
             .frame(maxWidth: .infinity)
@@ -88,6 +88,8 @@ struct SystemSummaryBox: View {
     var health: DiskHealth?
     /// Chỉ thanh menu truyền vào; màn quét không hiện CPU và quạt.
     var sensors: SensorSnapshot?
+    /// Mở trang Bộ nhớ từ dòng Swap (thu hồi swap cần chọn app để thoát).
+    var openMemory: (() -> Void)? = nil
 
     var body: some View {
         GroupBox("Tình trạng máy") {
@@ -100,10 +102,18 @@ struct SystemSummaryBox: View {
                 }
                 MeterRow(title: "Bộ nhớ",
                          detail: "\(bytes(snapshot.memoryUsed)) / \(bytes(snapshot.memoryTotal))",
-                         value: snapshot.memoryFraction, systemImage: "memorychip")
+                         value: snapshot.memoryFraction, systemImage: "memorychip") {
+                    QuickFreeMemoryButton(memoryModel: AppSession.memory)
+                }
                 MeterRow(title: "Swap",
                          detail: snapshot.swapUsed > 0 ? bytes(snapshot.swapUsed) : "Không dùng",
-                         value: snapshot.swapFraction, systemImage: "arrow.left.arrow.right")
+                         value: snapshot.swapFraction, systemImage: "arrow.left.arrow.right") {
+                    if let openMemory {
+                        Button(action: openMemory) { Image(systemName: "arrow.up.right.circle") }
+                            .buttonStyle(.borderless)
+                            .help("Thu hồi swap: chọn ứng dụng để thoát hoặc khởi động lại")
+                    }
+                }
                 if let sensors {
                     let temp = sensors.cpuTemperature.map { " · \(Int($0.rounded()))°C" } ?? ""
                     MeterRow(title: "CPU",
@@ -121,11 +131,19 @@ struct SystemSummaryBox: View {
     }
 }
 
-struct MeterRow: View {
+struct MeterRow<Accessory: View>: View {
     let title: String
     let detail: String
     let value: Double
     let systemImage: String
+    /// Nút thao tác nhanh bên phải dòng (vd. giải phóng RAM).
+    @ViewBuilder var accessory: Accessory
+
+    init(title: String, detail: String, value: Double, systemImage: String,
+         @ViewBuilder accessory: () -> Accessory = { EmptyView() }) {
+        self.title = title; self.detail = detail; self.value = value; self.systemImage = systemImage
+        self.accessory = accessory()
+    }
 
     var body: some View {
         HStack(spacing: 12) {
@@ -137,6 +155,27 @@ struct MeterRow: View {
                     Text(detail).font(.callout).foregroundStyle(.secondary).monospacedDigit()
                 }
                 ProgressView(value: value)
+            }
+            accessory
+        }
+    }
+}
+
+/// Nút chổi cạnh dòng Bộ nhớ: chạy purge ngay, rồi hiện kết quả ngắn trong tooltip và cạnh nút.
+struct QuickFreeMemoryButton: View {
+    @ObservedObject var memoryModel: MemoryModel
+    var body: some View {
+        HStack(spacing: 6) {
+            if let result = memoryModel.quickResult {
+                Text(result).font(.caption).foregroundStyle(memoryModel.quickResultFailed ? .orange : .green).lineLimit(1)
+            }
+            if memoryModel.activity == .purging {
+                ProgressView().controlSize(.small).frame(width: 18)
+            } else {
+                Button { memoryModel.freeMemory() } label: { Image(systemName: "wand.and.sparkles") }
+                    .buttonStyle(.borderless)
+                    .disabled(memoryModel.working)
+                    .help(memoryModel.quickResult ?? "Giải phóng RAM: xả bộ nhớ đệm đĩa (cần mật khẩu quản trị)")
             }
         }
     }

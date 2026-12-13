@@ -69,6 +69,7 @@ struct ContentView: View {
         switch sidebar ?? .smartScan {
         case .smartScan: SmartScanView(openResults: { scope in path = [.results(scope)] })
         case .applications: ApplicationsView(catalog: catalog)
+        case .memory: MemoryView(memoryModel: AppSession.memory)
         case .history: HistoryView()
         case .settings: SettingsView()
         }
@@ -96,6 +97,7 @@ struct ContentView: View {
         }
         try? await Task.sleep(for: .seconds(1)); model.resetScan()
         try? await Task.sleep(for: .seconds(1)); sidebar = .applications
+        try? await Task.sleep(for: .seconds(1)); sidebar = .memory
         try? await Task.sleep(for: .seconds(1)); model.requestedSidebar = .settings
         try? await Task.sleep(for: .seconds(1))
         guard sidebar == .settings else { print("FAIL: settings request was not routed"); exit(1) }
@@ -109,6 +111,7 @@ struct ContentView: View {
         guard let previewPage else { return }
         switch previewPage {
         case "applications": sidebar = .applications
+        case "memory": sidebar = .memory
         case "history": sidebar = .history
         case "settings": sidebar = .settings
         case "results", "inspector": sidebar = .smartScan; path = [.results(nil)]

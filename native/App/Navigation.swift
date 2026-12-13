@@ -2,15 +2,16 @@ import SwiftUI
 import DeepCleanCore
 
 // Điều hướng dùng chung cho cả hai bản giao diện: shell (DeepCleanApp) cần
-// SidebarItem cho phím tắt ⌘1…⌘4, nên nó không được phụ thuộc bản nào.
+// SidebarItem cho phím tắt ⌘1…⌘5, nên nó không được phụ thuộc bản nào.
 
 enum SidebarItem: String, Hashable, CaseIterable, Identifiable {
-    case smartScan, applications, history, settings
+    case smartScan, applications, memory, history, settings
     var id: String { rawValue }
     var title: String {
         switch self {
         case .smartScan: return "Smart Scan"
         case .applications: return "Ứng dụng"
+        case .memory: return "Bộ nhớ"
         case .history: return "Lịch sử quét"
         case .settings: return "Cài đặt"
         }
@@ -20,6 +21,7 @@ enum SidebarItem: String, Hashable, CaseIterable, Identifiable {
         switch self {
         case .smartScan: return "sparkle.magnifyingglass"
         case .applications: return "square.grid.2x2"
+        case .memory: return "memorychip"
         case .history: return "clock.arrow.circlepath"
         case .settings: return "gearshape"
         }
