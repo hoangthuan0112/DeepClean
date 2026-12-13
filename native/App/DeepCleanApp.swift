@@ -34,12 +34,30 @@ private struct AppAppearanceModifier: ViewModifier {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var windowObservers: [NSObjectProtocol] = []
+    /// macOS mở app lúc đăng nhập (Cài đặt › Mở cùng macOS): chỉ chạy trên thanh menu,
+    /// không hiện cửa sổ hay biểu tượng Dock. `--login-item` giả lập trường hợp này để thử.
+    private var launchedAtLogin = false
+
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        let event = NSAppleEventManager.shared().currentAppleEvent
+        launchedAtLogin = event?.eventID == kAEOpenApplication
+            && event?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
+            || ProcessInfo.processInfo.arguments.contains("--login-item")
+        if launchedAtLogin { NSApp.setActivationPolicy(.accessory) }
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.setActivationPolicy(.regular)
         let stored = UserDefaults.standard.string(forKey: "appearanceMode").flatMap(AppAppearance.init(rawValue:)) ?? .system
         stored.applyToApplication()
-        NSApp.activate(ignoringOtherApps: true)
+        if launchedAtLogin {
+            // Scene Window của SwiftUI luôn mở lúc khởi động (macOS 14 chưa có
+            // defaultLaunchBehavior), nên cất nó đi ngay khi nó xuất hiện.
+            closeMainWindows()
+            DispatchQueue.main.async { self.closeMainWindows() }
+        } else {
+            NSApp.setActivationPolicy(.regular)
+            NSApp.activate(ignoringOtherApps: true)
+        }
         // Khởi động Sparkle ngay lúc mở app và báo bằng bong bóng khi tải xong bản mới.
         UpdateCallout.shared.start()
 
@@ -63,6 +81,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 }
             }
         )
+    }
+
+    private func closeMainWindows() {
+        for window in NSApp.windows where isMainAppWindow(window) && window.isVisible { window.close() }
+        if NSApp.activationPolicy() != .accessory { NSApp.setActivationPolicy(.accessory) }
     }
 
     private func isMainAppWindow(_ window: NSWindow) -> Bool {
