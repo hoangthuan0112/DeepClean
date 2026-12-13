@@ -123,14 +123,21 @@ struct ContentView: View {
 // MARK: - Khung trang
 
 /// Tiêu đề trang, nút thao tác bên phải, nội dung cuộn — thay cho PhxPageHeader của bản Photonix.
+/// Như Text: chuỗi viết thẳng được dịch, biến String (đã dịch sẵn) hiện nguyên văn.
 struct Page<Actions: View, Content: View>: View {
-    let title: String
+    let title: Text
     @ViewBuilder var actions: Actions
     @ViewBuilder var content: Content
 
-    init(_ title: String, @ViewBuilder actions: () -> Actions = { EmptyView() },
+    init(_ title: LocalizedStringKey, @ViewBuilder actions: () -> Actions = { EmptyView() },
          @ViewBuilder content: () -> Content) {
-        self.title = title; self.actions = actions(); self.content = content()
+        self.title = Text(title); self.actions = actions(); self.content = content()
+    }
+
+    @_disfavoredOverload
+    init<S: StringProtocol>(_ title: S, @ViewBuilder actions: () -> Actions = { EmptyView() },
+                            @ViewBuilder content: () -> Content) {
+        self.title = Text(title); self.actions = actions(); self.content = content()
     }
 
     var body: some View {
@@ -142,7 +149,7 @@ struct Page<Actions: View, Content: View>: View {
 
 /// Dòng nhãn – giá trị, canh số theo cột phải.
 struct InfoRow: View {
-    let label: String
+    let label: LocalizedStringKey
     let value: String
     var body: some View {
         LabeledContent(label) { Text(value).monospacedDigit() }

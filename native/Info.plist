@@ -4,6 +4,11 @@
     <!-- Tên, định danh và tên tệp chạy lấy từ build setting, để bản Dev
          (PhotonixEdition/project.dev.yml) chỉ cần đổi setting là cài được
          song song bản phát hành mà vẫn dùng chung tệp này. -->
+    <!-- Chuỗi gốc viết bằng tiếng Việt, có bản dịch tiếng Anh. Phải là vi: build không
+         sinh vi.lproj, nên vùng gốc khác vi thì máy tiếng Việt sẽ rơi sang bảng tiếng Anh.
+         Máy dùng ngôn ngữ khác vẫn hiện tiếng Anh nhờ App/AppLanguage.swift. -->
+    <key>CFBundleDevelopmentRegion</key><string>vi</string>
+    <key>CFBundleLocalizations</key><array><string>vi</string><string>en</string></array>
     <key>CFBundleName</key><string>$(PRODUCT_NAME)</string>
     <key>CFBundleDisplayName</key><string>$(PRODUCT_NAME)</string>
     <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>

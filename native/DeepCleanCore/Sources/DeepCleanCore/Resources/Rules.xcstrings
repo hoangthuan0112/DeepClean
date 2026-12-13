@@ -1,0 +1,1744 @@
+{
+  "sourceLanguage" : "vi",
+  "strings" : {
+    "Báo cáo coverage sinh ra khi chạy test. Chạy lại test sẽ tạo lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coverage reports generated when running tests. Running the tests again recreates them."
+          }
+        }
+      }
+    },
+    "Báo cáo test coverage" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Test coverage reports"
+          }
+        }
+      }
+    },
+    "Bản Electron đã tải để build app. Sẽ tải lại ở lần build sau." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Electron builds downloaded for building apps. Downloaded again on the next build."
+          }
+        }
+      }
+    },
+    "Bản build tĩnh của Storybook. `build-storybook` sẽ tạo lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Storybook static build. `build-storybook` recreates it."
+          }
+        }
+      }
+    },
+    "Bản cập nhật app Electron đã giải nén nhưng không được dọn sau khi cài. Nên thoát app tương ứng trước; nếu app đang tự cập nhật, lần cập nhật đó sẽ tải lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Electron app updates that were extracted but not cleaned up after installation. Quit the corresponding app first; if the app is updating itself, that update will be downloaded again."
+          }
+        }
+      }
+    },
+    "Bản cập nhật dở dang trong $TMPDIR" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Incomplete updates in $TMPDIR"
+          }
+        }
+      }
+    },
+    "Bản cập nhật đã tải (ShipIt)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloaded updates (ShipIt)"
+          }
+        }
+      }
+    },
+    "Bản cập nhật đã tải (Sparkle)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloaded updates (Sparkle)"
+          }
+        }
+      }
+    },
+    "Bản lưu trữ Xcode (.xcarchive)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xcode archives (.xcarchive)"
+          }
+        }
+      }
+    },
+    "Bản lưu trữ đã build của Xcode, kèm symbol để đọc báo cáo sự cố. Xóa đi thì không còn symbolicate được crash của bản đó; muốn giữ thì để lại bản mới nhất." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built Xcode archives, including the symbols needed to read crash reports. Once deleted, crashes from those builds can no longer be symbolicated; if you want to keep some, keep the latest one."
+          }
+        }
+      }
+    },
+    "Bản sao repo của các Swift package. Sẽ fetch lại ở lần resolve sau." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Repository clones of Swift packages. Fetched again on the next resolve."
+          }
+        }
+      }
+    },
+    "Bản xem trước ảnh RAW của Photoshop/Bridge/Lightroom Classic. Sẽ được tạo lại khi mở ảnh. Không đụng ảnh gốc hay chỉnh sửa. Nên đóng app Adobe trước." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "RAW image previews of Photoshop/Bridge/Lightroom Classic. Recreated when you open the images. Original photos and edits are not touched. Quit Adobe apps first."
+          }
+        }
+      }
+    },
+    "Bộ cài Chrome và các app Google mà trình cập nhật giữ lại. Lần cập nhật sau sẽ tải lại bản đầy đủ. Không ảnh hưởng app đã cài." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installers for Chrome and other Google apps kept by the updater. The next update downloads the full installer again. Installed apps are not affected."
+          }
+        }
+      }
+    },
+    "Bộ cài macOS" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS installers"
+          }
+        }
+      }
+    },
+    "Bộ cài macOS đầy đủ (12–15 GB). Chỉ cần nếu bạn định cài lại hoặc tạo USB cài đặt. Cần quyền admin để xóa nên Deep Clean chỉ hướng dẫn." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Full macOS installers (12–15 GB). Only needed if you plan to reinstall or create a USB installer. Deleting them requires administrator privileges, so Deep Clean only provides a guide."
+          }
+        }
+      }
+    },
+    "Bộ nhớ đệm của Pipenv." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pipenv cache."
+          }
+        }
+      }
+    },
+    "Bộ nhớ đệm gói của Bun. `bun install` sẽ tải lại khi cần." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bun package cache. `bun install` downloads packages again when needed."
+          }
+        }
+      }
+    },
+    "Bộ nhớ đệm gói của Yarn. Lần `yarn install` sau sẽ tải lại. Không ảnh hưởng node_modules hiện có." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yarn package cache. The next `yarn install` downloads packages again. Existing node_modules are not affected."
+          }
+        }
+      }
+    },
+    "Bộ nhớ đệm gói của uv. Môi trường ảo hiện có vẫn chạy bình thường." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "uv package cache. Existing virtual environments keep working normally."
+          }
+        }
+      }
+    },
+    "Cache Gradle cấp dự án. Tạo lại ở lần build sau." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Project-level Gradle cache. Recreated on the next build."
+          }
+        }
+      }
+    },
+    "Cache biên dịch Zig." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zig compilation cache."
+          }
+        }
+      }
+    },
+    "Cache build Android cũ. Sẽ tạo lại khi build." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Old Android build cache. Recreated when you build."
+          }
+        }
+      }
+    },
+    "Cache build Parcel, tạo lại khi build." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parcel build cache, recreated on build."
+          }
+        }
+      }
+    },
+    "Cache build của Angular CLI." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angular CLI build cache."
+          }
+        }
+      }
+    },
+    "Cache của Sketch. Không đụng file .sketch hay thư viện. Nên thoát Sketch trước." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sketch cache. .sketch files and libraries are not touched. Quit Sketch first."
+          }
+        }
+      }
+    },
+    "Cache của pytest/mypy/ruff, bytecode Python (__pycache__) và bản lưu tạm của Jupyter. Lần chạy sau tạo lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pytest/mypy/ruff caches, Python bytecode (__pycache__) and Jupyter checkpoints. Recreated on the next run."
+          }
+        }
+      }
+    },
+    "Cache dev server Expo." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expo dev server cache."
+          }
+        }
+      }
+    },
+    "Cache dyld của Simulator. Sẽ tạo lại khi mở Simulator (lần đầu khởi động chậm hơn)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simulator dyld cache. Recreated when you open Simulator (the first launch is slower)."
+          }
+        }
+      }
+    },
+    "Cache gem và danh mục spec đã tải của Bundler/RubyGems. Lần `bundle install` sau sẽ tải lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bundler/RubyGems gem cache and downloaded spec index. The next `bundle install` downloads them again."
+          }
+        }
+      }
+    },
+    "Cache giao diện Unity Hub và cache gói (UPM) dùng chung. Gói sẽ được tải lại khi mở dự án. Không đụng Editor đã cài hay dự án. Nên đóng Unity trước." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unity Hub UI cache and the shared package (UPM) cache. Packages are downloaded again when you open a project. Installed Editors and projects are not touched. Quit Unity first."
+          }
+        }
+      }
+    },
+    "Cache giao diện của Canva desktop. Thiết kế lưu trên máy chủ nên không bị mất. Nên thoát Canva trước." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UI cache of Canva desktop. Designs are stored on the server, so they are not lost. Quit Canva first."
+          }
+        }
+      }
+    },
+    "Cache giao diện của app Claude. Hội thoại lưu trên máy chủ nên không bị mất; không đụng cấu hình MCP. Nên thoát Claude trước." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UI cache of the Claude app. Conversations are stored on the server, so they are not lost; MCP configuration is not touched. Quit Claude first."
+          }
+        }
+      }
+    },
+    "Cache giao diện và bản VSIX đã tải của editor AI. Không mất cài đặt, extension hay lịch sử chat. Nên đóng editor trước khi dọn." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UI cache and downloaded VSIX files of the AI editor. Settings, extensions and chat history are not lost. Quit the editor before cleaning."
+          }
+        }
+      }
+    },
+    "Cache giao diện và bản VSIX đã tải. Không mất cài đặt hay extension. Nên đóng editor trước khi dọn." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UI cache and downloaded VSIX files. Settings and extensions are not lost. Quit the editor before cleaning."
+          }
+        }
+      }
+    },
+    "Cache giao diện và file tạm của các ứng dụng làm việc. Dữ liệu và đăng nhập nằm trên máy chủ nên không bị mất. Nên thoát ứng dụng trước khi dọn." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UI cache and temporary files of work apps. Data and sign-ins are stored on the server, so they are not lost. Quit the apps before cleaning."
+          }
+        }
+      }
+    },
+    "Cache giao diện và mạng của Figma desktop. File thiết kế lưu trên máy chủ nên không bị mất; không đụng đăng nhập hay bản nháp offline. Nên thoát Figma trước." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UI and network cache of Figma desktop. Design files are stored on the server, so they are not lost; sign-in and offline drafts are not touched. Quit Figma first."
+          }
+        }
+      }
+    },
+    "Cache giao diện và mạng của app Codex. Không đụng phiên làm việc trong ~/.codex. Nên thoát Codex trước." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "UI and network cache of the Codex app. Sessions in ~/.codex are not touched. Quit Codex first."
+          }
+        }
+      }
+    },
+    "Cache kết quả task của Turborepo. Lần chạy sau sẽ không còn \"cache hit\" nên chạy lâu hơn." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turborepo task output cache. The next run will no longer get a \"cache hit\", so it takes longer."
+          }
+        }
+      }
+    },
+    "Cache mạng của app ChatGPT. Hội thoại lưu trên máy chủ nên không bị mất. Nên thoát ChatGPT trước." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Network cache of the ChatGPT app. Conversations are stored on the server, so they are not lost. Quit ChatGPT first."
+          }
+        }
+      }
+    },
+    "Cache sinh ra của Astro (content collections, typegen). Sẽ tạo lại khi chạy dev/build." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Astro generated cache (content collections, typegen). Recreated when running dev/build."
+          }
+        }
+      }
+    },
+    "Cache trang web (cache2) của các hồ sơ Firefox. Hồ sơ, cookie, lịch sử và mật khẩu nằm ở Application Support nên không bị ảnh hưởng. Nên thoát Firefox trước." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Web page cache (cache2) of Firefox profiles. Profiles, cookies, history and passwords are stored in Application Support, so they are not affected. Quit Firefox first."
+          }
+        }
+      }
+    },
+    "Cache trang web của Arc. Không mất Space, tab, cookie hay lịch sử. Nên thoát Arc trước." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arc web page cache. Spaces, tabs, cookies and history are not lost. Quit Arc first."
+          }
+        }
+      }
+    },
+    "Cache trang web của Brave. Không mất cookie, lịch sử, ví hay mật khẩu. Nên thoát Brave trước." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brave web page cache. Cookies, history, wallet and passwords are not lost. Quit Brave first."
+          }
+        }
+      }
+    },
+    "Cache trang web của Edge. Không mất cookie, lịch sử hay mật khẩu. Nên thoát Edge trước." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edge web page cache. Cookies, history and passwords are not lost. Quit Edge first."
+          }
+        }
+      }
+    },
+    "Cache trang web của Safari. Không mất lịch sử, bookmark hay cookie. macOS chỉ cho đọc thư mục này khi Deep Clean có quyền Full Disk Access; nếu không sẽ bị bỏ qua. Nên thoát Safari trước." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari web page cache. History, bookmarks and cookies are not lost. macOS allows reading this folder only when Deep Clean has Full Disk Access; otherwise it is skipped. Quit Safari first."
+          }
+        }
+      }
+    },
+    "Cache trang web, ảnh và script của Chrome (mọi hồ sơ). Không mất cookie, lịch sử, mật khẩu hay tab. Trang sẽ tải chậm hơn lần đầu. Nên thoát Chrome trước." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chrome cache of web pages, images and scripts (all profiles). Cookies, history, passwords and tabs are not lost. Pages load more slowly the first time. Quit Chrome first."
+          }
+        }
+      }
+    },
+    "Cache tài liệu/tải về của Xcode. Nên đóng Xcode trước khi dọn." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xcode documentation and download caches. Quit Xcode before cleaning."
+          }
+        }
+      }
+    },
+    "Cache tính toán cục bộ của Nx monorepo. Chạy lại task sẽ tạo lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nx monorepo local computation cache. Recreated when tasks run again."
+          }
+        }
+      }
+    },
+    "Cache và phiên làm việc của trình biên dịch Kotlin. Lần build sau tạo lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kotlin compiler caches and sessions. Recreated on the next build."
+          }
+        }
+      }
+    },
+    "Chrome cho Puppeteer. Lần `npm install` puppeteer sau sẽ tự tải lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chrome for Puppeteer. The next `npm install` of puppeteer downloads it again automatically."
+          }
+        }
+      }
+    },
+    "Chromium/Firefox/WebKit mà Playwright tải về để chạy test (thường vài GB). Xóa xong phải chạy `npx playwright install` trước khi chạy test E2E." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chromium/Firefox/WebKit downloaded by Playwright to run tests (often several GB). After deleting, you must run `npx playwright install` before running E2E tests."
+          }
+        }
+      }
+    },
+    "Chứa các bản Android platform, system images, NDK và build-tools (thường 10–30 GB). Nên gỡ từng bản cũ trong Android Studio › SDK Manager." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contains Android platforms, system images, NDK and build-tools (often 10–30 GB). Remove old versions one by one in Android Studio › SDK Manager."
+          }
+        }
+      }
+    },
+    "Crate Rust đã tải. `cargo build` sẽ tải lại khi cần." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloaded Rust crates. `cargo build` downloads them again when needed."
+          }
+        }
+      }
+    },
+    "Các bản archive đã build để phát hành. Chứa file dSYM cần để đọc crash log của bản đã phát hành — mất là không symbolicate được crash nữa." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Archives built for release. They contain the dSYM files needed to read crash logs from released builds — once they are gone, those crashes can no longer be symbolicated."
+          }
+        }
+      }
+    },
+    "Các bản pnpm/yarn mà Corepack đã tải. Sẽ được tải lại khi dự án yêu cầu." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pnpm/yarn versions downloaded by Corepack. They are downloaded again when a project requires them."
+          }
+        }
+      }
+    },
+    "Các gói tạm mà `npx <lệnh>` đã tải về. Lần chạy npx sau sẽ tải lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temporary packages downloaded by `npx <command>`. The next npx run downloads them again."
+          }
+        }
+      }
+    },
+    "Các phiên bản Cypress app đã tải. `npx cypress install` sẽ tải lại khi cần." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloaded versions of the Cypress app. `npx cypress install` downloads them again when needed."
+          }
+        }
+      }
+    },
+    "Các toolchain Rust đã cài. Xóa toàn bộ thì không build được Rust cho tới khi `rustup toolchain install`. Nên chạy `rustup toolchain list` và gỡ từng bản không dùng." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installed Rust toolchains. If you delete all of them, you cannot build Rust until you run `rustup toolchain install`. Run `rustup toolchain list` and uninstall unused toolchains one by one instead."
+          }
+        }
+      }
+    },
+    "Danh mục plugin/ứng dụng mà Codex tải về và tự tạo lại. Không đụng sessions, memory hay cấu hình trong ~/.codex. Nên tắt Codex trước." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plugin/app catalog that Codex downloads and recreates automatically. Sessions, memory and configuration in ~/.codex are not touched. Quit Codex first."
+          }
+        }
+      }
+    },
+    "Dependency Carthage đã tải." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloaded Carthage dependencies."
+          }
+        }
+      }
+    },
+    "Dependency và bản Gradle wrapper đã tải. Lần build Android/JVM sau sẽ tải lại (lâu). Script sẽ dừng Gradle daemon trước khi xóa." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloaded dependencies and Gradle wrapper distributions. The next Android/JVM build downloads them again (slow). The script stops the Gradle daemon before deleting."
+          }
+        }
+      }
+    },
+    "DerivedData trong dự án" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DerivedData in project"
+          }
+        }
+      }
+    },
+    "Dữ liệu app sandbox — macOS sẽ hỏi quyền" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sandboxed app data — macOS would ask for permission"
+          }
+        }
+      }
+    },
+    "Dữ liệu app sandbox — macOS sẽ hỏi quyền \"truy cập dữ liệu app khác\"" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sandboxed app data — macOS would ask for permission to \"access data from other apps\""
+          }
+        }
+      }
+    },
+    "Dữ liệu container, image và máy ảo Linux của OrbStack. Không xóa thẳng thư mục để tránh mất dữ liệu volume; hãy dọn bằng lệnh orb hoặc docker." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OrbStack containers, images and Linux machine data. Do not delete the folder directly, to avoid losing volume data; clean up with orb or docker commands."
+          }
+        }
+      }
+    },
+    "Dữ liệu giả lập cục bộ của Cloudflare Workers (KV, D1, R2 local). Xóa sẽ mất dữ liệu test cục bộ." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Local emulation data for Cloudflare Workers (local KV, D1, R2). Deleting it loses local test data."
+          }
+        }
+      }
+    },
+    "Figma — hồ sơ bản cũ" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Figma — old version profiles"
+          }
+        }
+      }
+    },
+    "File conform audio/video và dạng sóng của Premiere Pro, After Effects, Audition, Media Encoder. Sẽ được tạo lại khi mở dự án (lần đầu chậm hơn). Không đụng dự án hay media gốc. Nên đóng app Adobe trước." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio/video conform files and waveforms of Premiere Pro, After Effects, Audition and Media Encoder. Recreated when you open a project (slower the first time). Projects and original media are not touched. Quit Adobe apps first."
+          }
+        }
+      }
+    },
+    "File firmware Finder tải về khi cập nhật hoặc khôi phục iPhone/iPad. Sẽ được tải lại nếu cần khôi phục thiết bị." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Firmware files that Finder downloaded when updating or restoring an iPhone/iPad. Downloaded again if you need to restore a device."
+          }
+        }
+      }
+    },
+    "File log và báo cáo crash của các ứng dụng/công cụ dev. Không tạo lại được, nhưng chỉ dùng để chẩn đoán lỗi đã xảy ra; xóa không ảnh hưởng hoạt động của app." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Log files and crash reports of apps and dev tools. They cannot be recreated, but are only used to diagnose issues that already happened; deleting them does not affect how apps work."
+          }
+        }
+      }
+    },
+    "File sinh ra của Docusaurus." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Docusaurus generated files."
+          }
+        }
+      }
+    },
+    "File sinh ra của SvelteKit, tạo lại khi chạy dev/build." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SvelteKit generated files, recreated when running dev/build."
+          }
+        }
+      }
+    },
+    "Firmware iPhone/iPad (.ipsw)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone/iPad firmware (.ipsw)"
+          }
+        }
+      }
+    },
+    "Google Updater — bộ cài đã tải" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Updater — downloaded installers"
+          }
+        }
+      }
+    },
+    "Gói Bower (công cụ cũ). Cài lại bằng `bower install` nếu dự án còn dùng." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bower packages (legacy tool). Reinstall with `bower install` if the project still uses it."
+          }
+        }
+      }
+    },
+    "Gói PHP của dự án. `composer install` sẽ khôi phục nếu có composer.lock." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PHP packages of the project. `composer install` restores them if composer.lock exists."
+          }
+        }
+      }
+    },
+    "Gói PHP đã tải." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloaded PHP packages."
+          }
+        }
+      }
+    },
+    "Gói Poetry đã tải. `poetry install` sẽ tải lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloaded Poetry packages. `poetry install` downloads them again."
+          }
+        }
+      }
+    },
+    "Gói cập nhật Office/Teams/Edge đã tải. Microsoft AutoUpdate sẽ tải lại khi cần." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloaded Office/Teams/Edge update packages. Microsoft AutoUpdate downloads them again when needed."
+          }
+        }
+      }
+    },
+    "Gói cập nhật mà các app Electron (Claude, Slack, Antigravity…) đã tải về để tự cập nhật. App sẽ tải lại khi có bản mới. Nên thoát app trước." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update packages that Electron apps (Claude, Slack, Antigravity…) downloaded to update themselves. The apps download them again when a new version is available. Quit the apps first."
+          }
+        }
+      }
+    },
+    "Gói cập nhật mà các app dùng Sparkle đã tải về. App sẽ tải lại khi cập nhật lần sau. Nên thoát app trước." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update packages downloaded by apps that use Sparkle. The apps download them again on their next update. Quit the apps first."
+          }
+        }
+      }
+    },
+    "Gói triển khai mà Serverless Framework sinh ra. Lần deploy sau tạo lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deployment packages generated by Serverless Framework. Recreated on the next deploy."
+          }
+        }
+      }
+    },
+    "Gói đã cài của dự án nhưng KHÔNG có lockfile — cài lại có thể ra phiên bản khác và gây lỗi. Hãy xem lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installed project packages WITHOUT a lockfile — reinstalling may produce different versions and cause errors. Review them."
+          }
+        }
+      }
+    },
+    "Gói đã cài của dự án. Có lockfile nên chạy lại `npm install` / `pnpm install` / `yarn` sẽ khôi phục đúng phiên bản. Dự án không chạy được cho tới khi cài lại. npm/pnpm/yarn không có lệnh \"clean\" cho node_modules nên script xóa thư mục." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installed project packages. A lockfile exists, so running `npm install` / `pnpm install` / `yarn` again restores the exact versions. The project will not run until packages are reinstalled. npm/pnpm/yarn have no \"clean\" command for node_modules, so the script deletes the folder."
+          }
+        }
+      }
+    },
+    "Gói đã cài của dự án. Có lockfile nên chạy lại `npm install` / `pnpm install` / `yarn` sẽ khôi phục đúng phiên bản. Dự án không chạy được cho tới khi cài lại. npm/pnpm/yarn không có lệnh \"clean\" cho node_modules nên script xóa thư mục. Dự án dùng pnpm: file trong node_modules là hard link tới pnpm store nên dung lượng thực giải phóng có thể nhỏ hơn con số hiển thị — chạy thêm `pnpm store prune` sau đó." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installed project packages. A lockfile exists, so running `npm install` / `pnpm install` / `yarn` again restores the exact versions. The project will not run until packages are reinstalled. npm/pnpm/yarn have no \"clean\" command for node_modules, so the script deletes the folder. pnpm projects: files in node_modules are hard links to the pnpm store, so the space actually freed may be smaller than the size shown — also run `pnpm store prune` afterwards."
+          }
+        }
+      }
+    },
+    "Header của Node dùng để build native addon. Sẽ tải lại khi cài gói có native module." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Node headers used to build native addons. Downloaded again when you install a package with native modules."
+          }
+        }
+      }
+    },
+    "Homebrew downloads & bản cũ" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew downloads & old versions"
+          }
+        }
+      }
+    },
+    "Hồ sơ của phiên bản Figma cũ, đã được chuyển sang hồ sơ mới nhất. Figma hiện tại không dùng nữa. Chỉ xóa khi Figma đang chạy bình thường và không còn bản nháp offline chưa đồng bộ." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profiles from older Figma versions that have been migrated to the latest profile. The current Figma no longer uses them. Delete only when Figma is running normally and there are no unsynced offline drafts."
+          }
+        }
+      }
+    },
+    "Index và cache của IntelliJ/WebStorm/Android Studio… IDE sẽ index lại khi mở dự án. Nên đóng IDE trước." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indexes and caches of IntelliJ/WebStorm/Android Studio… The IDE reindexes when you open a project. Quit the IDE first."
+          }
+        }
+      }
+    },
+    "Index và cache của một phiên bản Android Studio. IDE sẽ index lại khi mở dự án. Nên đóng IDE trước." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indexes and caches of one Android Studio version. The IDE reindexes when you open a project. Quit the IDE first."
+          }
+        }
+      }
+    },
+    "Kiểu dữ liệu tự động tải cho editor. VS Code sẽ tải lại khi cần." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatically downloaded type definitions for the editor. VS Code downloads them again when needed."
+          }
+        }
+      }
+    },
+    "Kéo \"Install macOS ….app\" trong /Applications vào Thùng rác (cần mật khẩu admin)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drag \"Install macOS ….app\" from /Applications to the Trash (requires administrator password)"
+          }
+        }
+      }
+    },
+    "Kết quả biên dịch Elixir." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elixir build output."
+          }
+        }
+      }
+    },
+    "Kết quả biên dịch Go. Lần build sau chậm hơn một chút." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Go build cache. The next build is slightly slower."
+          }
+        }
+      }
+    },
+    "Kết quả biên dịch Rust (thường rất lớn). `cargo build` sẽ biên dịch lại từ đầu." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rust build output (often very large). `cargo build` recompiles from scratch."
+          }
+        }
+      }
+    },
+    "Kết quả biên dịch và dependency của Swift Package Manager. `swift build` sẽ tạo lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swift Package Manager build output and dependencies. `swift build` recreates them."
+          }
+        }
+      }
+    },
+    "Kết quả build (dist/build/out). Thường tạo lại được bằng `npm run build`, nhưng có dự án commit thư mục này vào git hoặc dùng để deploy — hãy kiểm tra trước." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build output (dist/build/out). Usually it can be recreated with `npm run build`, but some projects commit this folder to git or use it for deployment — check first."
+          }
+        }
+      }
+    },
+    "Kết quả build C/C++ của Android NDK." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android NDK C/C++ build output."
+          }
+        }
+      }
+    },
+    "Kết quả build Gradle/Android. Build lại sẽ tạo lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gradle/Android build output. Rebuilding recreates it."
+          }
+        }
+      }
+    },
+    "Kết quả build Haskell Stack." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haskell Stack build output."
+          }
+        }
+      }
+    },
+    "Kết quả build Maven. `mvn package` sẽ tạo lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maven build output. `mvn package` recreates it."
+          }
+        }
+      }
+    },
+    "Kết quả build Xcode đặt trong thư mục dự án (gồm các biến thể như DerivedData-Dev.noindex). Build lại sẽ tạo lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xcode build output stored in the project folder (including variants such as DerivedData-Dev.noindex). Rebuilding recreates it."
+          }
+        }
+      }
+    },
+    "Kết quả build của Vercel CLI và liên kết dự án (project.json). Xóa thì lần `vercel` sau sẽ hỏi lại dự án cần liên kết." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vercel CLI build output and project link (project.json). If deleted, the next `vercel` run asks again which project to link."
+          }
+        }
+      }
+    },
+    "Kết quả build trung gian + index của mọi dự án Xcode. Lần build sau sẽ build lại từ đầu (lâu hơn). Nên đóng Xcode trước khi dọn. Xcode không có lệnh CLI xóa toàn bộ nên script sẽ xóa thư mục." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intermediate build products + indexes for every Xcode project. The next build starts from scratch (takes longer). Quit Xcode before cleaning. Xcode has no CLI command to delete all of it, so the script deletes the folder."
+          }
+        }
+      }
+    },
+    "Kết quả build và cache của Next.js. `next dev` / `next build` sẽ tạo lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next.js build output and cache. `next dev` / `next build` recreates them."
+          }
+        }
+      }
+    },
+    "Kết quả build và tệp trung gian của dự án .NET. `dotnet build` tạo lại. Kiểm tra trước nếu bạn tự đặt tệp vào bin/." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build output and intermediate files of a .NET project. `dotnet build` recreates them. Check first if you put files in bin/ yourself."
+          }
+        }
+      }
+    },
+    "Kết quả import asset, cache shader và gói của dự án Unity. Unity tạo lại khi mở dự án, nhưng dự án lớn có thể mất hàng chục phút đến vài giờ để import lại. Đóng Unity trước khi xóa." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imported assets, shader cache and packages of a Unity project. Unity recreates them when you open the project, but large projects can take tens of minutes to several hours to reimport. Quit Unity before deleting."
+          }
+        }
+      }
+    },
+    "Log MCP và debug của Claude Code theo từng dự án. Không đụng lịch sử hội thoại trong ~/.claude." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code MCP and debug logs, per project. Conversation history in ~/.claude is not touched."
+          }
+        }
+      }
+    },
+    "Log cũ lấy từ thiết bị. Không tạo lại được, nhưng chỉ cần khi đang điều tra một lỗi cũ trên thiết bị." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Old logs collected from devices. They cannot be recreated, but are only needed when investigating an old issue on a device."
+          }
+        }
+      }
+    },
+    "Logs ứng dụng (~/Library/Logs)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App logs (~/Library/Logs)"
+          }
+        }
+      }
+    },
+    "Mail — thư mục được bảo vệ" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mail — protected folder"
+          }
+        }
+      }
+    },
+    "Messages — thư mục được bảo vệ" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Messages — protected folder"
+          }
+        }
+      }
+    },
+    "Model/dataset AI đã tải (có thể hàng chục GB). Xóa xong phải tải lại khi chạy code dùng model đó — tốn thời gian và băng thông." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloaded AI models/datasets (can be tens of GB). After deleting, they must be downloaded again when you run code that uses those models — this takes time and bandwidth."
+          }
+        }
+      }
+    },
+    "Module Deno đã tải về. Sẽ tải lại khi chạy script." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloaded Deno modules. Downloaded again when you run a script."
+          }
+        }
+      }
+    },
+    "Module Go đã tải. `go build` sẽ tải lại. (File trong đây là read-only nên phải dùng `go clean -modcache`.)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloaded Go modules. `go build` downloads them again. (Files here are read-only, so `go clean -modcache` must be used.)"
+          }
+        }
+      }
+    },
+    "Máy ảo Android cùng dữ liệu bên trong. Nên xóa từng máy trong Android Studio › Device Manager thay vì xóa cả thư mục." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Android virtual devices and the data inside them. Delete devices one by one in Android Studio › Device Manager instead of deleting the whole folder."
+          }
+        }
+      }
+    },
+    "Môi trường của các hook pre-commit. Sẽ cài lại ở lần commit đầu tiên tiếp theo." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environments for pre-commit hooks. Reinstalled on the next commit."
+          }
+        }
+      }
+    },
+    "Môi trường test của tox/nox. Lần chạy sau sẽ tạo lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tox/nox test environments. Recreated on the next run."
+          }
+        }
+      }
+    },
+    "Môi trường ảo Python của dự án. Cần tạo lại và `pip install -r requirements.txt` (hoặc `uv sync` / `poetry install`). Nếu bạn cài gói thủ công không ghi vào requirements thì sẽ mất." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Python virtual environment of the project. You need to recreate it and run `pip install -r requirements.txt` (or `uv sync` / `poetry install`). Packages you installed manually without adding them to requirements will be lost."
+          }
+        }
+      }
+    },
+    "Mở Android Studio › Settings › Languages & Frameworks › Android SDK để bỏ chọn các bản cũ" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Android Studio › Settings › Languages & Frameworks › Android SDK and deselect old versions"
+          }
+        }
+      }
+    },
+    "Nếu dự án dùng \"zero-installs\" thì .yarn/cache được commit vào git — xóa sẽ làm dự án thiếu gói. `yarn cache clean` chỉ dọn cache." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If the project uses \"zero-installs\", .yarn/cache is committed to git — deleting it leaves the project missing packages. `yarn cache clean` cleans only the cache."
+          }
+        }
+      }
+    },
+    "Package Dart đã tải. `flutter pub get` sẽ tải lại. Các tool cài bằng `dart pub global activate` cũng sẽ mất." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloaded Dart packages. `flutter pub get` downloads them again. Tools installed with `dart pub global activate` will also be removed."
+          }
+        }
+      }
+    },
+    "Phụ thuộc đã được Vite đóng gói sẵn. Lần chạy dev server sau tạo lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dependencies pre-bundled by Vite. Recreated the next time the dev server runs."
+          }
+        }
+      }
+    },
+    "Pod đã cài của dự án iOS. `pod install` sẽ khôi phục. Một số dự án commit Pods/ vào git — hãy kiểm tra." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installed pods of an iOS project. `pod install` restores them. Some projects commit Pods/ to git — check first."
+          }
+        }
+      }
+    },
+    "Pod đã tải. `pod install` sẽ tải lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloaded pods. `pod install` downloads them again."
+          }
+        }
+      }
+    },
+    "Provider plugin đã tải. Cần chạy lại `terraform init`. Nếu dùng backend local, state KHÔNG nằm ở đây nhưng hãy kiểm tra." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloaded provider plugins. You need to run `terraform init` again. With a local backend, state is NOT stored here, but check anyway."
+          }
+        }
+      }
+    },
+    "Simulator cache riêng cho SwiftUI Canvas Previews. Xcode sẽ tự tạo lại khi mở Preview." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Separate simulator cache for SwiftUI Canvas Previews. Xcode recreates it automatically when you open a preview."
+          }
+        }
+      }
+    },
+    "Template và asset mà `cdk synth` sinh ra. Lần synth sau tạo lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Templates and assets generated by `cdk synth`. Recreated on the next synth."
+          }
+        }
+      }
+    },
+    "Thông tin phiên bản gói mà pnpm đã tra từ registry. Lần `pnpm install` sau sẽ tải lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Package version metadata that pnpm looked up from the registry. The next `pnpm install` downloads it again."
+          }
+        }
+      }
+    },
+    "Thư mục build .noindex của Xcode" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xcode .noindex build folders"
+          }
+        }
+      }
+    },
+    "Thư mục build C/C++ của CMake / CLion. Build lại sẽ tạo lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CMake / CLion C/C++ build folder. Rebuilding recreates it."
+          }
+        }
+      }
+    },
+    "Thư mục build cạnh dự án Xcode (DerivedData, bản lưu trữ, bản xuất). Build lại sẽ tạo lại, nhưng bản đã ký để phát hành cũng nằm ở đây — hãy kiểm tra trước." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build folder next to an Xcode project (DerivedData, archives, exports). Rebuilding recreates it, but signed release builds are also stored here — check first."
+          }
+        }
+      }
+    },
+    "Thư mục build của Nuxt, được tạo lại khi chạy dev/build." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuxt build folder, recreated when running dev/build."
+          }
+        }
+      }
+    },
+    "Thư mục build của dự án Xcode" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xcode project build folder"
+          }
+        }
+      }
+    },
+    "Thư mục build của xcodebuild được đặt hậu tố .noindex để Spotlight bỏ qua. Build lại sẽ tạo lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "xcodebuild build folders with the .noindex suffix so that Spotlight ignores them. Rebuilding recreates them."
+          }
+        }
+      }
+    },
+    "Thư mục build output" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Build output folders"
+          }
+        }
+      }
+    },
+    "Thư mục được macOS bảo vệ (Media)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folder protected by macOS (Media)"
+          }
+        }
+      }
+    },
+    "Thư viện Photos & quyền truy cập ảnh" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photos library & photo access permission"
+          }
+        }
+      }
+    },
+    "Toàn bộ thư viện Maven đã tải. Nếu bạn có `mvn install` các artifact nội bộ tự build thì chúng sẽ mất và phải build lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All downloaded Maven libraries. If you ran `mvn install` on internal artifacts you built yourself, they will be lost and must be rebuilt."
+          }
+        }
+      }
+    },
+    "Trạng thái theo từng workspace (tab đang mở, lịch sử, dữ liệu extension như chat AI cục bộ). Xóa sẽ mất các trạng thái đó." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per-workspace state (open tabs, history, extension data such as local AI chats). Deleting it loses that state."
+          }
+        }
+      }
+    },
+    "Trọng số model đã tải. Sẽ tải lại khi dùng." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloaded model weights. Downloaded again when used."
+          }
+        }
+      }
+    },
+    "Tệp tạm và kết quả biên dịch trung gian Unity tạo lại khi cần. Log cũ trong Logs/ thì không tạo lại được, nhưng chỉ dùng để chẩn đoán. Đóng Unity trước khi xóa." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temporary files and intermediate build output that Unity recreates when needed. Old logs in Logs/ cannot be recreated, but are only used for diagnostics. Quit Unity before deleting."
+          }
+        }
+      }
+    },
+    "Wheel đã tải của pip. Lần `pip install` sau sẽ tải lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wheels downloaded by pip. The next `pip install` downloads them again."
+          }
+        }
+      }
+    },
+    "Xóa bộ nhớ đệm các gói npm đã tải. Lần `npm install` kế tiếp sẽ tải lại từ mạng nên chậm hơn một chút. Không ảnh hưởng dự án hay gói đã cài." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deletes the npm cache of downloaded packages. The next `npm install` downloads them again from the network, so it is slightly slower. Projects and installed packages are not affected."
+          }
+        }
+      }
+    },
+    "Yarn Berry cache trong dự án" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yarn Berry cache in project"
+          }
+        }
+      }
+    },
+    "`brew cleanup --prune=all` xóa file cài đặt đã tải và các phiên bản cũ của formula. Gói đang dùng không bị ảnh hưởng." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "`brew cleanup --prune=all` removes downloaded installer files and old versions of formulae. Packages in use are not affected."
+          }
+        }
+      }
+    },
+    "`conda clean --all` xóa tarball và gói không còn môi trường nào dùng. Môi trường hiện có giữ nguyên." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "`conda clean --all` removes tarballs and packages no longer used by any environment. Existing environments are kept."
+          }
+        }
+      }
+    },
+    "`flutter clean` xóa build/ và .dart_tool/. Lần chạy sau sẽ build lại." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "`flutter clean` removes build/ and .dart_tool/. The next run rebuilds."
+          }
+        }
+      }
+    },
+    "`pnpm store prune` chỉ xóa các gói KHÔNG còn được dự án nào tham chiếu. Gói đang dùng được giữ nguyên. Lưu ý: node_modules của pnpm là hard link tới store nên dung lượng thực giải phóng có thể nhỏ hơn con số hiển thị." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "`pnpm store prune` removes only packages that NO project references anymore. Packages in use are kept. Note: pnpm node_modules are hard links to the store, so the space actually freed may be smaller than the size shown."
+          }
+        }
+      }
+    },
+    "`pnpm store prune` chỉ xóa gói không còn được tham chiếu trong store đặt tại dự án này." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "`pnpm store prune` removes only packages that are no longer referenced in the store located in this project."
+          }
+        }
+      }
+    },
+    "`xcrun simctl delete unavailable` chỉ xóa simulator của các runtime iOS không còn cài. Simulator đang dùng (và app/dữ liệu test trong đó) được giữ nguyên." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "`xcrun simctl delete unavailable` removes only simulators for iOS runtimes that are no longer installed. Simulators in use (and the apps and test data in them) are kept."
+          }
+        }
+      }
+    },
+    "avdmanager list avd   # rồi: avdmanager delete avd -n <tên> (hoặc Android Studio › Device Manager)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "avdmanager list avd   # then: avdmanager delete avd -n <name> (or Android Studio › Device Manager)"
+          }
+        }
+      }
+    },
+    "docker system df   # rồi: docker builder prune (hoặc docker system prune)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "docker system df   # then: docker builder prune (or docker system prune)"
+          }
+        }
+      }
+    },
+    "docker system prune   # hoặc: orb delete <tên-máy>" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "docker system prune   # or: orb delete <machine-name>"
+          }
+        }
+      }
+    },
+    "pnpm store trong dự án" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pnpm store in project"
+          }
+        }
+      }
+    },
+    "rustup toolchain list   # rồi: rustup toolchain uninstall <tên-toolchain>" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rustup toolchain list   # then: rustup toolchain uninstall <toolchain-name>"
+          }
+        }
+      }
+    },
+    "Ổ cứng ngoài / ổ mạng" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "External drives / network drives"
+          }
+        }
+      }
+    },
+    "Ổ đĩa ảo chứa toàn bộ Docker images, containers và volumes. Không xóa thẳng thư mục vì sẽ mất cả container và volume dữ liệu; hãy dùng lệnh Docker để dọn phần không dùng." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Virtual disk containing all Docker images, containers and volumes. Do not delete the folder directly, because every container and data volume would be lost; use Docker commands to clean up unused data."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

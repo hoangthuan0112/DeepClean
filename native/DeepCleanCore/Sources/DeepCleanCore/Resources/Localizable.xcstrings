@@ -1,0 +1,1858 @@
+{
+  "sourceLanguage" : "vi",
+  "strings" : {
+    " (dùng với mlx-lm / mlx-vlm)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " (used with mlx-lm / mlx-vlm)"
+          }
+        }
+      }
+    },
+    " Chỉ khớp qua tên hoặc thư mục dữ liệu; hãy kiểm tra trước khi chọn." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Matched only by name or data folder; check before selecting."
+          }
+        }
+      }
+    },
+    " Có thể còn tài liệu hoặc dữ liệu cá nhân của ứng dụng đã gỡ." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " May still contain documents or personal data of the uninstalled app."
+          }
+        }
+      }
+    },
+    " Có thể còn tài liệu hoặc dữ liệu cá nhân của ứng dụng đó; khôi phục được từ Thùng rác cho tới khi bạn dọn Thùng rác." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " May still contain documents or personal data of that app; recoverable from the Trash until you empty the Trash."
+          }
+        }
+      }
+    },
+    " Có thể thuộc một công cụ không phải ứng dụng; mặc định không chọn." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " May belong to a tool that is not an app; not selected by default."
+          }
+        }
+      }
+    },
+    " Cần mật khẩu quản trị; sẽ bị xóa hẳn, không vào Thùng rác." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Requires an administrator password; will be deleted permanently, not moved to the Trash."
+          }
+        }
+      }
+    },
+    " Vẫn còn ứng dụng cùng nhà phát triển; hãy kiểm tra trước khi chọn." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " Other apps from the same developer are still installed; check before selecting."
+          }
+        }
+      }
+    },
+    "%@ (thành phần đi kèm)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (bundled component)"
+          }
+        }
+      }
+    },
+    "%@ (toàn máy)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ (all users)"
+          }
+        }
+      }
+    },
+    "%@ App không tự xóa thư mục này; hãy gỡ bằng công cụ đã tạo ra nó." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ The app does not delete this folder automatically; uninstall it with the tool that created it."
+          }
+        }
+      }
+    },
+    "%@ khai báo nhóm %@ trong chữ ký; không còn ứng dụng nào khác dùng nhóm này. Có thể chứa tài khoản, tài liệu hoặc dữ liệu cá nhân của ứng dụng." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ declares group %@ in its signature; no other app uses this group. May contain the app’s accounts, documents, or personal data."
+          }
+        }
+      }
+    },
+    "%@ tải về cache Hugging Face%@. Xóa thư mục repo là cách Hugging Face hướng dẫn để dọn cache; lần sau code gọi tới `%@` sẽ tải lại. Token đăng nhập (`~/.cache/huggingface/token`) không bị đụng tới." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ downloaded to the Hugging Face cache%@. Deleting the repo folder is how Hugging Face recommends cleaning the cache; the next time code calls `%@` it will be downloaded again. The login token (`~/.cache/huggingface/token`) is not touched."
+          }
+        }
+      }
+    },
+    "Antigravity IDE — bản ghi trình duyệt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity IDE — browser recordings"
+          }
+        }
+      }
+    },
+    "Antigravity IDE — lịch sử hội thoại" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity IDE — conversation history"
+          }
+        }
+      }
+    },
+    "Antigravity — bản ghi trình duyệt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity — browser recordings"
+          }
+        }
+      }
+    },
+    "Antigravity — lịch sử hội thoại" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antigravity — conversation history"
+          }
+        }
+      }
+    },
+    "Binary Rust cài bằng `cargo install %@`: %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rust binary installed with `cargo install %@`: %@."
+          }
+        }
+      }
+    },
+    "Binary cài bằng `go install`. Go không có lệnh gỡ — xóa file này là cách gỡ chuẩn." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binary installed with `go install`. Go has no uninstall command — deleting this file is the standard way to uninstall it."
+          }
+        }
+      }
+    },
+    "Biên nhận gói cài" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installer package receipt"
+          }
+        }
+      }
+    },
+    "Bundle ứng dụng" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App bundle"
+          }
+        }
+      }
+    },
+    "Báo cáo sự cố" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crash reports"
+          }
+        }
+      }
+    },
+    "Báo cáo sự cố của %@. Không chứa dữ liệu cá nhân của bạn." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crash reports for %@. Contains none of your personal data."
+          }
+        }
+      }
+    },
+    "Bản cài của Cursor Agent CLI." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursor Agent CLI installation."
+          }
+        }
+      }
+    },
+    "Bản ghi các phiên Claude Code của dự án này, kèm bộ nhớ dự án (memory/). Không tái tạo được. Deep Clean không tự xóa vì thư mục chứa cả bộ nhớ." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session transcripts from Claude Code for this project, plus the project memory (memory/). Cannot be recreated. Deep Clean does not delete it automatically because the folder also contains the memory."
+          }
+        }
+      }
+    },
+    "Bản sao mà %@ tạo ra để tự cập nhật trong lúc đang chạy; các bản cũ thường không được dọn. Phải thoát hẳn ứng dụng trước khi xóa, nếu không ứng dụng đang chạy có thể lỗi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copies that %@ makes to update itself while running; old copies are often not cleaned up. Quit the app completely before deleting, or the running app may fail."
+          }
+        }
+      }
+    },
+    "Bản sao ứng dụng: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App copies: %@"
+          }
+        }
+      }
+    },
+    "CLI Python cài bằng `pipx install %@`. Gỡ thì lệnh này không còn trong terminal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Python CLI installed with `pipx install %@`. Once uninstalled, this command is no longer available in the terminal."
+          }
+        }
+      }
+    },
+    "CLI Python cài bằng `uv tool install %@`. Gỡ thì lệnh này không còn trong terminal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Python CLI installed with `uv tool install %@`. Once uninstalled, this command is no longer available in the terminal."
+          }
+        }
+      }
+    },
+    "CLI cài toàn cục tại %@. Gỡ đi thì lệnh của gói không còn dùng được." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CLI installed globally at %@. Uninstalling it means the package's commands will no longer work."
+          }
+        }
+      }
+    },
+    "Cache chưa có quy tắc riêng. Kiểm tra công cụ tạo ra trước khi xóa." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache with no specific rule yet. Check which tool created it before deleting."
+          }
+        }
+      }
+    },
+    "Cache của hệ thống" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System caches"
+          }
+        }
+      }
+    },
+    "Cache của ứng dụng sandbox %@. Theo quy ước của macOS, đây là dữ liệu ứng dụng tự tạo lại được, nhưng Deep Clean chưa kiểm chứng với ứng dụng này. Nên thoát ứng dụng trước khi xóa." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache of the sandboxed app %@. By macOS convention this is app data that is recreated automatically, but Deep Clean has not verified this for this app. Quit the app before deleting."
+          }
+        }
+      }
+    },
+    "Cache sandbox: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sandbox cache: %@"
+          }
+        }
+      }
+    },
+    "Cache toàn cục" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Global caches"
+          }
+        }
+      }
+    },
+    "Cache trình duyệt nhúng của %@. Ứng dụng tạo lại khi mở. Nên thoát ứng dụng trước; không ảnh hưởng tài khoản hay dữ liệu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Embedded browser cache of %@. The app recreates it when opened. Quit the app first; accounts and data are not affected."
+          }
+        }
+      }
+    },
+    "Cache và tệp tạm của hệ thống" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System caches and temporary files"
+          }
+        }
+      }
+    },
+    "Cache: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cache: %@"
+          }
+        }
+      }
+    },
+    "Chưa chọn mục có thể dọn." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No cleanable items selected."
+          }
+        }
+      }
+    },
+    "Chạy với quyền root thay cho %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runs as root on behalf of %@."
+          }
+        }
+      }
+    },
+    "Chỉ khớp tên ứng dụng. Có thể thuộc một công cụ dòng lệnh cùng tên và chứa lịch sử, cấu hình. Mặc định không chọn." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matches the app name only. May belong to a command-line tool with the same name and contain history or configuration. Not selected by default."
+          }
+        }
+      }
+    },
+    "Chỉ khớp tên ứng dụng; có thể dùng chung. Mặc định không chọn." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matches the app name only; may be shared. Not selected by default."
+          }
+        }
+      }
+    },
+    "Claude Code (bản cài native)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code (native install)"
+          }
+        }
+      }
+    },
+    "Claude Code — lịch sử phiên: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code — session history: %@"
+          }
+        }
+      }
+    },
+    "Codex — lịch sử phiên" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Codex — session history"
+          }
+        }
+      }
+    },
+    "Cài đặt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings"
+          }
+        }
+      }
+    },
+    "Cài đặt theo máy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per-host preferences"
+          }
+        }
+      }
+    },
+    "Các phiên bản Claude Code do trình cài native tải về. Đừng xóa khi còn dùng lệnh `claude`." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code versions downloaded by the native installer. Do not delete while you still use the `claude` command."
+          }
+        }
+      }
+    },
+    "Các phiên bản Node và gói CLI cài qua Volta." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Node versions and CLI packages installed via Volta."
+          }
+        }
+      }
+    },
+    "Các phiên bản Ruby đã cài qua rbenv." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ruby versions installed via rbenv."
+          }
+        }
+      }
+    },
+    "Các runtime (Node, Python, Go...) cài qua mise." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Runtimes (Node, Python, Go...) installed via mise."
+          }
+        }
+      }
+    },
+    "Còn %lld thư mục khác sâu hơn %lld cấp không được quét." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld more folders deeper than %lld levels were not scanned."
+          }
+        }
+      }
+    },
+    "Còn ứng dụng dùng chung dữ liệu này, đã từ chối gỡ: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another app still shares this data; refused to remove: %@"
+          }
+        }
+      }
+    },
+    "Công cụ trợ giúp đặc quyền" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privileged helper tool"
+          }
+        }
+      }
+    },
+    "Cấu hình và plugin của Docker CLI. Image/container nằm trong Docker Desktop, không ở đây." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Docker CLI configuration and plugins. Images and containers live in Docker Desktop, not here."
+          }
+        }
+      }
+    },
+    "Cấu hình, lịch sử hội thoại, bộ nhớ và plugin của Claude Code. Không nên xóa khi còn dùng Claude Code." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code configuration, conversation history, memory and plugins. Do not delete while you still use Claude Code."
+          }
+        }
+      }
+    },
+    "Cần conda để gỡ: conda env remove -n %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "conda is required to uninstall: conda env remove -n %@"
+          }
+        }
+      }
+    },
+    "Cần cài %@ để dọn bằng lệnh chính thức." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ must be installed to clean with the official command."
+          }
+        }
+      }
+    },
+    "Cần cài pyenv." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pyenv must be installed."
+          }
+        }
+      }
+    },
+    "Cần pipx để gỡ: pipx uninstall %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pipx is required to uninstall: pipx uninstall %@"
+          }
+        }
+      }
+    },
+    "Cần pnpm để gỡ: pnpm remove -g %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pnpm is required to uninstall: pnpm remove -g %@"
+          }
+        }
+      }
+    },
+    "Cần uv để gỡ: uv tool uninstall %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "uv is required to uninstall: uv tool uninstall %@"
+          }
+        }
+      }
+    },
+    "Danh mục ghi nhận ứng dụng khác đang cài cũng dùng mục này; giữ nguyên." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The catalog lists another installed app that also uses this item; kept as is."
+          }
+        }
+      }
+    },
+    "Deep Clean cần quyền quản trị để gỡ các thành phần cấp hệ thống của ứng dụng." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep Clean needs administrator privileges to remove the app's system-level components."
+          }
+        }
+      }
+    },
+    "Deep Clean cần quyền quản trị để xả bộ nhớ đệm và giải phóng RAM." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep Clean needs administrator privileges to purge the disk cache and free up RAM."
+          }
+        }
+      }
+    },
+    "Deep Clean — xem lại trước khi chạy. Không thể hoàn tác dữ liệu đã xóa." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep Clean — review before running. Deleted data cannot be restored."
+          }
+        }
+      }
+    },
+    "Dữ liệu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data"
+          }
+        }
+      }
+    },
+    "Dữ liệu của Gemini CLI: lịch sử, checkpoint, cấu hình và đăng nhập. Xóa sẽ mất lịch sử và phải đăng nhập lại." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemini CLI data: history, checkpoints, configuration and login. Deleting it loses the history and requires signing in again."
+          }
+        }
+      }
+    },
+    "Dữ liệu của OpenAI Codex CLI: phiên làm việc (sessions), log, cấu hình và đăng nhập. Xóa sẽ mất lịch sử các phiên." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenAI Codex CLI data: work sessions (sessions), logs, configuration and login. Deleting it loses the session history."
+          }
+        }
+      }
+    },
+    "Dữ liệu hỗ trợ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Application Support data"
+          }
+        }
+      }
+    },
+    "Dữ liệu nhóm ứng dụng" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App group data"
+          }
+        }
+      }
+    },
+    "Dữ liệu sandbox" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sandbox data"
+          }
+        }
+      }
+    },
+    "Dữ liệu và extension của Google Antigravity IDE." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Antigravity IDE data and extensions."
+          }
+        }
+      }
+    },
+    "Dữ liệu và extension của Google Antigravity." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Google Antigravity data and extensions."
+          }
+        }
+      }
+    },
+    "Extension và dữ liệu của Cursor editor." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursor editor extensions and data."
+          }
+        }
+      }
+    },
+    "Extension đã cài cho VS Code." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extensions installed for VS Code."
+          }
+        }
+      }
+    },
+    "File model AI tải trong GPT4All. Xóa file tương đương xóa model trong mục Models của GPT4All; muốn dùng lại phải tải lại. Đóng GPT4All trước khi dọn." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI model files downloaded in GPT4All. Deleting a file is the same as deleting the model in the Models section of GPT4All; to use it again you must download it again. Close GPT4All before cleaning."
+          }
+        }
+      }
+    },
+    "Giữ dữ liệu liên quan vì còn bản cài khác dùng bundle ID %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Related data kept because another installed copy uses bundle ID %@."
+          }
+        }
+      }
+    },
+    "Gói & phiên bản" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packages & versions"
+          }
+        }
+      }
+    },
+    "Gói CLI cài bằng `bun add -g %@`. Gỡ thì lệnh của gói không còn trong terminal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CLI package installed with `bun add -g %@`. Once uninstalled, the commands of the package are no longer available in the terminal."
+          }
+        }
+      }
+    },
+    "Gói CLI cài bằng `pnpm add -g %@`. Gỡ thì lệnh của gói không còn trong terminal." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "CLI package installed with `pnpm add -g %@`. Once uninstalled, the commands of the package are no longer available in the terminal."
+          }
+        }
+      }
+    },
+    "Gói Homebrew không được formula khác tham chiếu. Gỡ đi có thể ảnh hưởng dự án đang dùng lệnh này." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew package not referenced by any other formula. Uninstalling it may affect projects that use this command."
+          }
+        }
+      }
+    },
+    "Gỡ Claude Code theo cách đã cài (npm uninstall -g @anthropic-ai/claude-code hoặc trình cài native)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uninstall Claude Code the way it was installed (npm uninstall -g @anthropic-ai/claude-code or the native installer)"
+          }
+        }
+      }
+    },
+    "Gỡ Claude Code theo hướng dẫn chính thức của Anthropic" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uninstall Claude Code following the official Anthropic guide"
+          }
+        }
+      }
+    },
+    "Gỡ Python cùng các gói cài trong phiên bản này; cần cài lại để dùng." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uninstalls Python and the packages installed in this version; you must reinstall it to use it."
+          }
+        }
+      }
+    },
+    "Gỡ extension trong Cursor, hoặc gỡ ứng dụng Cursor" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uninstall the extension in Cursor, or uninstall the Cursor app"
+          }
+        }
+      }
+    },
+    "Gỡ extension trong VS Code (Extensions › Uninstall) hoặc: code --uninstall-extension <id>" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uninstall the extension in VS Code (Extensions › Uninstall) or: code --uninstall-extension <id>"
+          }
+        }
+      }
+    },
+    "Gỡ phiên bản Node cùng các gói global của phiên bản này. Dự án dùng phiên bản này cần nvm install lại." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uninstalls the Node version and its global packages. Projects that use this version will need nvm install again."
+          }
+        }
+      }
+    },
+    "Gỡ theo hướng dẫn của Cursor (xóa ~/.local/bin/cursor-agent và thư mục này)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uninstall following the Cursor guide (delete ~/.local/bin/cursor-agent and this folder)"
+          }
+        }
+      }
+    },
+    "Gỡ trong ứng dụng Antigravity hoặc gỡ ứng dụng" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uninstall from within Antigravity or uninstall the app"
+          }
+        }
+      }
+    },
+    "Gỡ từng tool bằng volta uninstall hoặc xóa thư mục nếu không còn dùng Volta" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uninstall each tool with volta uninstall, or delete the folder if you no longer use Volta"
+          }
+        }
+      }
+    },
+    "Homebrew Cask ghi nhận %@ để lại mục này. Có thể chứa tài khoản, hồ sơ hoặc dữ liệu cá nhân; mặc định không chọn." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Homebrew Cask records that %@ leaves this item behind. May contain accounts, profiles, or personal data; not selected by default."
+          }
+        }
+      }
+    },
+    "Hoàn tất: %@ thành công, %@ lỗi, %@ bỏ qua" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done: %@ succeeded, %@ failed, %@ skipped"
+          }
+        }
+      }
+    },
+    "Hồ sơ của %@, có thể chứa dữ liệu cá nhân. Chỉ chọn khi bạn muốn xóa cả hồ sơ." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profile of %@; may contain personal data. Select only if you want to delete the profile too."
+          }
+        }
+      }
+    },
+    "Hồ sơ và dữ liệu ứng dụng" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profiles and app data"
+          }
+        }
+      }
+    },
+    "Khóa cài đặt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preferences lock file"
+          }
+        }
+      }
+    },
+    "Không còn tồn tại" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No longer exists"
+          }
+        }
+      }
+    },
+    "Không còn ứng dụng nào trên máy có bundle ID %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No app on this Mac has the bundle ID %@ anymore."
+          }
+        }
+      }
+    },
+    "Không hỗ trợ SMART" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "SMART not supported"
+          }
+        }
+      }
+    },
+    "Không rõ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unknown"
+          }
+        }
+      }
+    },
+    "Không thể gỡ ứng dụng hệ thống hoặc Deep Clean đang dùng." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cannot uninstall a system app or an app Deep Clean is using."
+          }
+        }
+      }
+    },
+    "Không tìm thấy %@ trên máy này." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ was not found on this Mac."
+          }
+        }
+      }
+    },
+    "Không tìm thấy lệnh ollama. Mở Ollama.app hoặc cài CLI, rồi quét lại để liệt kê từng model." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The ollama command was not found. Open Ollama.app or install the CLI, then scan again to list each model."
+          }
+        }
+      }
+    },
+    "Không tìm thấy npm của phiên bản này." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "npm for this version was not found."
+          }
+        }
+      }
+    },
+    "Không tìm thấy nvm.sh" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nvm.sh not found"
+          }
+        }
+      }
+    },
+    "Không xác thực được bundle ứng dụng" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not verify the app bundle"
+          }
+        }
+      }
+    },
+    "Không đo được dung lượng (quyền truy cập hoặc hết thời gian)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not measure size (access denied or timed out)."
+          }
+        }
+      }
+    },
+    "Không đọc được thư mục: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not read folder: %@"
+          }
+        }
+      }
+    },
+    "Không ứng dụng nào đang cài khai báo nhóm %@ hay cùng nhà phát triển %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No installed app declares the group %@ or comes from the same developer %@."
+          }
+        }
+      }
+    },
+    "Không ứng dụng nào đang cài khai báo nhóm %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No installed app declares the group %@."
+          }
+        }
+      }
+    },
+    "Khớp chính xác bundle ID %@ của thành phần đi kèm %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exactly matches bundle ID %@ of bundled component %@."
+          }
+        }
+      }
+    },
+    "Khớp chính xác bundle ID %@, dùng chung cho mọi tài khoản trên máy." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exactly matches bundle ID %@; shared by all user accounts on this Mac."
+          }
+        }
+      }
+    },
+    "Khớp chính xác bundle ID %@. Có thể chứa tài khoản, cấu hình hoặc dữ liệu cá nhân." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exactly matches bundle ID %@. May contain accounts, configuration, or personal data."
+          }
+        }
+      }
+    },
+    "Kiểm tra cache chưa có quy tắc và lịch sử phiên AI" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking caches without rules and AI session history"
+          }
+        }
+      }
+    },
+    "Kiểm tra cache toàn cục" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking global caches"
+          }
+        }
+      }
+    },
+    "Kiểm tra gói và phiên bản đã cài" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking installed packages and versions"
+          }
+        }
+      }
+    },
+    "Kiểm tra model AI và công cụ CLI" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking AI models and CLI tools"
+          }
+        }
+      }
+    },
+    "Liên kết tới %@, ứng dụng không còn trên máy." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link to %@, an app that is no longer on this Mac."
+          }
+        }
+      }
+    },
+    "Liên kết tới %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links to %@."
+          }
+        }
+      }
+    },
+    "Liên kết đến ứng dụng ở vị trí khác" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link to an app in another location"
+          }
+        }
+      }
+    },
+    "Lệnh dòng lệnh" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Command-line command"
+          }
+        }
+      }
+    },
+    "Lịch sử các phiên làm việc cũ. KHÔNG tái tạo được: xóa rồi thì không mở lại hay tiếp tục được các phiên đó. Deep Clean chỉ báo dung lượng, không tự xóa." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "History of past work sessions. CANNOT be recreated: once deleted, those sessions cannot be reopened or resumed. Deep Clean only reports the size and does not delete it automatically."
+          }
+        }
+      }
+    },
+    "Lựa chọn gỡ không hợp lệ. Hãy rà lại dữ liệu liên quan." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invalid uninstall selection. Review the related data again."
+          }
+        }
+      }
+    },
+    "Mang bundle ID của %@ và có trong danh mục Homebrew Cask." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carries the bundle ID of %@ and is listed in the Homebrew Cask catalog."
+          }
+        }
+      }
+    },
+    "Model AI tải bằng `ollama pull` / `ollama run`. `ollama rm` gỡ model và tự xóa các lớp (blob) không còn model nào dùng — các model cùng họ có thể dùng chung lớp nên dung lượng giải phóng có thể nhỏ hơn con số này. Ứng dụng Ollama phải đang chạy khi dọn. Muốn dùng lại thì `ollama pull %@`." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI models downloaded with `ollama pull` / `ollama run`. `ollama rm` uninstalls the model and automatically removes layers (blobs) no other model uses — models in the same family can share layers, so the space freed may be smaller than this number. The Ollama app must be running when cleaning. To use it again, run `ollama pull %@`."
+          }
+        }
+      }
+    },
+    "Model AI tải trong LM Studio. Xóa thư mục tương đương nút Delete trong My Models; muốn dùng lại phải tải lại. Hãy unload model hoặc đóng LM Studio trước khi dọn. LM Studio không có lệnh CLI để gỡ model nên script xóa thư mục." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI models downloaded in LM Studio. Deleting the folder is the same as the Delete button in My Models; to use a model again you must download it again. Unload the model or quit LM Studio before cleaning. LM Studio has no CLI command to remove models, so the script deletes the folder."
+          }
+        }
+      }
+    },
+    "Module đã biên dịch sẵn của clang/Xcode. Lần build sau tạo lại, chậm hơn một chút." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precompiled clang/Xcode modules. The next build recreates them, a little more slowly."
+          }
+        }
+      }
+    },
+    "Máy ảo Linux của Lima." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lima Linux virtual machines."
+          }
+        }
+      }
+    },
+    "Máy ảo và container data của Colima." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colima virtual machines and container data."
+          }
+        }
+      }
+    },
+    "Môi trường conda `%@` cùng mọi gói trong đó. Dự án dùng môi trường này sẽ phải tạo lại (`conda env create`)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conda environment `%@` and every package in it. Projects that use this environment will need to recreate it (`conda env create`)."
+          }
+        }
+      }
+    },
+    "Ngoài phạm vi home hoặc thuộc thư mục được bỏ qua." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outside the home folder or inside a skipped folder."
+          }
+        }
+      }
+    },
+    "Ngoài thư mục cài ứng dụng được hỗ trợ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outside a supported app install folder"
+          }
+        }
+      }
+    },
+    "Nhóm %@ còn được ứng dụng khác đang cài dùng chung; giữ nguyên." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Group %@ is still shared by another installed app; kept as is."
+          }
+        }
+      }
+    },
+    "Nằm trong bundle ID %@ của %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Within bundle ID %@ of %@."
+          }
+        }
+      }
+    },
+    "Ollama chưa chạy nên không liệt kê được model. Mở ứng dụng Ollama rồi quét lại." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ollama is not running, so models cannot be listed. Open the Ollama app, then scan again."
+          }
+        }
+      }
+    },
+    "Plug-in có bundle ID %@ của %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plug-in with bundle ID %@ of %@."
+          }
+        }
+      }
+    },
+    "Plug-in trình duyệt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Browser plug-in"
+          }
+        }
+      }
+    },
+    "Script ứng dụng" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App scripts"
+          }
+        }
+      }
+    },
+    "Symbol từ thiết bị thật. Xcode sẽ copy lại khi kết nối thiết bị cùng phiên bản." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Symbols from physical devices. Xcode copies them again when you connect a device with the same version."
+          }
+        }
+      }
+    },
+    "Sâu hơn %lld cấp thư mục — không quét tiếp bên trong." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deeper than %lld folder level — contents not scanned."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Deeper than %lld folder levels — contents not scanned."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Sắp hỏng — sao lưu ngay" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Failing — back up now"
+          }
+        }
+      }
+    },
+    "Theo danh mục Homebrew Cask" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "From the Homebrew Cask catalog"
+          }
+        }
+      }
+    },
+    "Thư mục trong ~/Library/Caches chưa có quy tắc riêng. Theo quy ước của macOS, đây là dữ liệu ứng dụng tự tạo lại được, nhưng Deep Clean chưa kiểm chứng với ứng dụng này. Nên thoát ứng dụng tương ứng trước khi xóa." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A folder in ~/Library/Caches with no specific rule. By macOS convention this is app data that is recreated automatically, but Deep Clean has not verified this for the app. Quit the corresponding app before deleting."
+          }
+        }
+      }
+    },
+    "Thư mục tạm macOS tạo riêng cho %@, ứng dụng không còn trên máy." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temporary folder macOS created for %@, an app that is no longer on this Mac."
+          }
+        }
+      }
+    },
+    "Thư mục tạm macOS tạo riêng cho %@. Sẽ được tạo lại nếu cài lại ứng dụng." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temporary folder macOS creates for %@. Recreated if the app is reinstalled."
+          }
+        }
+      }
+    },
+    "Thư mục ẩn lớn chưa có quy tắc riêng — thường do một công cụ CLI tạo ra (dữ liệu, cache, bản cài)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Large hidden folder with no specific rule yet — usually created by a CLI tool (data, cache, installs)."
+          }
+        }
+      }
+    },
+    "Thư mục ẩn trong thư mục nhà" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hidden folder in the home folder"
+          }
+        }
+      }
+    },
+    "Toàn bộ model AI của Ollama. Gỡ từng model bằng `ollama list` rồi `ollama rm <tên>` — không xóa thẳng thư mục vì Ollama quản lý blob dùng chung giữa các model." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All Ollama AI models. Remove models one by one with `ollama list`, then `ollama rm <name>` — do not delete the folder directly, because Ollama manages blobs shared between models."
+          }
+        }
+      }
+    },
+    "Trong dự án" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In projects"
+          }
+        }
+      }
+    },
+    "Trạng thái cửa sổ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved window state"
+          }
+        }
+      }
+    },
+    "Tác vụ %@ chạy %@. Sẽ được dừng trước khi gỡ." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Task %@ runs %@. Will be stopped before uninstalling."
+          }
+        }
+      }
+    },
+    "Tác vụ %@ trỏ tới %@, tệp này không còn tồn tại." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Background task %@ points to %@, a file that no longer exists."
+          }
+        }
+      }
+    },
+    "Tác vụ %@. Sẽ được dừng trước khi gỡ." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Task %@. Will be stopped before uninstalling."
+          }
+        }
+      }
+    },
+    "Tác vụ nền cấp hệ thống" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System-level background task"
+          }
+        }
+      }
+    },
+    "Tác vụ nền khi đăng nhập" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Login background task"
+          }
+        }
+      }
+    },
+    "Tìm công cụ đã tạo thư mục này rồi gỡ bằng lệnh uninstall của nó" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Find the tool that created this folder, then remove it with that tool's uninstall command"
+          }
+        }
+      }
+    },
+    "Tìm thư mục dự án" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finding project folders"
+          }
+        }
+      }
+    },
+    "Tốt" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Good"
+          }
+        }
+      }
+    },
+    "Từ chối symlink" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Symlink refused"
+          }
+        }
+      }
+    },
+    "Từ chối đường dẫn ngoài home/$TMPDIR" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refused path outside home/$TMPDIR"
+          }
+        }
+      }
+    },
+    "Từ chối đường dẫn ngoài home/$TMPDIR, symlink hoặc đường dẫn không hợp lệ: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refused path outside home/$TMPDIR, symlink, or invalid path: %@"
+          }
+        }
+      }
+    },
+    "Xóa các phiên cũ từ chính công cụ, hoặc tự xóa tệp cũ trong %@ sau khi thoát công cụ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete old sessions from within the tool, or manually delete old files in %@ after quitting the tool"
+          }
+        }
+      }
+    },
+    "chưa rõ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "unknown"
+          }
+        }
+      }
+    },
+    "colima delete   # hoặc: docker system prune" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "colima delete   # or: docker system prune"
+          }
+        }
+      }
+    },
+    "docker system df   # rồi: docker system prune" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "docker system df   # then: docker system prune"
+          }
+        }
+      }
+    },
+    "limactl list   # rồi: limactl delete <tên>" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "limactl list   # then: limactl delete <name>"
+          }
+        }
+      }
+    },
+    "macOS ghi nhận gói %@ đã cài. Sẽ được xóa bằng pkgutil --forget." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS records package %@ as installed. Will be removed with pkgutil --forget."
+          }
+        }
+      }
+    },
+    "macOS sẽ hỏi quyền truy cập thư mục này — đã bỏ qua. Bật \"Quét cả Desktop, Documents và Downloads\" trong Cài đặt, hoặc dùng \"Chọn thư mục\" để quét dự án bên trong." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS will ask for access to this folder — skipped. Turn on \"Also scan Desktop, Documents and Downloads\" in Settings, or use \"Choose Folder\" to scan projects inside it."
+          }
+        }
+      }
+    },
+    "mise ls   # rồi: mise uninstall <tool>@<version>" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mise ls   # then: mise uninstall <tool>@<version>"
+          }
+        }
+      }
+    },
+    "npm uninstall -g @google/gemini-cli   # hoặc: brew uninstall gemini-cli" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "npm uninstall -g @google/gemini-cli   # or: brew uninstall gemini-cli"
+          }
+        }
+      }
+    },
+    "npm uninstall -g @openai/codex   # hoặc: brew uninstall codex" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "npm uninstall -g @openai/codex   # or: brew uninstall codex"
+          }
+        }
+      }
+    },
+    "purge chạy quá lâu và đã bị dừng." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "purge ran too long and was stopped."
+          }
+        }
+      }
+    },
+    "purge kết thúc với mã %d." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "purge exited with code %d."
+          }
+        }
+      }
+    },
+    "rbenv versions   # rồi: rbenv uninstall <phiên-bản>" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rbenv versions   # then: rbenv uninstall <version>"
+          }
+        }
+      }
+    },
+    "Đang là phụ thuộc của formula khác; không tự gỡ." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A dependency of another formula; not removed automatically."
+          }
+        }
+      }
+    },
+    "Đang là phụ thuộc của gói khác." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A dependency of another package."
+          }
+        }
+      }
+    },
+    "Đo %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Measuring %@"
+          }
+        }
+      }
+    },
+    "Đã đo xong dung lượng" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finished measuring sizes"
+          }
+        }
+      }
+    },
+    "Đường dẫn đã thay đổi hoặc chứa symlink" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Path changed or contains a symlink"
+          }
+        }
+      }
+    },
+    "Đường dẫn đã thay đổi, là symlink hoặc ngoài phạm vi được phép: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Path changed, is a symlink, or is outside the allowed scope: %@"
+          }
+        }
+      }
+    },
+    "Đặt \"cleanupPeriodDays\" trong ~/.claude/settings.json để Claude Code tự xóa phiên cũ, hoặc xóa từng tệp .jsonl cũ trong thư mục này" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set \"cleanupPeriodDays\" in ~/.claude/settings.json so Claude Code deletes old sessions automatically, or delete old .jsonl files in this folder one by one"
+          }
+        }
+      }
+    },
+    "Ước tính là dữ liệu tìm thấy, không cam kết dung lượng giải phóng." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The estimate reflects data found, not a guarantee of space freed."
+          }
+        }
+      }
+    },
+    "Ổ khởi động" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startup disk"
+          }
+        }
+      }
+    },
+    "Ứng dụng Deep Clean đang dùng" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App in use by Deep Clean"
+          }
+        }
+      }
+    },
+    "Ứng dụng hệ thống macOS" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS system app"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

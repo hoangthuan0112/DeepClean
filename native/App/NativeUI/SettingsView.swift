@@ -16,12 +16,27 @@ struct SettingsView: View {
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var loginItemError: String?
     @State private var confirmClear = false
+    @State private var language = AppLanguage.selected
+    @State private var askRelaunch = false
     @ObservedObject private var updater = AppUpdater.shared
 
     var body: some View {
         Page("Cài đặt") {
             Form {
                 Section("Chung") {
+                    Picker(selection: Binding(get: { language }, set: { changeLanguage(to: $0) })) {
+                        ForEach(AppLanguage.allCases) { Text(verbatim: $0.title).tag($0) }
+                    } label: {
+                        Text("Ngôn ngữ")
+                        if AppLanguage.needsRelaunch {
+                            Text("Mở lại Deep Clean để dùng \(language.resolved.title).")
+                        }
+                    }
+                    if AppLanguage.needsRelaunch {
+                        LabeledContent {
+                            Button("Khởi động lại") { AppLanguage.relaunch() }.disabled(model.busy)
+                        } label: { EmptyView() }
+                    }
                     Toggle(isOn: Binding(get: { launchAtLogin },
                                          set: { launchAtLogin = $0; setLaunchAtLogin($0) })) {
                         Text("Mở cùng macOS")
@@ -47,7 +62,7 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    LabeledContent("Thanh menu", value: "Luôn hiển thị")
+                    LabeledContent("Thanh menu", value: String(localized: "Luôn hiển thị"))
                     Toggle(isOn: $bounce) {
                         Text("Nảy biểu tượng trên Dock khi quét xong")
                         Text("Chỉ khi bạn đang dùng ứng dụng khác.")
@@ -140,6 +155,12 @@ struct SettingsView: View {
             } message: {
                 Text(loginItemError ?? "")
             }
+            .alert("Khởi động lại để đổi ngôn ngữ?", isPresented: $askRelaunch) {
+                Button("Khởi động lại") { AppLanguage.relaunch() }
+                Button("Để sau", role: .cancel) {}
+            } message: {
+                Text("Deep Clean sẽ đóng rồi mở lại bằng \(language.resolved.title).")
+            }
             .confirmationDialog("Xóa toàn bộ lịch sử quét?", isPresented: $confirmClear) {
                 Button("Xóa lịch sử", role: .destructive) { model.clearHistory() }
                 Button("Hủy", role: .cancel) {}
@@ -166,6 +187,14 @@ struct SettingsView: View {
         let v = ProcessInfo.processInfo.operatingSystemVersion
         return v.patchVersion > 0 ? "\(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"
                                   : "\(v.majorVersion).\(v.minorVersion)"
+    }
+
+    private func changeLanguage(to next: AppLanguage) {
+        guard next != language else { return }
+        language = next
+        next.save()
+        // Đang dọn dẹp thì không mời khởi động lại; nút trong hàng Ngôn ngữ vẫn chờ sẵn.
+        askRelaunch = AppLanguage.needsRelaunch && !model.busy
     }
 
     private func setLaunchAtLogin(_ enabled: Bool) {

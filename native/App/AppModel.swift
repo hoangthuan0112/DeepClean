@@ -10,7 +10,7 @@ final class AppModel: ObservableObject {
     @Published var scanning = false
     @Published var running = false
     @Published var managingApplications = false
-    @Published var progress = ScanProgress("Sẵn sàng")
+    @Published var progress = ScanProgress(String(localized: "Sẵn sàng"))
     @Published var error: String?
     @Published var plan: CleanupPlan?
     @Published var scriptURL: URL?
@@ -42,7 +42,7 @@ final class AppModel: ObservableObject {
     var scriptsDirectory: URL { storage.directory.appendingPathComponent("scripts", isDirectory: true) }
 
     init() {
-        do { history = try storage.load() } catch { self.error = "Không đọc được lịch sử: " + error.localizedDescription }
+        do { history = try storage.load() } catch { self.error = String(localized: "Không đọc được lịch sử: \(error.localizedDescription)") }
         // Mặc định mở vào màn hình trước khi quét; Cài đặt › Chung có thể chọn mở lại kết quả gần nhất.
         if UserDefaults.standard.bool(forKey: AppModel.reopenLastKey) { latest = history.last }
         if ProcessInfo.processInfo.arguments.contains("--preview") { loadPreview() }
@@ -51,7 +51,7 @@ final class AppModel: ObservableObject {
         guard !busy else { return }
         latest = nil
         selected.removeAll()
-        progress = .init("Sẵn sàng")
+        progress = .init(String(localized: "Sẵn sàng"))
         error = nil; plan = nil; scriptURL = nil
         output = ""; exitCode = nil; finished = false
     }
@@ -64,11 +64,11 @@ final class AppModel: ObservableObject {
     func clearHistory() {
         guard !busy else { return }
         do { try storage.clear(); history = []; latest = nil; selected.removeAll() }
-        catch { self.error = "Không xóa được lịch sử: " + error.localizedDescription }
+        catch { self.error = String(localized: "Không xóa được lịch sử: \(error.localizedDescription)") }
     }
     func scan(roots: [URL]? = nil, includeGlobal: Bool = true) {
         guard !busy else { return }
-        scanning = true; error = nil; progress = .init("Đang chuẩn bị…")
+        scanning = true; error = nil; progress = .init(String(localized: "Đang chuẩn bị…"))
         let deep = includeGlobal && UserDefaults.standard.bool(forKey: AppModel.deepScanKey)
         let promptFolders = roots == nil && UserDefaults.standard.bool(forKey: AppModel.scanPromptFoldersKey)
         let configuration = ScanConfiguration(roots: roots, includeGlobal: includeGlobal, deepScan: deep, includePromptFolders: promptFolders)
@@ -93,16 +93,16 @@ final class AppModel: ObservableObject {
                     NSApp.requestUserAttention(.informationalRequest)
                 }
                 selected.formIntersection(Set(result.items.filter(\.selectable).map(\.id)))
-            } catch is CancellationError { progress = .init("Đã dừng quét") }
+            } catch is CancellationError { progress = .init(String(localized: "Đã dừng quét")) }
             catch { self.error = error.localizedDescription }
         }
     }
-    func cancelScan() { scanTask?.cancel(); progress = .init("Đang dừng sau tác vụ hiện tại…") }
+    func cancelScan() { scanTask?.cancel(); progress = .init(String(localized: "Đang dừng sau tác vụ hiện tại…")) }
     func chooseFolder() {
         guard !busy else { return }
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true; panel.canChooseFiles = false; panel.allowsMultipleSelection = false
-        panel.message = "Chọn thư mục dự án để quét"
+        panel.message = String(localized: "Chọn thư mục dự án để quét")
         if panel.runModal() == .OK { scan(roots: panel.urls, includeGlobal: false) }
     }
     /// Các mục "có thể tạo lại" (an toàn) trong kết quả hiện tại.
@@ -153,7 +153,7 @@ final class AppModel: ObservableObject {
         ]
         let items = examples.map { title, suffix, size, category, scope in
             ScanItem(ruleID: title, title: title, tool: title.contains("Xcode") ? "xcode" : "node", path: home + suffix, scope: scope, category: category,
-                     impact: "Dữ liệu minh họa giao diện. Chạy quét để xem kết quả thật.", clean: .init(kind: .guide, command: "Dữ liệu minh họa — không thể dọn."), size: size, modifiedAt: Date())
+                     impact: String(localized: "Dữ liệu minh họa giao diện. Chạy quét để xem kết quả thật."), clean: .init(kind: .guide, command: String(localized: "Dữ liệu minh họa — không thể dọn.")), size: size, modifiedAt: Date())
         }
         history = [.init(items: items, skipped: [.init(path: "~/Library/CloudStorage", reason: "File Provider / iCloud")], visited: 2430)]
         latest = history.last

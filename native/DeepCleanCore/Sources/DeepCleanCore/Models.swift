@@ -22,6 +22,8 @@ public func bytes(_ value: Int64) -> String {
     return formatter.string(fromByteCount: value)
 }
 public func shellQuote(_ value: String) -> String { "'" + value.replacingOccurrences(of: "'", with: "'\\''") + "'" }
+/// Chuỗi AppleScript trong nháy kép (lời nhắc đã dịch có thể chứa " hoặc \).
+func appleScriptQuote(_ value: String) -> String { "\"" + value.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "\"", with: "\\\"") + "\"" }
 public func displayPath(_ path: String, home: String = FileManager.default.homeDirectoryForCurrentUser.path) -> String {
     path == home ? "~" : path.hasPrefix(home + "/") ? "~" + path.dropFirst(home.count) : path
 }
@@ -29,7 +31,7 @@ public enum Category: String, Codable, Sendable { case safe, review }
 public enum Scope: String, Codable, Sendable {
     case project, installed, global
     public var title: String {
-        switch self { case .project: return "Trong dự án"; case .installed: return "Gói & phiên bản"; case .global: return "Cache toàn cục" }
+        switch self { case .project: return localized("Trong dự án"); case .installed: return localized("Gói & phiên bản"); case .global: return localized("Cache toàn cục") }
     }
 }
 public struct CleanAction: Codable, Sendable, Equatable {

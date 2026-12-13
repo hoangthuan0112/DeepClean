@@ -4,8 +4,8 @@ public enum CleanupError: LocalizedError {
     case unsafePath(String), noSelection
     public var errorDescription: String? {
         switch self {
-        case .unsafePath(let path): return "Từ chối đường dẫn ngoài home/$TMPDIR, symlink hoặc đường dẫn không hợp lệ: \(path)"
-        case .noSelection: return "Chưa chọn mục có thể dọn."
+        case .unsafePath(let path): return localized("Từ chối đường dẫn ngoài home/$TMPDIR, symlink hoặc đường dẫn không hợp lệ: \(path)")
+        case .noSelection: return localized("Chưa chọn mục có thể dọn.")
         }
     }
 }
@@ -67,18 +67,18 @@ public struct CleanupPlan: Identifiable, Sendable {
         let tempRoot = self.temporaryDirectory
         let otherRoots = systemRoots.filter { $0 != tempRoot }.map { "|" + shellQuote($0) + "/?*" }.joined()
         var lines = [
-            "#!/bin/bash", "# Deep Clean — xem lại trước khi chạy. Không thể hoàn tác dữ liệu đã xóa.",
-            "# Ước tính là dữ liệu tìm thấy, không cam kết dung lượng giải phóng.",
+            "#!/bin/bash", "# " + localized("Deep Clean — xem lại trước khi chạy. Không thể hoàn tác dữ liệu đã xóa."),
+            "# " + localized("Ước tính là dữ liệu tìm thấy, không cam kết dung lượng giải phóng."),
             "set -u -o pipefail", "export HOMEBREW_NO_AUTO_UPDATE=1 CI=1",
             "export PATH=\(shellQuote(ProcessRunner.environment["PATH"] ?? "/usr/bin:/bin"))",
             "CLEAN_HOME=\(shellQuote(self.home))", "CLEAN_TMP=\(shellQuote(self.temporaryDirectory))", "OK=0; FAIL=0; SKIP=0",
             "safe_rm() {",
-            "  case \"$1\" in \"$CLEAN_HOME\"/?*|\"$CLEAN_TMP\"/?*\(otherRoots)) ;; *) echo 'Từ chối đường dẫn ngoài home/$TMPDIR'; return 1 ;; esac",
-            "  [ ! -L \"$1\" ] || { echo 'Từ chối symlink'; return 1; }",
+            "  case \"$1\" in \"$CLEAN_HOME\"/?*|\"$CLEAN_TMP\"/?*\(otherRoots)) ;; *) echo \(shellQuote(localized("Từ chối đường dẫn ngoài home/$TMPDIR"))); return 1 ;; esac",
+            "  [ ! -L \"$1\" ] || { echo \(shellQuote(localized("Từ chối symlink"))); return 1; }",
             "  local parent real_parent",
             "  parent=$(/usr/bin/dirname -- \"$1\") || return 1",
             "  real_parent=$(cd -P -- \"$parent\" && pwd -P) || return 1",
-            "  [ \"$parent\" = \"$real_parent\" ] || { echo 'Đường dẫn đã thay đổi hoặc chứa symlink'; return 1; }",
+            "  [ \"$parent\" = \"$real_parent\" ] || { echo \(shellQuote(localized("Đường dẫn đã thay đổi hoặc chứa symlink"))); return 1; }",
             "  /bin/rm -rf -- \"$1\"",
             "}"
         ]
@@ -86,7 +86,7 @@ public struct CleanupPlan: Identifiable, Sendable {
             let item = group[0], action = item.clean
             lines.append("\nprintf '\\n%s\\n' \(shellQuote("[\(index + 1)/\(steps)] \(item.title) · \(displayPath(item.path))"))")
             lines.append("if ! { \(group.map { "[ -e \(shellQuote($0.path)) ]" }.joined(separator: " || ")); }; then")
-            lines.append("  echo 'Không còn tồn tại'; SKIP=$((SKIP+1))")
+            lines.append("  echo \(shellQuote(localized("Không còn tồn tại"))); SKIP=$((SKIP+1))")
             lines.append("else")
             if action.kind == .manual {
                 if let prelude = action.prelude { lines.append("  ( \(prelude) ) >/dev/null 2>&1 || true") }
@@ -97,7 +97,9 @@ public struct CleanupPlan: Identifiable, Sendable {
             }
             lines.append("fi")
         }
-        lines.append("printf '\\nHoàn tất: %s thành công, %s lỗi, %s bỏ qua\\n' \"$OK\" \"$FAIL\" \"$SKIP\"")
+        // Mỗi số là một %s của printf; câu được dịch nguyên vẹn, rồi bọc trong nháy đơn.
+        let done = localized("Hoàn tất: \("%s") thành công, \("%s") lỗi, \("%s") bỏ qua")
+        lines.append("printf \(shellQuote("\\n" + done + "\\n")) \"$OK\" \"$FAIL\" \"$SKIP\"")
         lines.append("[ \"$FAIL\" -eq 0 ]")
         content = lines.joined(separator: "\n") + "\n"
     }

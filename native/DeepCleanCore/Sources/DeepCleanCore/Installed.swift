@@ -44,17 +44,17 @@ extension Scanner {
             guard let bin, exists(manifest) else { continue }
             found += 1
             installed("ollama-model", "\(model.name) (Ollama)", tool: "ollama", path: manifest,
-                      impact: "Model AI tải bằng `ollama pull` / `ollama run`. `ollama rm` gỡ model và tự xóa các lớp (blob) không còn model nào dùng — các model cùng họ có thể dùng chung lớp nên dung lượng giải phóng có thể nhỏ hơn con số này. Ứng dụng Ollama phải đang chạy khi dọn. Muốn dùng lại thì `ollama pull \(model.name)`.",
+                      impact: localized("Model AI tải bằng `ollama pull` / `ollama run`. `ollama rm` gỡ model và tự xóa các lớp (blob) không còn model nào dùng — các model cùng họ có thể dùng chung lớp nên dung lượng giải phóng có thể nhỏ hơn con số này. Ứng dụng Ollama phải đang chạy khi dọn. Muốn dùng lại thì `ollama pull \(model.name)`."),
                       clean: .init(kind: .official, command: shellQuote(bin) + " rm " + shellQuote(model.name)),
                       minimum: 50 * mebibyte, size: model.bytes)
         }
         if found == 0 {
             // Không liệt kê được từng model: báo cả thư mục, không tự xóa.
             installed("ollama-models", "Ollama models", tool: "ollama", path: models,
-                      impact: "Toàn bộ model AI của Ollama. Gỡ từng model bằng `ollama list` rồi `ollama rm <tên>` — không xóa thẳng thư mục vì Ollama quản lý blob dùng chung giữa các model.",
+                      impact: localized("Toàn bộ model AI của Ollama. Gỡ từng model bằng `ollama list` rồi `ollama rm <tên>` — không xóa thẳng thư mục vì Ollama quản lý blob dùng chung giữa các model."),
                       clean: .init(kind: .unavailable, command: bin == nil
-                                   ? "Không tìm thấy lệnh ollama. Mở Ollama.app hoặc cài CLI, rồi quét lại để liệt kê từng model."
-                                   : "Ollama chưa chạy nên không liệt kê được model. Mở ứng dụng Ollama rồi quét lại."),
+                                   ? localized("Không tìm thấy lệnh ollama. Mở Ollama.app hoặc cài CLI, rồi quét lại để liệt kê từng model.")
+                                   : localized("Ollama chưa chạy nên không liệt kê được model. Mở ứng dụng Ollama rồi quét lại.")),
                       minimum: 50 * mebibyte)
         }
     }
@@ -91,7 +91,7 @@ extension Scanner {
                 for model in subdirs(publisher.path) {
                     let name = publisher.lastPathComponent + "/" + model.lastPathComponent
                     installed("lmstudio-model", "\(name) (LM Studio)", tool: "lm-studio", path: model.path,
-                              impact: "Model AI tải trong LM Studio. Xóa thư mục tương đương nút Delete trong My Models; muốn dùng lại phải tải lại. Hãy unload model hoặc đóng LM Studio trước khi dọn. LM Studio không có lệnh CLI để gỡ model nên script xóa thư mục.",
+                              impact: localized("Model AI tải trong LM Studio. Xóa thư mục tương đương nút Delete trong My Models; muốn dùng lại phải tải lại. Hãy unload model hoặc đóng LM Studio trước khi dọn. LM Studio không có lệnh CLI để gỡ model nên script xóa thư mục."),
                               clean: .init(kind: .manual, command: "rm -rf -- " + shellQuote(model.path)), minimum: 50 * mebibyte)
                 }
             }
@@ -102,7 +102,7 @@ extension Scanner {
         let root = config.home.path + "/Library/Application Support/nomic.ai/GPT4All"
         for file in files(root) where ["gguf", "bin"].contains(file.pathExtension.lowercased()) {
             installed("gpt4all-model", "\(file.lastPathComponent) (GPT4All)", tool: "gpt4all", path: file.path,
-                      impact: "File model AI tải trong GPT4All. Xóa file tương đương xóa model trong mục Models của GPT4All; muốn dùng lại phải tải lại. Đóng GPT4All trước khi dọn.",
+                      impact: localized("File model AI tải trong GPT4All. Xóa file tương đương xóa model trong mục Models của GPT4All; muốn dùng lại phải tải lại. Đóng GPT4All trước khi dọn."),
                       clean: .init(kind: .manual, command: "rm -f -- " + shellQuote(file.path)), minimum: 50 * mebibyte)
         }
     }
@@ -119,8 +119,9 @@ extension Scanner {
             let id = folder.dropFirst(prefix.count).replacingOccurrences(of: "--", with: "/")
             let isMLX = id.lowercased().hasPrefix("mlx-community/") || id.lowercased().contains("mlx")
             found += 1
+            let what = kind == "model" ? "Model" : localized("Dữ liệu"), mlx = isMLX ? localized(" (dùng với mlx-lm / mlx-vlm)") : ""
             installed("hf-repo", "\(id) (\(isMLX ? "MLX" : "Hugging Face") \(kind))", tool: isMLX ? "mlx" : "huggingface", path: repo.path,
-                      impact: "\(kind == "model" ? "Model" : "Dữ liệu") tải về cache Hugging Face\(isMLX ? " (dùng với mlx-lm / mlx-vlm)" : ""). Xóa thư mục repo là cách Hugging Face hướng dẫn để dọn cache; lần sau code gọi tới `\(id)` sẽ tải lại. Token đăng nhập (`~/.cache/huggingface/token`) không bị đụng tới.",
+                      impact: localized("\(what) tải về cache Hugging Face\(mlx). Xóa thư mục repo là cách Hugging Face hướng dẫn để dọn cache; lần sau code gọi tới `\(id)` sẽ tải lại. Token đăng nhập (`~/.cache/huggingface/token`) không bị đụng tới."),
                       clean: .init(kind: .manual, command: "rm -rf -- " + shellQuote(repo.path)), minimum: 20 * mebibyte)
         }
         // Đã tách theo repo thì bỏ mục "cả thư mục" để tránh chọn trùng và xóa nhầm token.
@@ -141,8 +142,8 @@ extension Scanner {
             for venv in subdirs(root) {
                 let name = venv.lastPathComponent
                 installed("pipx-package", "\(name) (pipx)", tool: "pipx", path: venv.path,
-                          impact: "CLI Python cài bằng `pipx install \(name)`. Gỡ thì lệnh này không còn trong terminal.",
-                          clean: official(pipx, "uninstall " + shellQuote(name), missing: "Cần pipx để gỡ: pipx uninstall \(name)"), minimum: 30 * mebibyte)
+                          impact: localized("CLI Python cài bằng `pipx install \(name)`. Gỡ thì lệnh này không còn trong terminal."),
+                          clean: official(pipx, "uninstall " + shellQuote(name), missing: localized("Cần pipx để gỡ: pipx uninstall \(name)")), minimum: 30 * mebibyte)
             }
         }
 
@@ -151,8 +152,8 @@ extension Scanner {
         for tool in subdirs(home + "/.local/share/uv/tools") {
             let name = tool.lastPathComponent
             installed("uv-tool", "\(name) (uv tool)", tool: "uv", path: tool.path,
-                      impact: "CLI Python cài bằng `uv tool install \(name)`. Gỡ thì lệnh này không còn trong terminal.",
-                      clean: official(uv, "tool uninstall " + shellQuote(name), missing: "Cần uv để gỡ: uv tool uninstall \(name)"), minimum: 30 * mebibyte)
+                      impact: localized("CLI Python cài bằng `uv tool install \(name)`. Gỡ thì lệnh này không còn trong terminal."),
+                      clean: official(uv, "tool uninstall " + shellQuote(name), missing: localized("Cần uv để gỡ: uv tool uninstall \(name)")), minimum: 30 * mebibyte)
         }
 
         // cargo install — hỏi cargo crate nào sở hữu binary nào.
@@ -162,7 +163,7 @@ extension Scanner {
                 guard let first = bins.first else { continue }
                 let size = bins.reduce(Int64(0)) { $0 + ((try? Self.measure($1))??.bytes ?? 0) }
                 installed("cargo-install", "\(crate.name) (cargo install)", tool: "cargo", path: first,
-                          impact: "Binary Rust cài bằng `cargo install \(crate.name)`: \(crate.binaries.joined(separator: ", ")).",
+                          impact: localized("Binary Rust cài bằng `cargo install \(crate.name)`: \(crate.binaries.joined(separator: ", "))."),
                           clean: .init(kind: .official, command: shellQuote(cargo) + " uninstall " + shellQuote(crate.name)), minimum: 20 * mebibyte, size: size)
             }
         }
@@ -171,7 +172,7 @@ extension Scanner {
         let gobin = environment["GOBIN"] ?? (environment["GOPATH"].map { $0 + "/bin" } ?? home + "/go/bin")
         for file in files(gobin) {
             installed("go-install", "\(file.lastPathComponent) (go install)", tool: "go", path: file.path,
-                      impact: "Binary cài bằng `go install`. Go không có lệnh gỡ — xóa file này là cách gỡ chuẩn.",
+                      impact: localized("Binary cài bằng `go install`. Go không có lệnh gỡ — xóa file này là cách gỡ chuẩn."),
                       clean: .init(kind: .manual, command: "rm -f -- " + shellQuote(file.path)), minimum: 20 * mebibyte)
         }
 
@@ -180,8 +181,8 @@ extension Scanner {
         for store in subdirs(home + "/Library/pnpm/global") {
             for (name, path) in globalPackages(store.path + "/node_modules", followLinks: true) {
                 installed("pnpm-global", "\(name) (pnpm -g)", tool: "pnpm", path: path,
-                          impact: "Gói CLI cài bằng `pnpm add -g \(name)`. Gỡ thì lệnh của gói không còn trong terminal.",
-                          clean: official(pnpm, "remove -g " + shellQuote(name), missing: "Cần pnpm để gỡ: pnpm remove -g \(name)"), minimum: 30 * mebibyte)
+                          impact: localized("Gói CLI cài bằng `pnpm add -g \(name)`. Gỡ thì lệnh của gói không còn trong terminal."),
+                          clean: official(pnpm, "remove -g " + shellQuote(name), missing: localized("Cần pnpm để gỡ: pnpm remove -g \(name)")), minimum: 30 * mebibyte)
             }
         }
 
@@ -190,7 +191,7 @@ extension Scanner {
             let root = home + "/.bun/install/global/node_modules"
             for name in Self.parseBunTopLevel(tree) where directory(URL(fileURLWithPath: root + "/" + name)) {
                 installed("bun-global", "\(name) (bun -g)", tool: "bun", path: root + "/" + name,
-                          impact: "Gói CLI cài bằng `bun add -g \(name)`. Gỡ thì lệnh của gói không còn trong terminal.",
+                          impact: localized("Gói CLI cài bằng `bun add -g \(name)`. Gỡ thì lệnh của gói không còn trong terminal."),
                           clean: .init(kind: .official, command: shellQuote(bun) + " remove -g " + shellQuote(name)), minimum: 30 * mebibyte)
             }
         }
@@ -201,8 +202,8 @@ extension Scanner {
             for env in subdirs(base + "/envs") {
                 let name = env.lastPathComponent
                 installed("conda-env", "\(name) (conda env)", tool: "conda", path: env.path,
-                          impact: "Môi trường conda `\(name)` cùng mọi gói trong đó. Dự án dùng môi trường này sẽ phải tạo lại (`conda env create`).",
-                          clean: official(conda, "env remove -n " + shellQuote(name) + " -y", missing: "Cần conda để gỡ: conda env remove -n \(name)"), minimum: 50 * mebibyte)
+                          impact: localized("Môi trường conda `\(name)` cùng mọi gói trong đó. Dự án dùng môi trường này sẽ phải tạo lại (`conda env create`)."),
+                          clean: official(conda, "env remove -n " + shellQuote(name) + " -y", missing: localized("Cần conda để gỡ: conda env remove -n \(name)")), minimum: 50 * mebibyte)
             }
         }
     }
@@ -253,23 +254,23 @@ extension Scanner {
     /* ------------------------------------------------------------ */
     /* Thư mục ẩn lớn chưa có quy tắc                                 */
     /* ------------------------------------------------------------ */
-    static let knownDataFolders: [String: (title: String, impact: String, guide: String)] = [
-        ".gemini": ("Gemini CLI", "Dữ liệu của Gemini CLI: lịch sử, checkpoint, cấu hình và đăng nhập. Xóa sẽ mất lịch sử và phải đăng nhập lại.", "npm uninstall -g @google/gemini-cli   # hoặc: brew uninstall gemini-cli"),
-        ".codex": ("Codex CLI", "Dữ liệu của OpenAI Codex CLI: phiên làm việc (sessions), log, cấu hình và đăng nhập. Xóa sẽ mất lịch sử các phiên.", "npm uninstall -g @openai/codex   # hoặc: brew uninstall codex"),
-        ".claude": ("Claude Code", "Cấu hình, lịch sử hội thoại, bộ nhớ và plugin của Claude Code. Không nên xóa khi còn dùng Claude Code.", "Gỡ Claude Code theo cách đã cài (npm uninstall -g @anthropic-ai/claude-code hoặc trình cài native)"),
-        "claude": ("Claude Code (bản cài native)", "Các phiên bản Claude Code do trình cài native tải về. Đừng xóa khi còn dùng lệnh `claude`.", "Gỡ Claude Code theo hướng dẫn chính thức của Anthropic"),
-        "cursor-agent": ("Cursor CLI", "Bản cài của Cursor Agent CLI.", "Gỡ theo hướng dẫn của Cursor (xóa ~/.local/bin/cursor-agent và thư mục này)"),
-        ".cursor": ("Cursor", "Extension và dữ liệu của Cursor editor.", "Gỡ extension trong Cursor, hoặc gỡ ứng dụng Cursor"),
-        ".antigravity": ("Google Antigravity", "Dữ liệu và extension của Google Antigravity.", "Gỡ trong ứng dụng Antigravity hoặc gỡ ứng dụng"),
-        ".antigravity-ide": ("Google Antigravity IDE", "Dữ liệu và extension của Google Antigravity IDE.", "Gỡ trong ứng dụng Antigravity hoặc gỡ ứng dụng"),
-        ".vscode": ("VS Code extensions", "Extension đã cài cho VS Code.", "Gỡ extension trong VS Code (Extensions › Uninstall) hoặc: code --uninstall-extension <id>"),
-        ".docker": ("Docker CLI", "Cấu hình và plugin của Docker CLI. Image/container nằm trong Docker Desktop, không ở đây.", "docker system df   # rồi: docker system prune"),
-        ".colima": ("Colima VM", "Máy ảo và container data của Colima.", "colima delete   # hoặc: docker system prune"),
-        ".lima": ("Lima VM", "Máy ảo Linux của Lima.", "limactl list   # rồi: limactl delete <tên>"),
-        ".rbenv": ("rbenv (Ruby)", "Các phiên bản Ruby đã cài qua rbenv.", "rbenv versions   # rồi: rbenv uninstall <phiên-bản>"),
-        ".volta": ("Volta (Node)", "Các phiên bản Node và gói CLI cài qua Volta.", "Gỡ từng tool bằng volta uninstall hoặc xóa thư mục nếu không còn dùng Volta"),
-        "mise": ("mise / rtx", "Các runtime (Node, Python, Go...) cài qua mise.", "mise ls   # rồi: mise uninstall <tool>@<version>"),
-    ]
+    static var knownDataFolders: [String: (title: String, impact: String, guide: String)] { [
+        ".gemini": ("Gemini CLI", localized("Dữ liệu của Gemini CLI: lịch sử, checkpoint, cấu hình và đăng nhập. Xóa sẽ mất lịch sử và phải đăng nhập lại."), localized("npm uninstall -g @google/gemini-cli   # hoặc: brew uninstall gemini-cli")),
+        ".codex": ("Codex CLI", localized("Dữ liệu của OpenAI Codex CLI: phiên làm việc (sessions), log, cấu hình và đăng nhập. Xóa sẽ mất lịch sử các phiên."), localized("npm uninstall -g @openai/codex   # hoặc: brew uninstall codex")),
+        ".claude": ("Claude Code", localized("Cấu hình, lịch sử hội thoại, bộ nhớ và plugin của Claude Code. Không nên xóa khi còn dùng Claude Code."), localized("Gỡ Claude Code theo cách đã cài (npm uninstall -g @anthropic-ai/claude-code hoặc trình cài native)")),
+        "claude": (localized("Claude Code (bản cài native)"), localized("Các phiên bản Claude Code do trình cài native tải về. Đừng xóa khi còn dùng lệnh `claude`."), localized("Gỡ Claude Code theo hướng dẫn chính thức của Anthropic")),
+        "cursor-agent": ("Cursor CLI", localized("Bản cài của Cursor Agent CLI."), localized("Gỡ theo hướng dẫn của Cursor (xóa ~/.local/bin/cursor-agent và thư mục này)")),
+        ".cursor": ("Cursor", localized("Extension và dữ liệu của Cursor editor."), localized("Gỡ extension trong Cursor, hoặc gỡ ứng dụng Cursor")),
+        ".antigravity": ("Google Antigravity", localized("Dữ liệu và extension của Google Antigravity."), localized("Gỡ trong ứng dụng Antigravity hoặc gỡ ứng dụng")),
+        ".antigravity-ide": ("Google Antigravity IDE", localized("Dữ liệu và extension của Google Antigravity IDE."), localized("Gỡ trong ứng dụng Antigravity hoặc gỡ ứng dụng")),
+        ".vscode": ("VS Code extensions", localized("Extension đã cài cho VS Code."), localized("Gỡ extension trong VS Code (Extensions › Uninstall) hoặc: code --uninstall-extension <id>")),
+        ".docker": ("Docker CLI", localized("Cấu hình và plugin của Docker CLI. Image/container nằm trong Docker Desktop, không ở đây."), localized("docker system df   # rồi: docker system prune")),
+        ".colima": ("Colima VM", localized("Máy ảo và container data của Colima."), localized("colima delete   # hoặc: docker system prune")),
+        ".lima": ("Lima VM", localized("Máy ảo Linux của Lima."), localized("limactl list   # rồi: limactl delete <tên>")),
+        ".rbenv": ("rbenv (Ruby)", localized("Các phiên bản Ruby đã cài qua rbenv."), localized("rbenv versions   # rồi: rbenv uninstall <phiên-bản>")),
+        ".volta": ("Volta (Node)", localized("Các phiên bản Node và gói CLI cài qua Volta."), localized("Gỡ từng tool bằng volta uninstall hoặc xóa thư mục nếu không còn dùng Volta")),
+        "mise": ("mise / rtx", localized("Các runtime (Node, Python, Go...) cài qua mise."), localized("mise ls   # rồi: mise uninstall <tool>@<version>")),
+    ] }
 
     /// Thư mục ẩn trong home (và ~/.local/share/*) lớn mà chưa có quy tắc: chỉ báo + hướng dẫn, không cho chọn xóa.
     func collectUnknownLarge() throws {
@@ -287,10 +288,10 @@ extension Scanner {
             let inner = ruleRoots + candidates.values.map(\.path)
             if inner.contains(where: { $0 == path || $0.hasPrefix(path + "/") || path.hasPrefix($0 + "/") }) { continue }
             let hint = Self.knownDataFolders[dir.lastPathComponent]
-            installed("unknown-data", hint.map { "\($0.title) — \(displayPath(path, home: home))" } ?? displayPath(path, home: home), tool: hint == nil ? "chưa rõ" : "cli",
+            installed("unknown-data", hint.map { "\($0.title) — \(displayPath(path, home: home))" } ?? displayPath(path, home: home), tool: hint == nil ? localized("chưa rõ") : "cli",
                       path: path,
-                      impact: (hint?.impact ?? "Thư mục ẩn lớn chưa có quy tắc riêng — thường do một công cụ CLI tạo ra (dữ liệu, cache, bản cài).") + " App không tự xóa thư mục này; hãy gỡ bằng công cụ đã tạo ra nó.",
-                      clean: .init(kind: .guide, command: hint?.guide ?? "Tìm công cụ đã tạo thư mục này rồi gỡ bằng lệnh uninstall của nó"),
+                      impact: localized("\(hint?.impact ?? localized("Thư mục ẩn lớn chưa có quy tắc riêng — thường do một công cụ CLI tạo ra (dữ liệu, cache, bản cài).")) App không tự xóa thư mục này; hãy gỡ bằng công cụ đã tạo ra nó."),
+                      clean: .init(kind: .guide, command: hint?.guide ?? localized("Tìm công cụ đã tạo thư mục này rồi gỡ bằng lệnh uninstall của nó")),
                       minimum: 200 * mebibyte)
         }
     }

@@ -117,21 +117,21 @@ public enum MemoryPurge {
 
     /// Script AppleScript chạy `purge` sau hộp thoại mật khẩu chuẩn của macOS (purge cần quyền root).
     public static var appleScript: String {
-        "do shell script \"\(executable)\" with prompt \"Deep Clean cần quyền quản trị để xả bộ nhớ đệm và giải phóng RAM.\" with administrator privileges"
+        "do shell script \"\(executable)\" with prompt \(appleScriptQuote(localized("Deep Clean cần quyền quản trị để xả bộ nhớ đệm và giải phóng RAM."))) with administrator privileges"
     }
 
     /// Phân loại kết quả của osascript: mã -128 là người dùng bấm Hủy.
     public static func outcome(code: Int32, output: String, timedOut: Bool) -> Outcome {
-        if timedOut { return .failed("purge chạy quá lâu và đã bị dừng.") }
+        if timedOut { return .failed(localized("purge chạy quá lâu và đã bị dừng.")) }
         if code == 0 { return .done }
         if output.contains("-128") || output.localizedCaseInsensitiveContains("User canceled") { return .cancelled }
         let message = output.trimmingCharacters(in: .whitespacesAndNewlines)
-        return .failed(message.isEmpty ? "purge kết thúc với mã \(code)." : message)
+        return .failed(message.isEmpty ? localized("purge kết thúc với mã \(code).") : message)
     }
 
     /// Chặn luồng cho tới khi purge xong (thường vài giây). Gọi ngoài main actor.
     public static func run() -> Outcome {
-        guard isAvailable else { return .failed("Không tìm thấy \(executable) trên máy này.") }
+        guard isAvailable else { return .failed(localized("Không tìm thấy \(executable) trên máy này.")) }
         do {
             let result = try ProcessRunner.run("/usr/bin/osascript", ["-e", appleScript], timeout: 180)
             return outcome(code: result.code, output: result.output, timedOut: result.timedOut)

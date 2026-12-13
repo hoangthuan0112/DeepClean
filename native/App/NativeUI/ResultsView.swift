@@ -8,10 +8,10 @@ enum ResultFilter: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String {
         switch self {
-        case .all: return "Tất cả"
-        case .safe: return "Có thể tạo lại"
-        case .review: return "Cần xem lại"
-        case .skipped: return "Bỏ qua"
+        case .all: return String(localized: "Tất cả")
+        case .safe: return String(localized: "Có thể tạo lại")
+        case .review: return String(localized: "Cần xem lại")
+        case .skipped: return String(localized: "Bỏ qua")
         }
     }
 }
@@ -43,7 +43,7 @@ struct ResultsView: View {
     private var markedBytes: Int64 { uniqueBytes(model.selectedItems) }
 
     var body: some View {
-        Page(scope?.title ?? "Kết quả quét") {
+        Page(scope?.title ?? String(localized: "Kết quả quét")) {
             Button("Bỏ đánh dấu", systemImage: "xmark.circle") { model.selected.removeAll() }
                 .disabled(model.selected.isEmpty || model.busy)
             Button {
@@ -187,7 +187,7 @@ private struct ItemDetailView: View {
                     InfoRow(label: "Cách dọn", value: item.clean.kind.title)
                     InfoRow(label: "Lần quét trước", value: item.previousSize.map(bytes) ?? "—")
                     InfoRow(label: "Sửa gần nhất",
-                            value: item.modifiedAt?.formatted(date: .abbreviated, time: .shortened) ?? "Không xác định")
+                            value: item.modifiedAt?.formatted(date: .abbreviated, time: .shortened) ?? String(localized: "Không xác định"))
                 }
                 .padding(.vertical, 4)
             }
@@ -221,10 +221,10 @@ private struct ItemDetailView: View {
 extension CleanAction.Kind {
     var title: String {
         switch self {
-        case .official: return "Lệnh chính thức của công cụ"
-        case .manual: return "Xóa thủ công"
-        case .guide: return "Chỉ hướng dẫn"
-        case .unavailable: return "Chưa có cách dọn an toàn"
+        case .official: return String(localized: "Lệnh chính thức của công cụ")
+        case .manual: return String(localized: "Xóa thủ công")
+        case .guide: return String(localized: "Chỉ hướng dẫn")
+        case .unavailable: return String(localized: "Chưa có cách dọn an toàn")
         }
     }
 }
