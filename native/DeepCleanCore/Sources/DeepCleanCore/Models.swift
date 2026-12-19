@@ -40,8 +40,10 @@ public struct CleanAction: Codable, Sendable, Equatable {
     public var command: String
     public var cwd: String?
     public var prelude: String?
-    public init(kind: Kind, command: String = "", cwd: String? = nil, prelude: String? = nil) {
-        self.kind = kind; self.command = command; self.cwd = cwd; self.prelude = prelude
+    /// Điều kiện shell kiểm tra lại ngay trước khi xóa (mục `manual`); thất bại thì bỏ qua mục, không xóa.
+    public var guardCheck: String?
+    public init(kind: Kind, command: String = "", cwd: String? = nil, prelude: String? = nil, guardCheck: String? = nil) {
+        self.kind = kind; self.command = command; self.cwd = cwd; self.prelude = prelude; self.guardCheck = guardCheck
     }
 }
 public struct ScanItem: Identifiable, Codable, Sendable {
