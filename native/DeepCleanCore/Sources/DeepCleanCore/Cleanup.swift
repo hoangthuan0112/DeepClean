@@ -1,9 +1,10 @@
 import Foundation
 
 public enum CleanupError: LocalizedError {
-    case unsafePath(String), noSelection
+    case unsafePath(String), noSelection, changed(String, String)
     public var errorDescription: String? {
         switch self {
+        case .changed(let path, let reason): return localized("Đã dừng, chưa xóa gì: \(displayPath(path)) không còn an toàn để xóa — \(reason) Hãy quét lại.")
         case .unsafePath(let path): return localized("Từ chối đường dẫn ngoài home/$TMPDIR, symlink hoặc đường dẫn không hợp lệ: \(path)")
         case .noSelection: return localized("Chưa chọn mục có thể dọn.")
         }
@@ -90,7 +91,13 @@ public struct CleanupPlan: Identifiable, Sendable {
             lines.append("else")
             if action.kind == .manual {
                 if let prelude = action.prelude { lines.append("  ( \(prelude) ) >/dev/null 2>&1 || true") }
-                lines.append("  if \(group.map { "safe_rm \(shellQuote($0.path))" }.joined(separator: " && ")); then OK=$((OK+1)); else FAIL=$((FAIL+1)); fi")
+                if let check = action.guardCheck {
+                    // Kiểm tra lại ngay trước khi xóa: không đạt thì bỏ qua, không xóa.
+                    lines.append("  if ! ( \(check) ) </dev/null >/dev/null 2>&1; then echo \(shellQuote(localized("Không còn an toàn để xóa (đang được dùng hoặc đã thay đổi) — bỏ qua"))); SKIP=$((SKIP+1))")
+                    lines.append("  elif \(group.map { "safe_rm \(shellQuote($0.path))" }.joined(separator: " && ")); then OK=$((OK+1)); else FAIL=$((FAIL+1)); fi")
+                } else {
+                    lines.append("  if \(group.map { "safe_rm \(shellQuote($0.path))" }.joined(separator: " && ")); then OK=$((OK+1)); else FAIL=$((FAIL+1)); fi")
+                }
             } else {
                 let body = action.cwd.map { "cd -P -- \(shellQuote($0)) && \(action.command)" } ?? action.command
                 lines.append("  if ( \(body) ) </dev/null; then OK=$((OK+1)); else FAIL=$((FAIL+1)); fi")
@@ -110,10 +117,16 @@ public struct CleanupPlan: Identifiable, Sendable {
         try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
         return file
     }
-    public func run(in directory: URL, onOutput: @escaping @Sendable (String) -> Void) throws -> CommandResult {
+    public func run(in directory: URL, claudeProbe: ClaudePluginCache.Probe = .system, onOutput: @escaping @Sendable (String) -> Void) throws -> CommandResult {
         for item in items {
             try Self.validate(item.path, home: home, mustBeInsideHome: item.clean.kind == .manual, extraRoots: systemRoots)
             if let cwd = item.clean.cwd { try Self.validate(cwd, home: home) }
+        }
+        // Kết quả quét có thể đã cũ: kiểm tra lại toàn bộ điều kiện của plugin Claude trước khi chạy.
+        for item in items where ClaudePluginCache.rules.contains(item.ruleID) {
+            if case .kept(let reason) = ClaudePluginCache.revalidate(item, home: home, probe: claudeProbe) {
+                throw CleanupError.changed(item.path, reason)
+            }
         }
         let file = try save(to: directory)
         let logURL = file.deletingPathExtension().appendingPathExtension("log")

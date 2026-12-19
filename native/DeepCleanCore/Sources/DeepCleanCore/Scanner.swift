@@ -17,12 +17,15 @@ public struct ScanConfiguration: Sendable {
     public var deepScan: Bool
     /// Quét cả Desktop, Documents và Downloads khi quét từ home. Mặc định tắt vì macOS sẽ hỏi quyền.
     public var includePromptFolders: Bool
+    /// Cách hỏi hệ thống về phiên Claude Code đang chạy và tệp đang mở (test thay bằng bản giả).
+    public var claudeProbe: ClaudePluginCache.Probe
     public init(home: URL = FileManager.default.homeDirectoryForCurrentUser, roots: [URL]? = nil, includeGlobal: Bool = true, minimumBytes: Int64 = mebibyte, maxDepth: Int = 14, nvmDirectory: String? = nil,
                 tools: ToolEnvironment = .system, installedMinimumBytes: Int64? = nil, temporaryDirectory: String? = nil, deepScan: Bool = false,
-                includePromptFolders: Bool = false) {
+                includePromptFolders: Bool = false, claudeProbe: ClaudePluginCache.Probe = .system) {
         self.home = URL(fileURLWithPath: physicalPath(home.path)); self.roots = (roots ?? [home]).map { URL(fileURLWithPath: physicalPath($0.path)) }; self.includeGlobal = includeGlobal; self.minimumBytes = minimumBytes
         self.maxDepth = maxDepth; self.nvmDirectory = nvmDirectory; self.tools = tools; self.installedMinimumBytes = installedMinimumBytes
         self.temporaryDirectory = temporaryDirectory; self.deepScan = deepScan; self.includePromptFolders = includePromptFolders
+        self.claudeProbe = claudeProbe
     }
 }
 
@@ -169,6 +172,7 @@ public final class Scanner {
             report(localized("Kiểm tra cache chưa có quy tắc và lịch sử phiên AI"), phase: .installed)
             try collectOtherCaches()
             try collectAISessions()
+            try collectClaudePlugins()
             try collectUnknownLarge()
         }
         let names = Set(catalog.project.flatMap { $0.names ?? [] })

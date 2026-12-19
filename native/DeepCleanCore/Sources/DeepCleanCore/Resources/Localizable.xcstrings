@@ -241,6 +241,16 @@
         }
       }
     },
+    "Bản plugin cũ (marketplace %@) mà Claude Code giữ lại sau khi cập nhật. Bản đang cài không bị đụng tới; Claude Code tải lại được nếu cần." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An old plugin version (marketplace %@) that Claude Code kept after updating. The installed version is not touched; Claude Code can download it again if needed."
+          }
+        }
+      }
+    },
     "Bản sao mà %@ tạo ra để tự cập nhật trong lúc đang chạy; các bản cũ thường không được dọn. Phải thoát hẳn ứng dụng trước khi xóa, nếu không ứng dụng đang chạy có thể lỗi." : {
       "localizations" : {
         "en" : {
@@ -257,6 +267,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App copies: %@"
+          }
+        }
+      }
+    },
+    "Bản đang cài." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installed version."
           }
         }
       }
@@ -421,12 +441,42 @@
         }
       }
     },
+    "Claude Code chưa đánh dấu bản này là bản cũ (.orphaned_at)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code hasn’t marked this version as old (.orphaned_at)."
+          }
+        }
+      }
+    },
+    "Claude Code — bản tải plugin dở: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code — unfinished plugin download: %@"
+          }
+        }
+      }
+    },
     "Claude Code — lịch sử phiên: %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Claude Code — session history: %@"
+          }
+        }
+      }
+    },
+    "Claude Code — plugin %@ bản cũ %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Claude Code — plugin %@, old version %@"
           }
         }
       }
@@ -517,6 +567,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Another app still shares this data; refused to remove: %@"
+          }
+        }
+      }
+    },
+    "Có phiên Claude Code mở từ trước khi bản này thành bản cũ, có thể vẫn đang dùng. Thoát hẳn Claude Code và Claude Desktop rồi quét lại." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Claude Code session started before this version became old and may still use it. Quit Claude Code and Claude Desktop completely, then scan again."
+          }
+        }
+      }
+    },
+    "Có tiến trình đang mở tệp trong thư mục này." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A process has files open in this folder."
           }
         }
       }
@@ -951,6 +1021,16 @@
         }
       }
     },
+    "Không còn an toàn để xóa (đang được dùng hoặc đã thay đổi) — bỏ qua" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No longer safe to delete (in use or changed) — skipped"
+          }
+        }
+      }
+    },
     "Không còn tồn tại" : {
       "localizations" : {
         "en" : {
@@ -977,6 +1057,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "SMART not supported"
+          }
+        }
+      }
+    },
+    "Không kiểm tra được các phiên Claude Code đang chạy nên giữ lại." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t check running Claude Code sessions, so it is kept."
+          }
+        }
+      }
+    },
+    "Không kiểm tra được tệp đang mở (lsof) nên giữ lại." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t check for open files (lsof), so it is kept."
           }
         }
       }
@@ -1061,12 +1161,32 @@
         }
       }
     },
+    "Không đọc được installed_plugins.json hoặc định dạng đã thay đổi; Deep Clean không xóa bản nào." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "installed_plugins.json can’t be read or its format has changed; Deep Clean deletes no version."
+          }
+        }
+      }
+    },
     "Không đọc được thư mục: %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Could not read folder: %@"
+          }
+        }
+      }
+    },
+    "Không đọc được thời gian sửa đổi." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t read the modification time."
           }
         }
       }
@@ -1291,6 +1411,26 @@
         }
       }
     },
+    "Một phiên Claude Code đang khóa bản này (.in_use)." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Claude Code session has locked this version (.in_use)."
+          }
+        }
+      }
+    },
+    "Mới thành bản cũ chưa đủ 3 ngày." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Became old less than 3 days ago."
+          }
+        }
+      }
+    },
     "Ngoài phạm vi home hoặc thuộc thư mục được bỏ qua." : {
       "localizations" : {
         "en" : {
@@ -1357,6 +1497,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Browser plug-in"
+          }
+        }
+      }
+    },
+    "Plugin này không còn bản nào được cài; giữ lại bản cuối để có thể cài lại." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No version of this plugin is installed; the last one is kept so it can be reinstalled."
           }
         }
       }
@@ -1433,6 +1583,16 @@
         }
       }
     },
+    "Thư mục tạm Claude Code tạo khi tải plugin nhưng không dọn đi. Không phải plugin đang dùng." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A temporary folder Claude Code created while downloading a plugin and never removed. Not a plugin in use."
+          }
+        }
+      }
+    },
     "Thư mục tạm macOS tạo riêng cho %@, ứng dụng không còn trên máy." : {
       "localizations" : {
         "en" : {
@@ -1449,6 +1609,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temporary folder macOS creates for %@. Recreated if the app is reinstalled."
+          }
+        }
+      }
+    },
+    "Thư mục tạm mới thay đổi trong 24 giờ qua, có thể đang tải." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The temporary folder changed in the last 24 hours and may still be downloading."
           }
         }
       }
@@ -1773,12 +1943,32 @@
         }
       }
     },
+    "Đã dừng, chưa xóa gì: %@ không còn an toàn để xóa — %@ Hãy quét lại." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopped, nothing deleted: %@ is no longer safe to delete — %@ Scan again."
+          }
+        }
+      }
+    },
     "Đã đo xong dung lượng" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Finished measuring sizes"
+          }
+        }
+      }
+    },
+    "Đường dẫn không đúng cấu trúc cache plugin." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The path doesn’t match the plugin cache layout."
           }
         }
       }
