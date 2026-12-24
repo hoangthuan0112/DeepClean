@@ -51,6 +51,23 @@
           }
         }
       }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep Clean pings your router and modem to tell which hop is at fault."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deep Clean ping router và modem của bạn để biết mạng lỗi ở chặng nào."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

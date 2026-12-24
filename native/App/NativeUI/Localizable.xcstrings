@@ -51,6 +51,16 @@
         }
       }
     },
+    "%lld giờ" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld h"
+          }
+        }
+      }
+    },
     "%lld lượt" : {
       "localizations" : {
         "en" : {
@@ -231,6 +241,16 @@
         }
       }
     },
+    "Báo cáo mạng · %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Network report · %@"
+          }
+        }
+      }
+    },
     "Bỏ qua" : {
       "localizations" : {
         "en" : {
@@ -341,12 +361,32 @@
         }
       }
     },
+    "Chưa có số liệu trong khoảng này" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No data in this range"
+          }
+        }
+      }
+    },
     "Chưa cắm ổ nào" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "No drives connected"
+          }
+        }
+      }
+    },
+    "Chưa ghi nhận đợt mất gói nào." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No packet loss recorded yet."
           }
         }
       }
@@ -379,6 +419,26 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Chặng này không trả lời ping." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This hop doesn't answer pings."
+          }
+        }
+      }
+    },
+    "Chỉ cần nhập khi modem có địa chỉ riêng mà app không tự tìm ra. Nhấn Return để lưu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only needed if your modem has its own address that the app can't find. Press Return to save."
           }
         }
       }
@@ -459,6 +519,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Items are now in the Trash, except lines marked “Deleted (administrator privileges)”, which were deleted permanently. Until you empty the Trash, the space is not freed and other cleanup apps may still see the app as installed."
+          }
+        }
+      }
+    },
+    "Các đợt mất gói trên 5%" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packet loss above 5%"
+          }
+        }
+      }
+    },
+    "Các đợt mất gói trên 5%% trong 7 ngày qua: %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packet loss above 5%% in the last 7 days: %lld"
           }
         }
       }
@@ -795,12 +875,32 @@
         }
       }
     },
+    "Hiện % mất gói trên thanh menu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show packet loss % in the menu bar"
+          }
+        }
+      }
+    },
     "Hiện cả ứng dụng được bảo vệ" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show protected apps"
+          }
+        }
+      }
+    },
+    "Hiện ping trên thanh menu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show ping in the menu bar"
           }
         }
       }
@@ -821,6 +921,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Show in Finder"
+          }
+        }
+      }
+    },
+    "Hiện tốc độ mạng trên thanh menu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show network speed in the menu bar"
           }
         }
       }
@@ -881,6 +991,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "When Deep Clean opens"
+          }
+        }
+      }
+    },
+    "Khoảng thời gian" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Time range"
           }
         }
       }
@@ -985,12 +1105,32 @@
         }
       }
     },
+    "Không lưu được tệp" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't Save the File"
+          }
+        }
+      }
+    },
     "Không thể cập nhật mục đăng nhập" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Could not update login item"
+          }
+        }
+      }
+    },
+    "Không tìm thấy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not found"
           }
         }
       }
@@ -1125,6 +1265,26 @@
         }
       }
     },
+    "Kết luận: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verdict: %@"
+          }
+        }
+      }
+    },
+    "Kết nối: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection: %@"
+          }
+        }
+      }
+    },
     "Kết quả" : {
       "localizations" : {
         "en" : {
@@ -1201,6 +1361,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Refresh"
+          }
+        }
+      }
+    },
+    "Lưu số liệu từng phút của 7 ngày gần nhất" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save per-minute data for the last 7 days"
           }
         }
       }
@@ -1315,6 +1485,66 @@
         }
       }
     },
+    "Mạng" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Network"
+          }
+        }
+      }
+    },
+    "Mạng dây" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wired"
+          }
+        }
+      }
+    },
+    "Mất %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loss %@"
+          }
+        }
+      }
+    },
+    "Mất gói %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loss %@"
+          }
+        }
+      }
+    },
+    "Mất gói %@ ra Internet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ packet loss to the Internet."
+          }
+        }
+      }
+    },
+    "Mất gói ra Internet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packet loss to the Internet"
+          }
+        }
+      }
+    },
     "Mọi thứ được chuyển vào Thùng rác; riêng mục cần mật khẩu quản trị sẽ bị xóa hẳn. Bỏ chọn những mục bạn muốn giữ." : {
       "localizations" : {
         "en" : {
@@ -1385,6 +1615,16 @@
         }
       }
     },
+    "Mở trang Mạng" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Network"
+          }
+        }
+      }
+    },
     "Mở trong Finder" : {
       "localizations" : {
         "en" : {
@@ -1411,6 +1651,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Language"
+          }
+        }
+      }
+    },
+    "Nhiều nhất một thông báo mỗi 10 phút." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At most one notification every 10 minutes."
+          }
+        }
+      }
+    },
+    "Nhà mạng" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ISP"
           }
         }
       }
@@ -1491,6 +1751,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Leftovers from uninstalled apps"
+          }
+        }
+      }
+    },
+    "Ping ra Internet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ping to the Internet"
+          }
+        }
+      }
+    },
+    "Ping router, modem và 1.1.1.1 mỗi 2 giây để ghi lịch sử. Tắt thì chỉ đo khi bạn mở trang Mạng, popover hoặc bật số liệu trên thanh menu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pings your router, modem and 1.1.1.1 every 2 seconds to keep a history. When off, it only measures while the Network page or popover is open, or while readings are shown in the menu bar."
           }
         }
       }
@@ -1655,6 +1935,26 @@
         }
       }
     },
+    "Sao chép báo cáo" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Report"
+          }
+        }
+      }
+    },
+    "Sao chép kết luận, ba chặng và các đợt mất gói để gửi nhà mạng" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy the verdict, the three hops and past packet loss to send to your ISP"
+          }
+        }
+      }
+    },
     "Sao chép script" : {
       "localizations" : {
         "en" : {
@@ -1745,6 +2045,16 @@
         }
       }
     },
+    "Số liệu từng phút và các đợt mất gói sẽ bị xóa khỏi máy này và không thể khôi phục." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per-minute data and packet loss records will be deleted from this Mac and can't be recovered."
+          }
+        }
+      }
+    },
     "Sửa gần nhất" : {
       "localizations" : {
         "en" : {
@@ -1781,6 +2091,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Monitor & clean up your Mac"
+          }
+        }
+      }
+    },
+    "Theo dõi mạng ở chế độ nền" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monitor the network in the background"
           }
         }
       }
@@ -1871,6 +2191,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Adds locations outside home ($TMPDIR, caches and app copies in /var/folders, macOS installers) and caches of sandboxed apps. macOS may ask for permission to access other apps' data."
+          }
+        }
+      }
+    },
+    "Thông báo khi mất gói quá 5%" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notify when packet loss exceeds 5%"
           }
         }
       }
@@ -2005,6 +2335,26 @@
         }
       }
     },
+    "Tải xuống %@, tải lên %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download %@, upload %@"
+          }
+        }
+      }
+    },
+    "Tải xuống và tải lên, dạng chữ cạnh biểu tượng." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download and upload, as text next to the icon."
+          }
+        }
+      }
+    },
     "Tất cả" : {
       "localizations" : {
         "en" : {
@@ -2031,6 +2381,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dark"
+          }
+        }
+      }
+    },
+    "Tự dò" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatic"
           }
         }
       }
@@ -2085,12 +2445,42 @@
         }
       }
     },
+    "Xuất CSV…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Export CSV…"
+          }
+        }
+      }
+    },
     "Xóa lịch sử" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clear History"
+          }
+        }
+      }
+    },
+    "Xóa lịch sử mạng?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear network history?"
+          }
+        }
+      }
+    },
+    "Xóa lịch sử mạng…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clear Network History…"
           }
         }
       }
@@ -2135,12 +2525,42 @@
         }
       }
     },
+    "chặng giữa %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "middle hop %@"
+          }
+        }
+      }
+    },
     "macOS" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS"
+          }
+        }
+      }
+    },
+    "macOS đang chặn thông báo của Deep Clean. Bật lại trong Cài đặt hệ thống › Thông báo." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS is blocking Deep Clean's notifications. Turn them on in System Settings › Notifications."
+          }
+        }
+      }
+    },
+    "mất gói %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "packet loss %@"
           }
         }
       }
@@ -2253,6 +2673,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Running…"
+          }
+        }
+      }
+    },
+    "Đang diễn ra" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ongoing"
           }
         }
       }
@@ -2521,6 +2951,16 @@
         }
       }
     },
+    "Đường kẻ: ngưỡng báo 5%" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Line: 5% alert threshold"
+          }
+        }
+      }
+    },
     "Đẩy “%@” ra" : {
       "localizations" : {
         "en" : {
@@ -2537,6 +2977,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Later"
+          }
+        }
+      }
+    },
+    "Địa chỉ modem" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modem address"
           }
         }
       }

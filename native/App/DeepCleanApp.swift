@@ -60,6 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         // Khởi động Sparkle ngay lúc mở app và báo bằng bong bóng khi tải xong bản mới.
         UpdateCallout.shared.start()
+        AppSession.network.start()
 
         let center = NotificationCenter.default
         windowObservers.append(
@@ -118,6 +119,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     static let model = AppModel()
     static let applications = ApplicationsModel()
     static let memory = MemoryModel()
+    static let network = NetworkModel()
 }
 
 @main
@@ -157,6 +159,11 @@ struct DeepCleanApp: App {
                 guard system.memoryTotal > 0, system.memoryUsed > 0, system.disk != nil else { throw CocoaError(.featureUnsupported) }
                 let health = DiskHealth.read()
                 print("PASS: menu bar metrics read — disk \(Int((system.disk?.usedFraction ?? 0) * 100))%, memory \(bytes(system.memoryUsed))/\(bytes(system.memoryTotal)), swap \(bytes(system.swapUsed)), pressure \(system.pressure), SMART \(health?.smart ?? "n/a") (\(health?.model ?? "?")).")
+                // Máy CI không cho ping ra ngoài, nên phần mạng chỉ in ra chứ không đánh trượt.
+                if let path = NetworkPath.current() {
+                    let hops = NetworkHops.discover(path), replies = Ping.send(hops.requests)
+                    print("INFO: network \(path.interface) router \(hops.router), middle \(hops.middle.map { "\($0.address)\($0.isProvider ? " (provider)" : "")" } ?? "none"), internet \(hops.internet); ping \(replies.map { $0.map { String(format: "%.1f ms", $0.milliseconds) } ?? "lost" }.joined(separator: " / ")); signal \(wifiSignal(path.interface).map { "\($0) dBm" } ?? "wired"); counters \(InterfaceCounters.read(path.interface).map { "\(bytes(Int64(clamping: $0.received))) in" } ?? "n/a").")
+                }
                 let inventory = try ApplicationInventory.scan(ownPath: Bundle.main.bundleURL.path)
                 print("PASS: installed application inventory read \(inventory.applications.count) bundles (\(inventory.skipped.count) inaccessible locations); no files changed.")
                 exit(0)
@@ -233,7 +240,7 @@ struct DeepCleanApp: App {
             .init(ruleID: "preview", title: "Preview cache", tool: "preview", path: cache.path, scope: .global, category: .safe,
                   impact: "Fixture kiểm tra UI.", clean: .init(kind: .manual, command: "rm -rf -- " + shellQuote(cache.path)), size: 8192)
         ], home: fixture.path)
-        let pages = ["idle", "start", "smartScan", "progress", "results", "inspector", "applications", "memory", "history", "settings", "menubar", "script", "uninstall"]
+        let pages = ["idle", "start", "smartScan", "progress", "results", "inspector", "applications", "memory", "network", "history", "settings", "menubar", "script", "uninstall"]
         for dark in [false, true] {
             for page in pages {
                 let model = AppModel()
@@ -286,6 +293,12 @@ struct DeepCleanApp: App {
                 window.close()
             }
         }
+        // Chữ cạnh biểu tượng trên thanh menu, theo các mục đang bật (-menuBarNetworkSpeed YES…).
+        let label = MenuBarStatus.image(icon: MenuBarStatus.symbol("magnifyingglass"), network: AppSession.network)
+        if let bitmap = label.tiffRepresentation.flatMap(NSBitmapImageRep.init(data:)),
+           let png = bitmap.representation(using: .png, properties: [:]) {
+            try png.write(to: directory.appendingPathComponent("menubar-label.png"))
+        }
         print("PASS: rendered \(pages.count * 2) native UI previews to \(directory.path)")
     }
     var body: some Scene {
@@ -318,7 +331,7 @@ struct DeepCleanApp: App {
             MenuBarView().environmentObject(model)
                 .modifier(AppAppearanceModifier(appearance: appearance))
         } label: {
-            MenuBarLabel(model: model)
+            MenuBarLabel(model: model, network: AppSession.network)
         }
         .menuBarExtraStyle(.window)
     }
@@ -340,7 +353,7 @@ private struct SettingsCommand: Commands {
     }
 }
 
-/// Menu Hiển thị: chuyển trang sidebar bằng ⌘1…⌘3 như Mail, Notes.
+/// Menu Hiển thị: chuyển trang sidebar bằng ⌘1…⌘6 như Mail, Notes.
 private struct NavigationCommands: Commands {
     @FocusedBinding(\.sidebarSelection) private var sidebar
     var body: some Commands {

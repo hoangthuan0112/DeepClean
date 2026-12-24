@@ -32,9 +32,10 @@ final class SystemMonitor: ObservableObject {
 /// Biểu tượng trên thanh menu: đổi sang dạng đặc khi đang quét.
 struct MenuBarLabel: View {
     @ObservedObject var model: AppModel
+    @ObservedObject var network: NetworkModel
     var body: some View {
-        Image(systemName: model.scanning ? "sparkle.magnifyingglass" : "magnifyingglass")
-            .symbolRenderingMode(.hierarchical)
+        Image(nsImage: MenuBarStatus.image(icon: MenuBarStatus.symbol(model.scanning ? "sparkle.magnifyingglass" : "magnifyingglass"),
+                                           network: network))
     }
 }
 
@@ -60,6 +61,11 @@ struct MenuBarView: View {
 
             SystemSummaryBox(snapshot: monitor.snapshot, health: monitor.health, sensors: monitor.sensors) {
                 model.requestedSidebar = .memory
+                openMain()
+            }
+
+            NetworkBox(network: AppSession.network) {
+                model.requestedSidebar = .network
                 openMain()
             }
 
