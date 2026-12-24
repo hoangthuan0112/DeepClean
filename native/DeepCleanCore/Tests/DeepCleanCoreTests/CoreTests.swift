@@ -113,6 +113,18 @@ final class CoreTests: XCTestCase {
         XCTAssertTrue(FileManager.default.fileExists(atPath: retained.appendingPathComponent("important").path))
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: root.appendingPathComponent("scripts").path).filter { $0.hasSuffix(".log") }.count, 1)
     }
+    /// Ổ đầy: không ghi được script lẫn nhật ký thì vẫn phải dọn được.
+    func testCleanupRunsWhenScriptsDirectoryIsNotWritable() throws {
+        let target = try mkdir("full-disk/cache")
+        let locked = try mkdir("locked")
+        try FileManager.default.setAttributes([.posixPermissions: 0o500], ofItemAtPath: locked.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: locked.path) }
+        let plan = try CleanupPlan(items: [item(target.path)], home: root.path)
+        let result = try plan.run(in: locked.appendingPathComponent("scripts"), onOutput: { _ in })
+        XCTAssertEqual(result.code, 0, result.output)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: target.path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: locked.appendingPathComponent("scripts").path))
+    }
     func testRejectsSymlinkSwapAfterPreparingPlan() throws {
         let target = try mkdir("cache")
         let retained = try mkdir("important")

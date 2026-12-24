@@ -203,7 +203,7 @@ Dung lượng hiển thị loại phần chồng lấn cha/con, nhưng không tr
 Dữ liệu lưu tại `~/Library/Application Support/Deep Clean/`:
 
 - `history.json`: tối đa 30 lần quét, so sánh tăng/giảm và mục mới.
-- `scripts/cleanup-UUID.sh` và `.log`: script đã xem và output chạy.
+- `scripts/cleanup-UUID.sh` và `.log`: script đã xem và output chạy. Ổ đĩa đầy, không ghi được thì vẫn dọn, chỉ không lưu lại hai tệp này.
 
 ## Kiểm thử
 

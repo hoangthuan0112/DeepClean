@@ -128,13 +128,18 @@ public struct CleanupPlan: Identifiable, Sendable {
                 throw CleanupError.changed(item.path, reason)
             }
         }
-        let file = try save(to: directory)
-        let logURL = file.deletingPathExtension().appendingPathExtension("log")
-        FileManager.default.createFile(atPath: logURL.path, contents: nil, attributes: [.posixPermissions: 0o600])
-        let log = try FileHandle(forWritingTo: logURL)
-        defer { try? log.close() }
-        let result = try ProcessRunner.run("/bin/bash", [file.path], cwd: home, timeout: 3600) { chunk in
-            try? log.write(contentsOf: Data(chunk.utf8))
+        // Ổ đĩa đầy là lúc cần dọn nhất: không ghi được script hay nhật ký thì vẫn
+        // chạy nội dung script trực tiếp qua `bash -c`, chỉ bỏ phần ghi nhật ký.
+        let file = try? save(to: directory)
+        let log: FileHandle? = file.flatMap { file in
+            let logURL = file.deletingPathExtension().appendingPathExtension("log")
+            guard FileManager.default.createFile(atPath: logURL.path, contents: nil, attributes: [.posixPermissions: 0o600]) else { return nil }
+            return try? FileHandle(forWritingTo: logURL)
+        }
+        defer { try? log?.close() }
+        let arguments = file.map { [$0.path] } ?? ["-c", content]
+        let result = try ProcessRunner.run("/bin/bash", arguments, cwd: home, timeout: 3600) { chunk in
+            try? log?.write(contentsOf: Data(chunk.utf8))
             onOutput(chunk)
         }
         return result

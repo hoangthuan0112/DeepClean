@@ -1095,6 +1095,16 @@
         }
       }
     },
+    "Không lưu được lịch sử quét (có thể ổ đĩa đã đầy). Kết quả vẫn dùng được — bạn cứ chọn mục và dọn dẹp bình thường." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not save scan history (the disk may be full). The results still work — select items and clean up as usual."
+          }
+        }
+      }
+    },
     "Không lưu được nhật ký: %@" : {
       "localizations" : {
         "en" : {
