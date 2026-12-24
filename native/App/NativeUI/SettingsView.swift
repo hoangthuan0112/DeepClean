@@ -63,6 +63,7 @@ struct SettingsView: View {
 
                 Section {
                     LabeledContent("Thanh menu", value: String(localized: "Luôn hiển thị"))
+                    NetworkMenuBarToggles(network: AppSession.network)
                     Toggle(isOn: $bounce) {
                         Text("Nảy biểu tượng trên Dock khi quét xong")
                         Text("Chỉ khi bạn đang dùng ứng dụng khác.")
@@ -73,6 +74,8 @@ struct SettingsView: View {
                     Text("Đóng cửa sổ chính sẽ ẩn ứng dụng khỏi Dock và tiếp tục giữ biểu tượng trên thanh menu.")
                         .font(.callout).foregroundStyle(.secondary)
                 }
+
+                NetworkSettingsSection(network: AppSession.network)
 
                 Section("Quét") {
                     Toggle(isOn: $deepScan) {

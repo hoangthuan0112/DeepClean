@@ -24,6 +24,7 @@
     <key>NSDocumentsFolderUsageDescription</key><string>Deep Clean tìm cache và thư mục build trong các dự án bạn chọn.</string>
     <key>NSDesktopFolderUsageDescription</key><string>Deep Clean tìm cache và thư mục build trong các dự án trên Desktop.</string>
     <key>NSDownloadsFolderUsageDescription</key><string>Deep Clean tìm thư mục build và dependencies trong các dự án đã tải.</string>
+    <key>NSLocalNetworkUsageDescription</key><string>Deep Clean ping router và modem của bạn để biết mạng lỗi ở chặng nào.</string>
 
     <!-- Tự cập nhật qua Sparkle (App/AppUpdater.swift). Chỉ bản phát hành
          Photonix đặt $(SPARKLE_PUBLIC_KEY) và liên kết Sparkle; ở bản native và

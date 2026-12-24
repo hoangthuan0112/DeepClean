@@ -601,6 +601,16 @@
         }
       }
     },
+    "Cả đường truyền trả lời đều, không mất gói đáng kể." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Every hop answers steadily with no significant packet loss."
+          }
+        }
+      }
+    },
     "Cấu hình và plugin của Docker CLI. Image/container nằm trong Docker Desktop, không ở đây." : {
       "localizations" : {
         "en" : {
@@ -677,6 +687,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "uv is required to uninstall: uv tool uninstall %@"
+          }
+        }
+      }
+    },
+    "Cần vài giây để có đủ số liệu." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Needs a few seconds to gather data."
           }
         }
       }
@@ -1011,6 +1031,16 @@
         }
       }
     },
+    "Internet mất gói" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Internet packet loss"
+          }
+        }
+      }
+    },
     "Khóa cài đặt" : {
       "localizations" : {
         "en" : {
@@ -1051,6 +1081,16 @@
         }
       }
     },
+    "Không có mạng" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No network"
+          }
+        }
+      }
+    },
     "Không hỗ trợ SMART" : {
       "localizations" : {
         "en" : {
@@ -1077,6 +1117,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn’t check for open files (lsof), so it is kept."
+          }
+        }
+      }
+    },
+    "Không mất gói nhưng ping ra Internet cao. Có thể đường truyền đang bị tải nặng." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No packet loss, but Internet ping is high. The connection may be under heavy load."
           }
         }
       }
@@ -1331,6 +1381,56 @@
         }
       }
     },
+    "Lỗi giữa máy và router" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fault between Mac and router"
+          }
+        }
+      }
+    },
+    "Lỗi giữa router và modem" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fault between router and modem"
+          }
+        }
+      }
+    },
+    "Lỗi phía nhà mạng" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ISP fault"
+          }
+        }
+      }
+    },
+    "Lỗi từ modem trở ra" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fault beyond the modem"
+          }
+        }
+      }
+    },
+    "Lỗi từ router trở ra" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fault beyond the router"
+          }
+        }
+      }
+    },
     "Lựa chọn gỡ không hợp lệ. Hãy rà lại dữ liệu liên quan." : {
       "localizations" : {
         "en" : {
@@ -1381,6 +1481,36 @@
         }
       }
     },
+    "Máy chưa kết nối với router nào." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This Mac isn't connected to a router."
+          }
+        }
+      }
+    },
+    "Máy tới router vẫn tốt. Kiểm tra dây nối router với modem và khởi động lại modem." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac to router is fine. Check the cable between router and modem, and restart the modem."
+          }
+        }
+      }
+    },
+    "Máy tới router vẫn tốt. Kiểm tra modem, rồi báo nhà mạng." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac to router is fine. Check the modem, then contact your ISP."
+          }
+        }
+      }
+    },
     "Máy ảo Linux của Lima." : {
       "localizations" : {
         "en" : {
@@ -1407,6 +1537,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Conda environment `%@` and every package in it. Projects that use this environment will need to recreate it (`conda env create`)."
+          }
+        }
+      }
+    },
+    "Mạng phản hồi chậm" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slow response"
+          }
+        }
+      }
+    },
+    "Mạng trong nhà và nút đầu tiên của nhà mạng vẫn tốt, lỗi nằm sâu hơn. Gửi lịch sử này cho nhà mạng." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your home network and the ISP's first node are fine; the fault is further in. Send this history to your ISP."
+          }
+        }
+      }
+    },
+    "Mạng trong nhà vẫn tốt. Khởi động lại modem; nếu chưa hết, báo nhà mạng." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your home network is fine. Restart the modem; if that doesn't help, contact your ISP."
+          }
+        }
+      }
+    },
+    "Mạng ổn" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Network is fine"
+          }
+        }
+      }
+    },
+    "Mất gói ngay trên dây tới router. Kiểm tra dây mạng, bộ chuyển đổi hoặc khởi động lại router." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Packets are lost on the cable to the router. Check the cable and adapter, or restart the router."
           }
         }
       }
@@ -1511,6 +1691,16 @@
         }
       }
     },
+    "Router không trả lời ping nên chưa rõ lỗi nằm ở chặng nào." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The router doesn't answer pings, so it isn't clear which hop is at fault."
+          }
+        }
+      }
+    },
     "Script ứng dụng" : {
       "localizations" : {
         "en" : {
@@ -1549,6 +1739,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Sóng từ máy tới router kém. Lại gần router, đổi sang băng tần 5 GHz hoặc cắm dây." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The signal between this Mac and the router is poor. Move closer, switch to 5 GHz or use a cable."
           }
         }
       }
@@ -1783,6 +1983,16 @@
         }
       }
     },
+    "Wi‑Fi yếu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weak Wi‑Fi"
+          }
+        }
+      }
+    },
     "Xóa các phiên cũ từ chính công cụ, hoặc tự xóa tệp cũ trong %@ sau khi thoát công cụ" : {
       "localizations" : {
         "en" : {
@@ -1929,6 +2139,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "A dependency of another package."
+          }
+        }
+      }
+    },
+    "Đang đo…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Measuring…"
           }
         }
       }

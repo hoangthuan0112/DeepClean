@@ -43,15 +43,24 @@ Toàn bộ dùng thành phần chuẩn của macOS, font hệ thống và SF Sym
 - Swap: dung lượng đã dùng (`vm.swapusage`), thanh mức tính so với RAM (cam ≥ 25 %, đỏ ≥ 50 %).
 - Lần quét gần nhất, nút **Quét máy Mac** (mở cửa sổ chính để theo dõi), tiến độ và nút Dừng khi đang quét.
 
-Số liệu chỉ làm mới mỗi 3 giây khi popover đang mở. Khi bật thanh menu, đóng cửa sổ chính không thoát app; mở lại từ biểu tượng hoặc Dock.
+- Mạng: kết luận, ping và % mất gói của ba chặng, tốc độ tải xuống/lên.
+
+Số liệu máy chỉ làm mới mỗi 3 giây khi popover đang mở; riêng mạng đo ở chế độ nền (tắt được). Cài đặt có ba công tắc để hiện tốc độ, ping và % mất gói dạng chữ cạnh biểu tượng trên thanh menu. Khi bật thanh menu, đóng cửa sổ chính không thoát app; mở lại từ biểu tượng hoặc Dock.
 
 **Bộ nhớ:** RAM đang dùng, phần nén, swap và áp lực bộ nhớ, cùng danh sách ứng dụng đang mở xếp theo bộ nhớ chiếm (cột "Bộ nhớ" của Activity Monitor, cộng cả tiến trình phụ nằm trong bundle như Chrome Helper).
 - **Giải phóng RAM** chạy `/usr/sbin/purge` sau hộp thoại mật khẩu quản trị để xả bộ nhớ đệm đĩa, rồi báo RAM và swap giảm bao nhiêu.
 - **Thu hồi swap**: macOS chỉ trả swap khi tiến trình giữ nó thoát, nên trang này thoát êm (hoặc thoát rồi mở lại) các ứng dụng đã chọn. Không buộc đóng: ứng dụng có tài liệu chưa lưu sẽ hỏi trước. Deep Clean không bao giờ xóa tệp swap trong `/private/var/vm`.
 
+**Mạng:** cho biết lỗi nằm ở chặng nào, thứ mà Speedtest không nói được.
+- Tốc độ đọc từ bộ đếm byte 64-bit của card mạng (`NET_RT_IFLIST2`), không tải thử gì.
+- Ping ICMP mỗi 2 giây (mỗi giây khi đang xem) tới router, chặng ngay sau router và 1.1.1.1 (dự phòng 8.8.8.8, 9.9.9.9); % mất gói tính trên 60 lượt gần nhất.
+- Chặng giữa tự dò bằng gói TTL 2: địa chỉ nội bộ là **Modem**; nếu router quay số thẳng (hoặc modem chạy bridge và không trả lời) thì đó là nút đầu tiên của **Nhà mạng**. Có thể nhập địa chỉ modem trong Cài đặt.
+- Mất gói ở chặng giữa chỉ bị tính là lỗi khi Internet cũng mất gói, vì nhiều router ưu tiên thấp việc trả lời ping.
+- Lịch sử từng phút giữ 7 ngày trong `network/` của thư mục dữ liệu, cùng 200 đợt mất gói trên 5 % gần nhất. Xuất CSV hoặc sao chép báo cáo để gửi nhà mạng. Thông báo macOS nhiều nhất 10 phút một lần.
+
 **Ứng dụng:** mặc định chỉ hiện ứng dụng gỡ được (bộ lọc có kèm số lượng). Cột *Dùng lần cuối* lấy từ Spotlight (`kMDItemLastUsedDate`), sắp xếp được để tìm app lâu không dùng. Nhãn *Đang mở* cập nhật theo NSWorkspace. Dung lượng đo các app gỡ được trước.
 
-**Cài đặt** (mục cuối sidebar, ⌘5 hoặc ⌘,): Form nhóm kiểu System Settings với tiêu đề có ô biểu tượng màu — giao diện, màn hình khi mở app (màn bắt đầu hoặc kết quả gần nhất), đơn vị dung lượng (thập phân như Finder hoặc nhị phân), nảy Dock khi quét xong, số lượt quét giữ lại (10/30/100), Xóa lịch sử… (có xác nhận), quét chuyên sâu và mở thư mục dữ liệu app. Không còn cửa sổ Settings riêng: ⌘, và nút bánh răng trên thanh menu mở thẳng trang này.
+**Cài đặt** (mục cuối sidebar, ⌘6 hoặc ⌘,): Form nhóm kiểu System Settings với tiêu đề có ô biểu tượng màu — giao diện, màn hình khi mở app (màn bắt đầu hoặc kết quả gần nhất), đơn vị dung lượng (thập phân như Finder hoặc nhị phân), nảy Dock khi quét xong, số lượt quét giữ lại (10/30/100), Xóa lịch sử… (có xác nhận), quét chuyên sâu và mở thư mục dữ liệu app. Không còn cửa sổ Settings riêng: ⌘, và nút bánh răng trên thanh menu mở thẳng trang này.
 
 **Màn hình bắt đầu:** app luôn mở vào màn hình trước khi quét: nút lớn **Quét máy Mac** (Return / ⌘R), link quét một thư mục, và ba ô: dung lượng ổ đĩa khởi động (thanh chuyển cam/đỏ khi gần đầy), lần quét gần nhất (nút **Xem kết quả** mở lại mà không quét lại), phạm vi quét kèm công tắc quét chuyên sâu. Nút ‹ Quay lại (⌘[) ở bên trái thanh công cụ của màn kết quả đưa bạn về màn này.
 
@@ -78,7 +87,7 @@ giữa các toolbar tùy biến làm AppKit ném `NSToolbarItemViewer's min/max 
 | ⌘⌫ | Dọn dẹp… (mục đã đánh dấu) hoặc Chuyển vào Thùng rác… (ứng dụng) |
 | Space | Đánh dấu / bỏ đánh dấu dòng đang chọn |
 | ⇧⌘D | Bỏ đánh dấu tất cả |
-| ⌘1 ⌘2 ⌘3 ⌘4 ⌘5 | Smart Scan, Ứng dụng, Bộ nhớ, Lịch sử quét, Cài đặt |
+| ⌘1 ⌘2 ⌘3 ⌘4 ⌘5 ⌘6 | Smart Scan, Ứng dụng, Bộ nhớ, Mạng, Lịch sử quét, Cài đặt |
 | ⌃⌘S, ⌥⌘I, ⌥⌘T | Hiện/ẩn sidebar, inspector, toolbar |
 | ⌘, | Cài đặt |
 
