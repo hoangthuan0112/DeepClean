@@ -86,8 +86,13 @@ final class AppModel: ObservableObject {
                 let result = try await worker.value
                 try Task.checkCancellation()
                 let limit = UserDefaults.standard.object(forKey: AppModel.historyLimitKey) as? Int ?? HistoryStore.defaultLimit
-                history = try storage.record(result, limit: limit)
                 latest = result
+                // Lưu lịch sử chỉ là phụ: ổ đầy thì vẫn hiện kết quả để người dùng dọn được.
+                do { history = try storage.record(result, limit: limit) }
+                catch {
+                    history = Array((history + [HistoryStore.comparing(result, to: history.last)]).suffix(max(1, limit)))
+                    self.error = String(localized: "Không lưu được lịch sử quét (có thể ổ đĩa đã đầy). Kết quả vẫn dùng được — bạn cứ chọn mục và dọn dẹp bình thường.")
+                }
                 // Báo qua Dock khi quét xong lúc người dùng đang ở app khác.
                 if !NSApp.isActive, UserDefaults.standard.object(forKey: AppModel.bounceKey) as? Bool ?? true {
                     NSApp.requestUserAttention(.informationalRequest)
@@ -116,7 +121,8 @@ final class AppModel: ObservableObject {
         guard !busy else { return }
         do {
             let next = try CleanupPlan(items: selectedItems)
-            scriptURL = try next.save(to: scriptsDirectory)
+            // Không ghi được script (ổ đầy) thì vẫn cho dọn: execute() chạy thẳng nội dung.
+            scriptURL = try? next.save(to: scriptsDirectory)
             output = ""; exitCode = nil; finished = false; plan = next
         } catch { self.error = error.localizedDescription }
     }

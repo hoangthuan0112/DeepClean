@@ -44,8 +44,8 @@ struct ScriptPreview: View {
             HStack {
                 if let url = model.scriptURL {
                     Button("Hiện script trong Finder", systemImage: "folder") { model.reveal(url.path) }
-                    Button("Sao chép script", systemImage: "doc.on.doc") { copy(plan.content) }
                 }
+                Button("Sao chép script", systemImage: "doc.on.doc") { copy(plan.content) }
                 Spacer()
                 Button("Đóng") { dismiss() }.keyboardShortcut(.cancelAction)
                 Button("Dọn dẹp") { confirming = true }
